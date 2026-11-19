@@ -8,6 +8,8 @@ the PEP race. Split out of hav's `optimization/` folder with its full git histor
 | Model | Status |
 |---|---|
 | [`prop_motor_battery/willmarley.ipynb`](prop_motor_battery/willmarley.ipynb) — pick motors, a propeller and a battery: inputs with bounds, the model, the fastest design inside the bounds, the SSS catalog run through the same search, and a shopping list | **Active** |
+| [`prop_motor_battery/hump.ipynb`](prop_motor_battery/hump.ipynb) — can the boat get on plane: prop thrust vs boat speed (advance ratio), the 1.5C burst, run-up time through the hump, for the 8.8 candidates | **Active** |
+| [`prop_motor_battery/models/`](prop_motor_battery/models/README.md) — the models as a web site (Next.js). `/motor`: pick a pack, boat weight, SSS motor (or custom) and prop, read top speed, hump margin and pack draw, rank the whole catalog; drive efficiency and appendage drag inputs. `/shaft`: prop-shaft sizing — torsion, whirl, twist and the shaft angle the motor position forces, rigid vs flex. Live at [sim.haav.build](https://sim.haav.build); `make site` runs it locally | **Active** |
 | [`hull/`](hull/README.md) — Savitsky resistance model of the current hull: the equation notebook and 1964 paper audit in `hull/savitsky/`, a sensitivity notebook, hull STEP exports, and decision diagrams. Hydrostatics and saved runs are in `outputs/` | Analysis |
 | Everything in [`archive/`](archive/) — an earlier SciPy joint optimizer, the `explore.ipynb` model and its LaTeX write-up, planning notes, diagrams, a Savitsky calculator | Archived: kept for reference, frozen |
 
@@ -18,7 +20,8 @@ Needs Python 3.10+. One command builds `.venv` with everything the notebook uses
 
 ```sh
 make setup      # create .venv and install requirements.txt
-make notebook   # open prop_motor_battery/willmarley.ipynb in JupyterLab
+make notebook   # open prop_motor_battery/willmarley.ipynb in JupyterLab (hump.ipynb sits beside it)
+make site       # run the web model at http://localhost:3000 (needs node)
 make clean      # delete .venv
 ```
 

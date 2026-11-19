@@ -1,0 +1,21 @@
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata = {
+  title: "Haav sim",
+  description: "Haav propulsion models: pack, ESC, motor, prop and the v4 hull; prop shaft sizing and geometry.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <header>
+          <h1><Link href="/">Haav sim</Link></h1>
+          <nav><Link href="/motor">Motor</Link><Link href="/shaft">Shaft</Link></nav>
+        </header>
+        {children}
+      </body>
+    </html>
+  );
+}

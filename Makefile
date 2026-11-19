@@ -7,7 +7,7 @@ BIN    := $(VENV)/bin
 STAMP  := $(VENV)/.installed
 
 .DEFAULT_GOAL := help
-.PHONY: help setup notebook clean
+.PHONY: help setup notebook site clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -24,6 +24,9 @@ $(STAMP): requirements.txt
 
 notebook: setup  ## Open the active model in JupyterLab
 	$(BIN)/jupyter lab prop_motor_battery/willmarley.ipynb
+
+site:  ## Run the motor model website (Next.js, http://localhost:3000)
+	cd prop_motor_battery/models && npm install && npm run dev
 
 clean:  ## Delete .venv
 	rm -rf $(VENV)
