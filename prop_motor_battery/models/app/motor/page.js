@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
-import { DATA, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
+import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
 import { fmt, signed, Field, Frame, pathD, Label, Table, SavedSims } from "@/app/ui";
 
 // ---- charts: plain SVG from computed paths ----
@@ -95,9 +95,9 @@ function HeadroomChart({ r }) {
 function quickProp(d, prop) {
   const steadyA = d.pack.rating * d.pack.Ah * d.pack.derate;
   const propD = { ...prop, eta: prop.eta * d.drive.eff };
-  const t = topSpeed(d.motor, prop, d.nMotors, steadyA, d.pack, DATA.hull, d.boat.lb, d.drive);
+  const t = topSpeed(d.motor, prop, d.nMotors, steadyA, d.pack, d.hullTable, d.boat.lb, d.drive);
   let hump = Infinity;
-  for (let v = 5; v <= 15; v += 1) hump = Math.min(hump, maxThrust(d.motor, propD, d.nMotors, v, steadyA, d.pack).thrustLbf - thrustRequiredLbf(DATA.hull, d.boat.lb, v, d.drive));
+  for (let v = 5; v <= 15; v += 1) hump = Math.min(hump, maxThrust(d.motor, propD, d.nMotors, v, steadyA, d.pack).thrustLbf - thrustRequiredLbf(d.hullTable, d.boat.lb, v, d.drive));
   const op = t.mph > 0 ? maxThrust(d.motor, propD, d.nMotors, t.mph, steadyA, d.pack) : null;
   return { mph: t.mph, hump, rpm: op ? op.rpm : 0, I: op ? op.I : 0 };
 }
@@ -220,7 +220,7 @@ function PropCurveChart({ d, r }) {
 
 function RatingChart({ d }) {
   const Cs = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
-  const pts = Cs.map((C) => [C, topSpeed(d.motor, d.prop, d.nMotors, C * d.pack.Ah * d.pack.derate, { ...d.pack, rating: C }, DATA.hull, d.boat.lb, d.drive).mph]);
+  const pts = Cs.map((C) => [C, topSpeed(d.motor, d.prop, d.nMotors, C * d.pack.Ah * d.pack.derate, { ...d.pack, rating: C }, d.hullTable, d.boat.lb, d.drive).mph]);
   const cur = pts.find((p) => Math.abs(p[0] - d.pack.rating) < 1e-9);
   return (
     <Frame W={980} H={230} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0.4, 3.1]} yr={[0, 55]} xt={Cs} yt={[0, 10, 20, 30, 40, 50]} xl="pack continuous rating (C), same derate" yl="top speed (mph)">
@@ -252,15 +252,17 @@ export default function Page() {
   const set = (id, val) => { setV((s) => ({ ...s, [id]: val })); if (MOTOR_FIELDS.includes(id)) setMotorIdx("custom"); };
   const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...pick(DATA.motors[idx]) })); };
 
-  const design = useMemo(() => toDesign(v, motorIdx === "custom" ? { name: "custom", flag: "" } : { ...DATA.motors[motorIdx] }), [v, motorIdx]);
+  const hullKey = HULL.versions[v.hull] ? v.hull : "v6";
+  const design = useMemo(() => ({ ...toDesign(v, motorIdx === "custom" ? { name: "custom", flag: "" } : { ...DATA.motors[motorIdx] }), hull: hullKey, hullTable: HULL.versions[hullKey].weights }), [v, motorIdx, hullKey]);
+  const data = useMemo(() => ({ ...DATA, hull: design.hullTable }), [design.hullTable]);
 
   const valid = design.motor.Kv > 0 && design.motor.R > 0 && design.prop.D > 0 && design.prop.pitch > 0 && design.pack.V > 0 && design.pack.Ah > 0;
-  const r = useMemo(() => (valid ? evaluate(design, DATA) : null), [design, valid]);
+  const r = useMemo(() => (valid ? evaluate(design, data) : null), [design, data, valid]);
   const d = design;
 
   const runRank = () => {
     setRanking(true);
-    setTimeout(() => { setRank(rankCatalog(design, DATA, null)); setRanking(false); }, 30);
+    setTimeout(() => { setRank(rankCatalog(design, data, null)); setRanking(false); }, 30);
   };
   const applyRanked = (row) => { chooseMotor(String(DATA.motors.indexOf(row.motor))); setV((s) => ({ ...s, ...pick(row.motor), D: row.prop.D, pitch: Number(row.prop.pitch.toFixed(2)) })); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
@@ -280,7 +282,8 @@ export default function Page() {
           </fieldset>
           <fieldset>
             <legend>Boat</legend>
-            <Field id="lb" label="All-up weight" sub="lb, v4 hull Savitsky tables 80–200" v={v} set={set} step={5} slider={[80, 200]} />
+            <div className="row sel"><label htmlFor="hull">Hull<small>Savitsky tables by revision</small></label><select id="hull" value={hullKey} onChange={(e) => set("hull", e.target.value)}>{Object.entries(HULL.versions).map(([k, h]) => <option key={k} value={k}>{h.label}, {h.dims.thrust_angle_deg}° shaft</option>)}</select></div>
+            <Field id="lb" label="All-up weight" sub="lb, Savitsky tables 80–200" v={v} set={set} step={5} slider={[80, 200]} />
             <Field id="miles" label="Race distance" sub="miles" v={v} set={set} step={0.5} />
             <Field id="reserve" label="Energy reserve" sub="× race energy" v={v} set={set} step={0.05} />
           </fieldset>
@@ -312,7 +315,7 @@ export default function Page() {
             <Field id="driveEff" label="Drive efficiency" sub="flex cable, stuffing tube, strut bushings; 1 = none" v={v} set={set} step={0.01} slider={[0.8, 1]} />
             <Field id="appendage" label="Appendage drag" sub="lbf at 30 mph: strut, stub shaft, rudder; scales with v²" v={v} set={set} step={0.5} slider={[0, 12]} />
           </fieldset>
-          <p className="note">Hull: Savitsky sweep of the v4 hull (constant-V equivalent, 15° shaft line), 5–50 mph, interpolated between the 80/100/125/160/200 lb tables at the baseline CG. 0–5 mph is a ramp from zero, not a model. Prop: linear K_T(J) to zero at pitch speed; K_Q set so the design point hits the chosen efficiency. Motor sheet: SSS catalog.</p>
+          <p className="note">Hull: Savitsky sweeps of the v4 (15° shaft) and v6 (11° shaft) hulls from hull/hydrodynamics-savitsky, 5–50 mph, interpolated between the 80/100/125/153.6/160/200 lb tables at each hull&apos;s baseline CG. 0–5 mph is a ramp from zero, not a model. Prop: linear K_T(J) to zero at pitch speed; K_Q set so the design point hits the chosen efficiency. Motor sheet: SSS catalog.</p>
         </aside>
 
         <section className="out">
@@ -320,7 +323,7 @@ export default function Page() {
             <>
               <div className="hero">
                 <div className="big">{r.top.mph > 0 ? `${fmt(r.top.mph)} mph` : "won't plane"}</div>
-                <div className="sub">{r.top.mph > 0 && `${d.race.miles} mi race in ${fmt(r.raceMin)} min · `}{d.nMotors} × {d.motor.name} · {d.prop.D}&quot; × {d.prop.pitch}&quot; prop · {d.boat.lb} lb</div>
+                <div className="sub">{r.top.mph > 0 && `${d.race.miles} mi race in ${fmt(r.raceMin)} min · `}{d.nMotors} × {d.motor.name} · {d.prop.D}&quot; × {d.prop.pitch}&quot; prop · {d.boat.lb} lb · {HULL.versions[d.hull].label.split(" ")[0]} hull</div>
               </div>
               <ul className="warn">{r.warnings.map((w) => <li key={w} className={/can't|over its|won't/.test(w) ? "bad" : ""}>{w}</li>)}</ul>
               <div className="cols">

@@ -11,6 +11,9 @@ Two pages behind a homepage:
   fatigue safety factor at steady / hump / motor-limit torque, whirl (critical speed) vs span between
   bushings, twist, and the shaft angle the motor position forces. Loads default to the motor page's
   default design.
+- **`/hull`** — the hull by the numbers, from `../../hull/`: Savitsky resistance, required thrust and
+  running trim at any weight (v4 and v6), the porpoising limit, a sensitivity chart from the saved v6
+  study, the CFD ramp run against the Savitsky line, v6 hydrostatics and the loading table.
 
 ```sh
 npm install
@@ -20,12 +23,15 @@ npm run build   # production build
 ```
 
 - `lib/model.js` — the model: pack → ESC → motor → prop (advance ratio) → v4 hull Savitsky drag. Pure functions.
-- `lib/data.json` — the SSS catalog and the v4 hull's Savitsky tables at 80/100/125/160/200 lb. Generated
-  from `../sss_motors.csv` and `../../hull/savitsky_sensitivity.py`; regenerate if the hull, CG or sheet changes.
+- `lib/data.json` — the SSS catalog (and the v4 hull tables the tests pin). Generated from `../sss_motors.csv`.
+- `lib/hull.json` — both hulls' Savitsky tables at 80/100/125/153.6/160/200 lb, the saved v6 sensitivity
+  study, the CFD ramp summary, v6 hydrostatics and sections. Built by `scripts/build_hull.py`, which calls
+  the engine in `../../hull/hydrodynamics-savitsky` and reads the result folders; re-run it after any hull change:
+  `.venv/bin/python prop_motor_battery/models/scripts/build_hull.py` from the repo root.
 - `lib/shaft.js` — torsion, torque capacity, twist, critical speed (simply supported + Dunkerley for the prop),
   max span, shaft-line geometry. Pure functions.
 - `lib/defaults.js` — the default design both pages start from, and the input-state → design mapping.
-- `app/page.js` — the homepage; `app/motor/page.js` and `app/shaft/page.js` the two client pages;
+- `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js` and `app/hull/page.js` the client pages;
   `app/ui.js` the shared inputs, tables and SVG chart frame.
 
 ## Deploying

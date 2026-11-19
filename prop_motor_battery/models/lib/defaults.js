@@ -1,5 +1,6 @@
 // The default design the pages start from (2 x SSS 56154-V2 12Y, 3.5" x 6.3", 3 x 48 V 30 Ah at 1C, 160 lb).
 import DATA from "./data.json" with { type: "json" };
+import HULL from "./hull.json" with { type: "json" };
 
 const DEFAULT_MOTOR = DATA.motors.findIndex((m) => m.name === "SSS 56154-V2 12Y");
 const MOTOR_FIELDS = ["Kv", "R", "I0", "Imax", "maxRpm", "Vmax"];
@@ -12,6 +13,7 @@ const DEFAULTS = {
   nMotors: 2, ...pick(DATA.motors[DEFAULT_MOTOR]),
   D: 3.5, pitch: 6.3, KT: 0.127, eta: 0.7,
   driveEff: 0.92, appendage: 3,
+  hull: "v6",
 };
 
 // The page's input state -> the design object lib/model.js evaluates.
@@ -27,4 +29,4 @@ function toDesign(v, base) {
   };
 }
 
-export { DATA, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign };
+export { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign };

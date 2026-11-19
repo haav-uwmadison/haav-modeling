@@ -12,7 +12,7 @@ export default function RootLayout({ children }) {
       <body>
         <header>
           <h1><Link href="/">Haav sim</Link></h1>
-          <nav><Link href="/motor">Motor</Link><Link href="/shaft">Shaft</Link></nav>
+          <nav><Link href="/motor">Motor</Link><Link href="/shaft">Shaft</Link><Link href="/hull">Hull</Link></nav>
         </header>
         {children}
       </body>

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { evaluate, rankCatalog } from "./model.js";
 
 const DATA = JSON.parse(readFileSync(new URL("./data.json", import.meta.url)));
+const HULL = JSON.parse(readFileSync(new URL("./hull.json", import.meta.url)));
 const pack = { V: 48, Ah: 90, rating: 1.0, derate: 0.8, burst: 1.5, escEff: 0.95 };
 const race = { miles: 2, reserve: 1.3, usable: 0.8 };
 const motor = (name) => DATA.motors.find((m) => m.name === name);
@@ -54,4 +55,17 @@ test("the binding limit is reported: pack at 1C, something else with a huge pack
   assert.ok(r1.curve.every((p) => ["pack", "motor", "rpm", "volts"].includes(p.steadyLimit)), "every point names a limit");
   const r2 = evaluate({ ...base, pack: { ...pack, Ah: 900 } }, DATA);
   assert.notEqual(r2.op.limit, "pack", `with 900 Ah the pack is not the wall: ${r2.op.limit}`);
+});
+
+test("hull.json: the rebuilt v4 tables match data.json, and v6 at 160 lb is a sane planing boat", () => {
+  for (const lb of ["80", "160", "200"]) for (const [i, row] of DATA.hull[lb].entries()) {
+    const r = HULL.versions.v4.weights[lb][i];
+    assert.ok(Math.abs(r[1] - row[1]) <= 0.051 && Math.abs(r[2] - row[2]) <= 0.051, `v4 ${lb} lb ${row[0]} mph: ${r[1]} vs ${row[1]}`);
+  }
+  const base = { motor: motor("SSS 56154-V2 12Y"), prop: { D: 3.5, pitch: 6.3, KT: 0.127, eta: 0.7 }, nMotors: 2, pack, boat: { lb: 160 }, race, drive: { eff: 0.92, appendageLbf: 3 } };
+  const v6 = evaluate(base, { ...DATA, hull: HULL.versions.v6.weights });
+  const v4 = evaluate(base, DATA);
+  assert.ok(v6.top.mph > 24 && v6.top.mph < 32, `v6 top speed ${v6.top.mph}`);
+  assert.ok(v6.humpMarginSteady > v4.humpMarginSteady, `v6 hump is easier: ${v6.humpMarginSteady} vs ${v4.humpMarginSteady}`);
+  assert.ok(HULL.cfd.rows.length > 20 && HULL.study.baseline.length === 31 && HULL.hydrostatics.components.length === 7);
 });

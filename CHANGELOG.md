@@ -4,6 +4,19 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.14.0 — 2026-11-18
+
+**Hull page** at `/hull` on sim.haav.build, fed by `hull/`: Savitsky resistance, required thrust and
+running trim at any weight for the v4 and v6 hulls, the porpoising limit from the v6 study, a
+sensitivity chart (mass, CG, beam, deadrise, thrust angle, length) from the saved v6 study, the trial-1
+CFD ramp run overlaid on the Savitsky line, v6 hydrostatics and the loading table. The motor page gets
+a hull selector (v6 at 11° is the default; v4 at 15° stays available) and every result follows it.
+
+`prop_motor_battery/models/scripts/build_hull.py` builds `lib/hull.json` by calling the Savitsky engine
+in `hull/hydrodynamics-savitsky` for both hulls at 80/100/125/153.6/160/200 lb (5–50 mph) and reading the
+saved study, CFD summary and hydrostatics results; it reproduces the old v4 tables to the rounding, which
+a test now checks. Re-run it when the hull, loading or study changes.
+
 ## 0.13.0 — 2026-11-18
 
 Merged `origin/master` (hull work through 0.7.7): the `hull/` tree is now Patrick's layout — `geometry/`
