@@ -56,22 +56,33 @@ const listeners = new Set();
 function readSaved(key) { try { return JSON.parse(window.localStorage.getItem(key) || "[]"); } catch { return []; } }
 const subscribe = (cb) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
 
-function SavedSims({ storageKey, snapshot, onLoad, compact }) {
-  // read through useSyncExternalStore so the server renders an empty list and the browser fills it in without a setState-in-effect
-  const raw = useSyncExternalStore(subscribe, () => window.localStorage.getItem(storageKey) || "[]", () => "[]");
-  const list = useMemo(() => { try { return JSON.parse(raw); } catch { return []; } }, [raw]);
-  const [nameRaw, setName] = useState(null);
+// Saved setups live in Postgres behind /api/setups and are shared by everyone. The default (which one
+// loads on open) is a per-browser preference in localStorage.
+function SavedSims({ storageKey, snapshot, onLoad }) {
+  const [list, setList] = useState([]);
+  const [status, setStatus] = useState("loading"); // "loading" | "" | "saving" | error text
+  const [name, setName] = useState("");
   const [selectedRaw, setSelected] = useState(null);
   const [open, setOpen] = useState(false);
   const defaultKey = `${storageKey}:default`;
   const dflt = useSyncExternalStore(subscribe, () => window.localStorage.getItem(defaultKey) || "", () => "");
-  const write = (next) => { window.localStorage.setItem(storageKey, JSON.stringify(next)); listeners.forEach((cb) => cb()); };
   const setDefault = (n) => { if (n) window.localStorage.setItem(defaultKey, n); else window.localStorage.removeItem(defaultKey); listeners.forEach((cb) => cb()); };
-  // on first load in the browser, start from the default setup if one is set
+  const api = async (method, url, body) => {
+    const r = await fetch(url, { method, headers: body ? { "content-type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `${method} ${r.status}`);
+    return r.json();
+  };
+  // fetch the shared list once, then apply this browser's default if it exists
   useEffect(() => {
-    const n = window.localStorage.getItem(defaultKey);
-    const e = n && readSaved(storageKey).find((x) => x.name === n);
-    if (e) onLoad(e.data);
+    let alive = true;
+    api("GET", "/api/setups").then((rows) => {
+      if (!alive) return;
+      setList(rows); setStatus("");
+      const n = window.localStorage.getItem(defaultKey);
+      const e = n && rows.find((x) => x.name === n);
+      if (e) onLoad(e.data);
+    }).catch((e) => alive && setStatus(e.message));
+    return () => { alive = false; };
   }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // click anywhere else closes the menu
   useEffect(() => {
@@ -81,58 +92,47 @@ function SavedSims({ storageKey, snapshot, onLoad, compact }) {
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
   const selected = selectedRaw ?? (dflt || "");
-  const name = nameRaw ?? "";
-  const save = () => {
+  const save = async () => {
     const n = name.trim(); if (!n) return;
-    const entry = { name: n, savedAt: new Date().toISOString(), data: snapshot() };
-    write([...list.filter((e) => e.name !== n), entry].sort((a, b) => a.name.localeCompare(b.name)));
-    setSelected(n); setName("");
+    setStatus("saving");
+    try {
+      const row = await api("PUT", "/api/setups", { name: n, data: snapshot() });
+      setList((l) => [...l.filter((e) => e.name !== n), row].sort((a, b) => a.name.localeCompare(b.name)));
+      setSelected(n); setName(""); setStatus("");
+    } catch (e) { setStatus(e.message); }
   };
   const load = (n) => { setSelected(n); const e = list.find((x) => x.name === n); if (e) onLoad(e.data); setOpen(false); };
-  const del = (n) => { write(list.filter((e) => e.name !== n)); if (dflt === n) setDefault(""); if (selected === n) setSelected(""); };
+  const del = async (n) => {
+    try { await api("DELETE", `/api/setups?name=${encodeURIComponent(n)}`); } catch (e) { setStatus(e.message); return; }
+    setList((l) => l.filter((e) => e.name !== n)); if (dflt === n) setDefault(""); if (selected === n) setSelected("");
+  };
   const exists = list.some((e) => e.name === name.trim());
-
-  if (compact) {
-    return (
-      <div className="setups">
-        <button className={`setups-btn${open ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
-          {selected ? <>{dflt === selected && <span className="star">★</span>}{selected}</> : "Setups"}<span className="chev">▾</span>
-        </button>
-        {open && (
-          <div className="setups-menu" role="menu">
-            {list.length === 0 && <div className="setups-empty">Nothing saved yet. Name the current inputs below.</div>}
-            {list.map((e) => (
-              <div key={e.name} className={`setups-row${e.name === selected ? " on" : ""}`}>
-                <button className="setups-load" onClick={() => load(e.name)}>{e.name}</button>
-                <button className={`icon${e.name === dflt ? " on" : ""}`} title={e.name === dflt ? "Default: loads on open" : "Make default"} onClick={() => setDefault(e.name === dflt ? "" : e.name)}>★</button>
-                <button className="icon" title="Delete" onClick={() => del(e.name)}>×</button>
-              </div>
-            ))}
-            <div className="setups-save">
-              <input type="text" placeholder="save current as…" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} autoFocus />
-              <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
   return (
-    <fieldset className="saved">
-      <legend>Saved setups</legend>
-      {list.length > 0 && (
-        <div className="saved-pick">
-          <select aria-label="saved simulations" value={selected} onChange={(e) => load(e.target.value)}>
-            <option value="">Load a saved setup…</option>
-            {list.map((e) => <option key={e.name} value={e.name}>{e.name === dflt ? "★ " : ""}{e.name}</option>)}
-          </select>
+    <div className="setups">
+      <button className={`setups-btn${open ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+        {selected ? <>{dflt === selected && <span className="star">★</span>}{selected}</> : "Setups"}<span className="chev">▾</span>
+      </button>
+      {open && (
+        <div className="setups-menu" role="menu">
+          {status === "loading" && <div className="setups-empty">loading…</div>}
+          {status && status !== "loading" && status !== "saving" && <div className="setups-empty err">{status}</div>}
+          {!status && list.length === 0 && <div className="setups-empty">Nothing saved yet. Name the current inputs below.</div>}
+          {list.map((e) => (
+            <div key={e.name} className={`setups-row${e.name === selected ? " on" : ""}`}>
+              <button className="setups-load" onClick={() => load(e.name)}>{e.name}<span className="when">{when(e.updated_at)}</span></button>
+              <button className={`icon${e.name === dflt ? " on" : ""}`} title={e.name === dflt ? "Default: loads on open (this browser)" : "Make default (this browser)"} onClick={() => setDefault(e.name === dflt ? "" : e.name)}>★</button>
+              <button className="icon" title="Delete for everyone" onClick={() => del(e.name)}>×</button>
+            </div>
+          ))}
+          <div className="setups-save">
+            <input type="text" placeholder="save current as…" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} autoFocus />
+            <button className="primary small" onClick={save} disabled={!name.trim() || status === "saving"}>{status === "saving" ? "…" : exists ? "Overwrite" : "Save"}</button>
+          </div>
+          <div className="setups-foot">shared with everyone who opens the site</div>
         </div>
       )}
-      <div className="saved-name">
-        <input type="text" placeholder="name to save the current inputs" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
-        <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
-      </div>
-    </fieldset>
+    </div>
   );
 }
 

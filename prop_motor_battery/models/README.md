@@ -41,6 +41,15 @@ The header shows the repo version from `../../VERSION` (copied into `lib/version
 version and log in `lib/versions.json`; bump it, with a log line, when that page's physics, inputs or
 outputs change. The test suite checks both.
 
+## Database
+
+Saved setups (the Setups menu in the header) live in a Postgres database, **Neon** through the Vercel
+marketplace: resource `haav-sim-db`, connected to the `haav-motor-model` project, which gives the
+deployment `DATABASE_URL`. One table, `setups` (`scripts/db-schema.sql`); the API at `app/api/setups/route.js`
+creates it on first use. Locally, `vercel env pull .env.local` fetches the connection string (`.env.local`
+is gitignored). The API has no authentication: anyone who can open the site can save or delete a setup.
+Which setup loads on open is a per-browser preference, not in the database.
+
 ## Deploying
 
 The Vercel project is `haav-motor-model` on the `marmar888s-projects` team, with the domain

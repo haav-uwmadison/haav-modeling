@@ -4,6 +4,14 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.15.0 — 2026-11-18
+
+Saved setups move from the browser to a Postgres database (Neon, provisioned through the Vercel
+marketplace and connected to the site). The Setups menu lists, saves, overwrites and deletes rows in
+one `setups` table through `app/api/setups`, so a setup saved on one machine shows up on every other.
+The default-on-open choice stays a per-browser preference. No authentication on the API yet.
+`@neondatabase/serverless` added; pnpm lockfile updated.
+
 ## 0.14.4 — 2026-11-18
 
 Site restyle: neutral palette (near-black text, grey panel, one blue accent, teal for the second series,
