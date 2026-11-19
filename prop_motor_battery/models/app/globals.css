@@ -70,3 +70,8 @@ h3 { font-size:13px; font-weight:600; color:var(--muted); margin:4px 0 2px; }
 .calc .tip.below { bottom:auto; top:calc(100% + 6px); left:0; right:auto; }
 .calc:hover .tip, .calc:focus .tip { display:block; }
 .hero .big.calc { border-bottom-width:2px; }
+main.home { padding-top:48px; }
+main.home .cards { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+main.home .card { padding:28px 22px; text-align:center; }
+main.home .card h2 { font-size:22px; margin-bottom:4px; }
+main.home .card p { margin:0; color:var(--muted); }
