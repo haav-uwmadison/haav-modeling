@@ -1,23 +1,29 @@
 import Link from "next/link";
 import VERSIONS from "@/lib/versions.json";
 import HeaderSaved from "./header-saved";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import "./globals.css";
 
 export const metadata = {
   title: "Haav Simulation",
-  description: "Haav propulsion models: pack, ESC, motor, prop and the v4 hull; prop shaft sizing and geometry.",
+  description: "Haav propulsion models: pack, ESC, motor, prop and the hull; prop shaft sizing and geometry.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <header>
-          <h1><Link href="/" className="brand">Haav Simulation<span className="dot" /></Link> <span className="ver site" title="site version, from the repo VERSION file">v{VERSIONS.site}</span></h1>
-          <nav><Link href="/motor">Motor</Link><Link href="/shaft">Shaft</Link><Link href="/hull">Hull</Link></nav>
-          <HeaderSaved />
-        </header>
-        {children}
+        <TooltipProvider delayDuration={150}>
+          <header>
+            <h1><Link href="/">Haav Simulation</Link> <span className="ver" title="site version, from the repo VERSION file">v{VERSIONS.site}</span></h1>
+            <nav>
+              {[["/motor", "Motor"], ["/shaft", "Shaft"], ["/hull", "Hull"]].map(([href, t]) => <Button key={href} asChild variant="ghost" size="sm"><Link href={href}>{t}</Link></Button>)}
+            </nav>
+            <HeaderSaved />
+          </header>
+          {children}
+        </TooltipProvider>
       </body>
     </html>
   );

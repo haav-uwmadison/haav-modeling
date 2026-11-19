@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VERSIONS from "@/lib/versions.json";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const PAGES = [
   { href: "/motor", title: "Motor", what: "pack, motor, prop → speed" },
@@ -12,10 +13,14 @@ export default function Home() {
     <main className="home">
       <div className="cards">
         {PAGES.map((p) => (
-          <Link key={p.href} href={p.href} className="card">
-            <h2>{p.title}</h2>
-            <p>{p.what}</p>
-            <p className="ver">v{VERSIONS.models[p.href.slice(1)].version}</p>
+          <Link key={p.href} href={p.href} className="block">
+            <Card className="h-full border-0 bg-secondary shadow-none transition-colors hover:bg-accent">
+              <CardHeader className="items-center text-center">
+                <CardTitle className="text-xl">{p.title}</CardTitle>
+                <CardDescription>{p.what}</CardDescription>
+                <p className="ver">v{VERSIONS.models[p.href.slice(1)].version}</p>
+              </CardHeader>
+            </Card>
           </Link>
         ))}
       </div>

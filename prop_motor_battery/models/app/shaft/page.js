@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
 import { DATA, DEFAULTS, DEFAULT_MOTOR, toDesign } from "@/lib/defaults";
 import { MATERIALS, RC_FLEX_REF_NM, WHIRL_MARGIN, torsion, torqueCapacityNm, twistDeg, criticalRpm, maxSpanM, shaftLine, thrustFactorVs } from "@/lib/shaft";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
 // ---- the loads come from the motor page's default design: 2 x SSS 56154-V2 12Y, 3.5 x 6.3, 72 A steady, 160 lb ----
@@ -75,7 +75,7 @@ function ShaftDiagram({ v, g, L }) {
   );
   const arcR = 70, arcEnd = along(arcR);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`}>
       <rect x={X(x0)} y={Y(yTop)} width={X(x1) - X(x0)} height={Y(0) - Y(yTop)} fill="#f5f5f7" />
       <rect x={X(x0)} y={Y(0)} width={X(x1) - X(x0)} height={Y(yBot) - Y(0)} fill="#eef5fc" />
       <line x1={X(x0)} x2={X(x1)} y1={Y(0)} y2={Y(0)} stroke="#1d1d1f" strokeWidth={3} />
@@ -231,13 +231,13 @@ function ShaftPage() {
     <main>
       <aside>
         <div className="units">Units
-          <button className={unit === "mm" ? "on" : ""} onClick={() => setUnit("mm")}>mm</button>
-          <button className={unit === "in" ? "on" : ""} onClick={() => setUnit("in")}>in</button>
+          <Button size="xs" className="rounded-full" variant={unit === "mm" ? "default" : "outline"} onClick={() => setUnit("mm")}>mm</Button>
+          <Button size="xs" className="rounded-full" variant={unit === "in" ? "default" : "outline"} onClick={() => setUnit("in")}>in</Button>
         </div>
         <fieldset>
           <legend>Shaft</legend>
-          <div className="row sel"><label htmlFor="type">Type</label><select id="type" value={v.type} onChange={(e) => setType(e.target.value)}><option value="rigid">rigid</option><option value="flex">flex cable</option></select></div>
-          <div className="row sel"><label htmlFor="material">Material<small>{mat.note}</small></label><select id="material" value={v.material} onChange={(e) => set("material", e.target.value)}>{Object.keys(MATERIALS).map((k) => <option key={k} value={k}>{k}</option>)}</select></div>
+          <div className="row sel"><label htmlFor="type">Type</label><Pick id="type" value={v.type} onChange={setType} options={[{ value: "rigid", label: "rigid" }, { value: "flex", label: "flex cable" }]} /></div>
+          <div className="row sel"><label htmlFor="material">Material<small>{mat.note}</small></label><Pick id="material" value={v.material} onChange={(x) => set("material", x)} options={Object.keys(MATERIALS).map((k) => ({ value: k, label: k }))} /></div>
           <LenField id="dMm" unit={unit} label="Diameter" sub={unit === "mm" ? `mm (1/4" = 6.35, 5/16" = 7.94)` : "in (1/4 = 0.25, 5/16 = 0.3125)"} v={v} set={set} slider={[4, 12]} />
           <LenField id="spanMm" unit={unit} label="Span between bushings" sub={`${unit}, longest unsupported length`} v={v} set={set} slider={[50, 600]} />
           <LenField id="overhangMm" unit={unit} label="Prop overhang" sub={`${unit}, strut bushing to prop centre`} v={v} set={set} slider={[0, 100]} />

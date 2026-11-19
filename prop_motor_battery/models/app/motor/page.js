@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
 import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
-import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
 // ---- charts: plain SVG from computed paths ----
@@ -160,7 +160,7 @@ function PropMap({ d }) {
   const ci = Ds.findIndex((D) => Math.abs(D - d.prop.D) < 0.125), cj = PDs.findIndex((pd) => Math.abs(pd - d.prop.pitch / d.prop.D) < 0.05);
   const best = cells.flat().reduce((b, c, k) => (c.hump >= 0 && c.mph > (b ? b.c.mph : 0) ? { c, k } : b), null);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`}>
       {PDs.map((pd, j) => Ds.map((D, i) => {
         const c = cells[j][i]; const dark = c.mph > 0 && (c.mph - lo) / Math.max(hi - lo, 1e-9) > 0.6;
         return (
@@ -325,7 +325,7 @@ function MotorPage() {
           </fieldset>
           <fieldset>
             <legend>Boat</legend>
-            <div className="row sel"><label htmlFor="hull">Hull<small>Savitsky tables by revision</small></label><select id="hull" value={hullKey} onChange={(e) => set("hull", e.target.value)}>{Object.entries(HULL.versions).map(([k, h]) => <option key={k} value={k}>{h.label}, {h.dims.thrust_angle_deg}° shaft</option>)}</select></div>
+            <div className="row sel"><label htmlFor="hull">Hull<small>Savitsky tables by revision</small></label><Pick id="hull" value={hullKey} onChange={(x) => set("hull", x)} options={Object.entries(HULL.versions).map(([k, h]) => ({ value: k, label: `${h.label}, ${h.dims.thrust_angle_deg}° shaft` }))} /></div>
             <Field id="lb" label="All-up weight" sub="lb, Savitsky tables 80–200" v={v} set={set} step={5} slider={[80, 200]} />
             <Field id="miles" label="Race distance" sub="miles" v={v} set={set} step={0.5} />
             <Field id="reserve" label="Energy reserve" sub="× race energy" v={v} set={set} step={0.05} />
@@ -333,12 +333,9 @@ function MotorPage() {
           <fieldset>
             <legend>Motor</legend>
             <div className="row wide">
-              <select aria-label="motor" value={motorIdx} onChange={(e) => chooseMotor(e.target.value)}>
-                <option value="custom">custom (type the numbers below)</option>
-                {DATA.motors.map((m, i) => <option key={m.name + i} value={i}>{m.name}  (Kv {m.Kv}, {m.Imax} A, {(m.g / 453.6).toFixed(1)} lb)</option>)}
-              </select>
+              <Pick id="motor" wide value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name}  (Kv ${m.Kv}, ${m.Imax} A, ${(m.g / 453.6).toFixed(1)} lb)` }))]} />
             </div>
-            <div className="row"><label htmlFor="nMotors">Motors</label><select id="nMotors" value={v.nMotors} onChange={(e) => set("nMotors", Number(e.target.value))}><option value={2}>2 (twins)</option><option value={1}>1</option></select></div>
+            <div className="row"><label htmlFor="nMotors">Motors</label><Pick id="nMotors" value={v.nMotors} onChange={(x) => set("nMotors", Number(x))} options={[{ value: "2", label: "2 (twins)" }, { value: "1", label: "1" }]} /></div>
             <Field id="Kv" label="Kv" sub="rpm per volt" v={v} set={set} step={5} slider={[100, 1500]} />
             <Field id="R" label="Resistance" sub="ohm" v={v} set={set} step={0.001} />
             <Field id="I0" label="No-load current" sub="A" v={v} set={set} step={0.1} />
@@ -392,7 +389,7 @@ function MotorPage() {
               <RatingChart d={d} />
             </>
           )}
-          <h2>Every SSS winding, best coarse-grid prop <button className="primary" onClick={runRank} disabled={ranking || !valid}>Rank the catalog</button>
+          <h2>Every SSS winding, best coarse-grid prop <Button size="sm" className="rounded-full" onClick={runRank} disabled={ranking || !valid}>Rank the catalog</Button>
             <span className="progress">{ranking ? "running…" : rank ? `${rank.length} of ${DATA.motors.length} windings can plane the boat at ${fmt(r?.steadyA, 0)} A steady` : ""}</span></h2>
           <p className="note">Same pack, boat and prop coefficients as above; the prop diameter and pitch are searched (3–5 in, P/D 1.3–1.9) for each winding. Click <em>use</em> to load one into the inputs.</p>
           {rank && (
@@ -404,7 +401,7 @@ function MotorPage() {
                     <tr key={row.motor.name + i}>
                       <td>{i + 1}</td><td>{row.motor.name}</td><td className="n">{row.motor.Kv}</td><td className="n">{fmt(row.mph)}</td><td className="n">{row.prop.D} × {row.prop.pitch.toFixed(1)}</td>
                       <td className="n">{fmt(row.op.V, 0)} / {fmt(row.op.I, 0)}</td><td className="n">{fmt(row.op.rpm, 0)}</td><td className="n">{fmt(row.op.eff, 2)}</td><td className="n">{(row.motor.g / 453.6).toFixed(1)}</td>
-                      <td className="note">{row.motor.flag}</td><td><button className="small" onClick={() => applyRanked(row)}>use</button></td>
+                      <td className="note">{row.motor.flag}</td><td><Button variant="outline" size="xs" className="rounded-full" onClick={() => applyRanked(row)}>use</Button></td>
                     </tr>
                   ))}
                 </tbody>

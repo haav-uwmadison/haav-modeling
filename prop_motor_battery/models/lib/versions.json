@@ -1,5 +1,5 @@
 {
-  "site": "0.15.0",
+  "site": "0.16.0",
   "models": {
     "motor": {
       "version": "1.5.1",

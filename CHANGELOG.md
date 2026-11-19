@@ -4,6 +4,13 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.16.0 — 2026-11-18
+
+The site moves to Tailwind v4 and shadcn/ui (JavaScript components under `components/ui/`): buttons,
+inputs, sliders, selects, checkbox, tooltips (the hover arithmetic), the Setups dropdown and the home
+cards are shadcn; the charts stay hand-drawn SVG. Header mark is plain "Haav Simulation", no dot. The
+neutral palette from 0.14.4 is now the shadcn theme in `app/globals.css`. No model changes.
+
 ## 0.15.0 — 2026-11-18
 
 Saved setups move from the browser to a Postgres database (Neon, provisioned through the Vercel

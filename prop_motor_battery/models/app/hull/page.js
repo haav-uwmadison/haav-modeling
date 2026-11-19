@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { thrustRequiredLbf, resistanceLbf } from "@/lib/model";
 import { HULL } from "@/lib/defaults";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { Checkbox } from "@/components/ui/checkbox";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
 const N_PER_LBF = 4.4482;
@@ -149,13 +150,13 @@ function HullPage() {
       <aside>
         <fieldset>
           <legend>Hull</legend>
-          <div className="row sel"><label htmlFor="version">Revision</label><select id="version" value={v.version} onChange={(e) => set("version", e.target.value)}>{Object.entries(HULL.versions).map(([k, h]) => <option key={k} value={k}>{h.label}</option>)}</select></div>
+          <div className="row sel"><label htmlFor="version">Revision</label><Pick id="version" value={v.version} onChange={(x) => set("version", x)} options={Object.entries(HULL.versions).map(([k, h]) => ({ value: k, label: h.label }))} /></div>
           <Field id="lb" label="All-up weight" sub="lb, interpolated between the engine's tables" v={v} set={set} step={5} slider={[80, 200]} />
-          <div className="row"><label htmlFor="cfd">Show CFD ramp<small>v6 only, trial 1 to 20 mph</small></label><input id="cfd" type="checkbox" checked={v.cfd} onChange={(e) => set("cfd", e.target.checked)} /></div>
+          <div className="row"><label htmlFor="cfd">Show CFD ramp<small>v6 only, trial 1 to 20 mph</small></label><Checkbox id="cfd" className="justify-self-end bg-white" checked={v.cfd} onCheckedChange={(c) => set("cfd", !!c)} /></div>
         </fieldset>
         <fieldset>
           <legend>Sensitivity</legend>
-          <div className="row sel"><label htmlFor="param">Parameter<small>from the saved v6 study</small></label><select id="param" value={v.param} onChange={(e) => set("param", e.target.value)}>{Object.keys(study.parameters).map((k) => <option key={k} value={k}>{PARAMS[k]?.name || k}</option>)}</select></div>
+          <div className="row sel"><label htmlFor="param">Parameter<small>from the saved v6 study</small></label><Pick id="param" value={v.param} onChange={(x) => set("param", x)} options={Object.keys(study.parameters).map((k) => ({ value: k, label: PARAMS[k]?.name || k }))} /></div>
         </fieldset>
         <p className="note">Savitsky equivalent-V estimates from hull/hydrodynamics-savitsky: constant deadrise, no reverse-chine or rocker modelling, no displacement resistance below planing, no appendages. The engine is Patrick&apos;s; this page only runs it at other weights and plots what it saved.</p>
       </aside>

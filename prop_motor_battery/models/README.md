@@ -31,6 +31,7 @@ npm run build   # production build
 - `lib/shaft.js` — torsion, torque capacity, twist, critical speed (simply supported + Dunkerley for the prop),
   max span, shaft-line geometry. Pure functions.
 - `lib/defaults.js` — the default design both pages start from, and the input-state → design mapping.
+- `components/ui/` — shadcn/ui components (JavaScript; add more with `npx shadcn@latest add <name>`); Tailwind v4 via `postcss.config.mjs`, theme in `app/globals.css`.
 - `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js` and `app/hull/page.js` the client pages;
   `app/ui.js` the shared inputs, tables and SVG chart frame.
 
