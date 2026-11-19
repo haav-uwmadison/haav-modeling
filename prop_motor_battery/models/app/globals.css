@@ -126,3 +126,20 @@ fieldset.saved.compact .saved-name input[type=text] { border-radius:980px; paddi
 main.home { padding-top:64px; }
 main.home .card h2 { margin-top:0; }
 .hero .calc { display:inline-block; }
+
+/* --- setups menu in the header --- */
+.setups { position:relative; margin-left:auto; }
+.setups-btn { display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 14px; font-size:13px; border-radius:980px; background:#fff; }
+.setups-btn.on, .setups-btn:hover { background:var(--panel); }
+.setups-btn .chev { color:var(--muted); font-size:11px; }
+.setups-btn .star { color:var(--blue); margin-right:6px; font-size:12px; }
+.setups-menu { position:absolute; right:0; top:calc(100% + 8px); z-index:30; min-width:280px; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.12); padding:6px; }
+.setups-row { display:flex; align-items:center; border-radius:8px; }
+.setups-row:hover, .setups-row.on { background:var(--panel); }
+.setups-load { flex:1; text-align:left; border:0; background:none; padding:8px 10px; font-size:13.5px; border-radius:8px; }
+.setups-row .icon { border:0; background:none; padding:6px 7px; color:#c7c7cc; font-size:14px; line-height:1; border-radius:6px; }
+.setups-row .icon:hover { color:var(--ink); }
+.setups-row .icon.on { color:var(--blue); }
+.setups-empty { padding:10px 10px 6px; font-size:12.5px; color:var(--muted); }
+.setups-save { display:flex; gap:6px; padding:8px 6px 4px; border-top:1px solid var(--line); margin-top:6px; }
+.setups-save input[type=text] { flex:1; min-width:0; border:1px solid var(--line); border-radius:980px; padding:5px 12px; font:inherit; font-size:13px; }

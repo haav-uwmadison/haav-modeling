@@ -62,6 +62,7 @@ function SavedSims({ storageKey, snapshot, onLoad, compact }) {
   const list = useMemo(() => { try { return JSON.parse(raw); } catch { return []; } }, [raw]);
   const [nameRaw, setName] = useState(null);
   const [selectedRaw, setSelected] = useState(null);
+  const [open, setOpen] = useState(false);
   const defaultKey = `${storageKey}:default`;
   const dflt = useSyncExternalStore(subscribe, () => window.localStorage.getItem(defaultKey) || "", () => "");
   const write = (next) => { window.localStorage.setItem(storageKey, JSON.stringify(next)); listeners.forEach((cb) => cb()); };
@@ -72,37 +73,65 @@ function SavedSims({ storageKey, snapshot, onLoad, compact }) {
     const e = n && readSaved(storageKey).find((x) => x.name === n);
     if (e) onLoad(e.data);
   }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // click anywhere else closes the menu
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => { if (!e.target.closest?.(".setups")) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
   const selected = selectedRaw ?? (dflt || "");
-  const name = nameRaw ?? (dflt || "");
+  const name = nameRaw ?? "";
   const save = () => {
     const n = name.trim(); if (!n) return;
     const entry = { name: n, savedAt: new Date().toISOString(), data: snapshot() };
     write([...list.filter((e) => e.name !== n), entry].sort((a, b) => a.name.localeCompare(b.name)));
-    setSelected(n);
+    setSelected(n); setName("");
   };
-  const load = (n) => { setSelected(n); setName(n); const e = list.find((x) => x.name === n); if (e) onLoad(e.data); };
-  const del = () => { if (!selected) return; write(list.filter((e) => e.name !== selected)); if (dflt === selected) setDefault(""); setSelected(""); setName(""); };
+  const load = (n) => { setSelected(n); const e = list.find((x) => x.name === n); if (e) onLoad(e.data); setOpen(false); };
+  const del = (n) => { write(list.filter((e) => e.name !== n)); if (dflt === n) setDefault(""); if (selected === n) setSelected(""); };
   const exists = list.some((e) => e.name === name.trim());
+
+  if (compact) {
+    return (
+      <div className="setups">
+        <button className={`setups-btn${open ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+          {selected ? <>{dflt === selected && <span className="star">★</span>}{selected}</> : "Setups"}<span className="chev">▾</span>
+        </button>
+        {open && (
+          <div className="setups-menu" role="menu">
+            {list.length === 0 && <div className="setups-empty">Nothing saved yet. Name the current inputs below.</div>}
+            {list.map((e) => (
+              <div key={e.name} className={`setups-row${e.name === selected ? " on" : ""}`}>
+                <button className="setups-load" onClick={() => load(e.name)}>{e.name}</button>
+                <button className={`icon${e.name === dflt ? " on" : ""}`} title={e.name === dflt ? "Default: loads on open" : "Make default"} onClick={() => setDefault(e.name === dflt ? "" : e.name)}>★</button>
+                <button className="icon" title="Delete" onClick={() => del(e.name)}>×</button>
+              </div>
+            ))}
+            <div className="setups-save">
+              <input type="text" placeholder="save current as…" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} autoFocus />
+              <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
-    <fieldset className={`saved${compact ? " compact" : ""}`}>
-      {!compact && <legend>Saved setups</legend>}
+    <fieldset className="saved">
+      <legend>Saved setups</legend>
       {list.length > 0 && (
         <div className="saved-pick">
           <select aria-label="saved simulations" value={selected} onChange={(e) => load(e.target.value)}>
-            <option value="">{compact ? "saved setups…" : "Load a saved setup…"}</option>
+            <option value="">Load a saved setup…</option>
             {list.map((e) => <option key={e.name} value={e.name}>{e.name === dflt ? "★ " : ""}{e.name}</option>)}
           </select>
-          {selected && (dflt === selected
-            ? <button className="link" onClick={() => setDefault("")} title="Stop loading this setup on open">default ★</button>
-            : <button className="link" onClick={() => setDefault(selected)} title="Load this setup when the page opens">make default</button>)}
-          {selected && <button className="link" onClick={del} title={`Delete “${selected}”`}>delete</button>}
         </div>
       )}
       <div className="saved-name">
-        <input type="text" placeholder={compact ? "name this setup" : list.length ? "name to save the current inputs" : "name these inputs to save them"} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+        <input type="text" placeholder="name to save the current inputs" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
         <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
       </div>
-      {list.length === 0 && !compact && <p className="note">Saved setups stay in this browser and show up here as a list. One can be made the default the page opens with.</p>}
     </fieldset>
   );
 }
