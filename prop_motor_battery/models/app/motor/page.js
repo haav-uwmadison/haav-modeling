@@ -31,29 +31,29 @@ function ThrustChart({ r }) {
     <Frame W={980} H={340} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, 45]} yr={[0, yMax]} xt={[0, 5, 10, 15, 20, 25, 30, 35, 40, 45]} yt={yt} xl="boat speed (mph)" yl="lbf">
       {({ x, y }) => (
         <>
-          <rect x={x(0)} y={12} width={x(5) - x(0)} height={340 - 12 - 36} fill="#eceae5" opacity={0.6} />
-          <text x={x(2.5)} y={340 - 36 - 6} textAnchor="middle" fontSize={10} fill="#6b6a63">no model</text>
+          <rect x={x(0)} y={12} width={x(5) - x(0)} height={340 - 12 - 36} fill="#f2f2f7" opacity={0.6} />
+          <text x={x(2.5)} y={340 - 36 - 6} textAnchor="middle" fontSize={10} fill="#6e6e73">no model</text>
           {burstRuns.map((q, i) => <path key={`b${i}`} d={pathD(q.pts, x, y)} fill="none" stroke={LIMITS[q.limit].color} strokeWidth={2} strokeDasharray="5 4" strokeLinejoin="round" opacity={0.8} />)}
           {steadyRuns.map((q, i) => <path key={`s${i}`} d={pathD(q.pts, x, y)} fill="none" stroke={LIMITS[q.limit].color} strokeWidth={3} strokeLinejoin="round" />)}
           {steadyRuns.filter((q) => q.pts.length > 4).map((q, i) => { const mid = q.pts[Math.floor(q.pts.length / 2)]; return <Label key={`l${i}`} x={x(mid[0])} y={y(mid[1])} text={LIMITS[q.limit].label} color={LIMITS[q.limit].color} dx={0} dy={-8} anchor="middle" />; })}
           <g fontSize={11}>
             {(() => { const y0 = 340 - 36 - 8 - (seen.length * 16 + 46); return (
               <>
-                <text x={x(45) + 6} y={y0} fill="#6b6a63" fontWeight={600}>what limits the props</text>
+                <text x={x(45) + 6} y={y0} fill="#6e6e73" fontWeight={600}>what limits the props</text>
                 {seen.map((k, i) => <g key={k}><line x1={x(45) + 6} x2={x(45) + 24} y1={y0 + 14 + i * 16} y2={y0 + 14 + i * 16} stroke={LIMITS[k].color} strokeWidth={3} /><text x={x(45) + 30} y={y0 + 18 + i * 16} fill={LIMITS[k].color}>{LIMITS[k].label}</text></g>)}
-                <text x={x(45) + 6} y={y0 + 22 + seen.length * 16} fill="#6b6a63">solid: steady {fmt(r.steadyA, 0)} A</text>
-                <text x={x(45) + 6} y={y0 + 36 + seen.length * 16} fill="#6b6a63">dashed: burst {fmt(r.burstA, 0)} A</text>
+                <text x={x(45) + 6} y={y0 + 22 + seen.length * 16} fill="#6e6e73">solid: steady {fmt(r.steadyA, 0)} A</text>
+                <text x={x(45) + 6} y={y0 + 36 + seen.length * 16} fill="#6e6e73">dashed: burst {fmt(r.burstA, 0)} A</text>
               </>
             ); })()}
           </g>
-          <path d={pathD(r.curve.map((p) => [p.v, p.need]), x, y)} fill="none" stroke="#1a1a19" strokeWidth={2} strokeLinejoin="round" />
-          <path d={pathD(r.curve.map((p) => [p.v, p.res]), x, y)} fill="none" stroke="#8a887f" strokeWidth={2} strokeDasharray="4 4" />
-          <Label x={x(45)} y={y(at(45).need)} text="thrust required" color="#1a1a19" />
-          <Label x={x(45)} y={y(at(45).res)} text="resistance" color="#8a887f" dy={14} />
+          <path d={pathD(r.curve.map((p) => [p.v, p.need]), x, y)} fill="none" stroke="#1d1d1f" strokeWidth={2} strokeLinejoin="round" />
+          <path d={pathD(r.curve.map((p) => [p.v, p.res]), x, y)} fill="none" stroke="#8e8e93" strokeWidth={2} strokeDasharray="4 4" />
+          <Label x={x(45)} y={y(at(45).need)} text="thrust required" color="#1d1d1f" />
+          <Label x={x(45)} y={y(at(45).res)} text="resistance" color="#8e8e93" dy={14} />
           {r.top.mph > 0 && (
             <>
               <circle cx={x(r.top.mph)} cy={y(r.need)} r={9} fill="none" stroke={LIMITS[r.op.limit].color} strokeWidth={3} />
-              <circle cx={x(r.top.mph)} cy={y(r.need)} r={5} fill="#08519c" stroke="#fff" strokeWidth={2} />
+              <circle cx={x(r.top.mph)} cy={y(r.need)} r={5} fill="#0a4fb3" stroke="#fff" strokeWidth={2} />
               <Label x={x(r.top.mph)} y={y(r.need)} text={`${fmt(r.top.mph)} mph · ${LIMITS[r.op.limit].short} binding`} color={LIMITS[r.op.limit].color} dx={12} dy={-8} />
               {Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k, i) => <Label key={k} x={x(r.top.mph)} y={y(r.need)} text={`${LIMITS[k].short} close (${fmt(r.op.use[k] * 100, 0)}%)`} color={LIMITS[k].color} dx={12} dy={6 + i * 13} />)}
             </>
@@ -74,17 +74,17 @@ function HeadroomChart({ r }) {
     <Frame W={980} H={230} pad={{ l: 46, r: 180, t: 12, b: 36 }} xr={[0, 45]} yr={[0, 110]} xt={[0, 5, 10, 15, 20, 25, 30, 35, 40, 45]} yt={[0, 25, 50, 75, 100]} xl="boat speed (mph)" yl="% of limit used">
       {({ x, y }) => (
         <>
-          <rect x={x(0)} y={12} width={x(5) - x(0)} height={230 - 12 - 36} fill="#eceae5" opacity={0.6} />
-          <rect x={x(0)} y={y(100)} width={x(45) - x(0)} height={y(CLOSE * 100) - y(100)} fill="#fff6ec" />
-          <line x1={x(0)} x2={x(45)} y1={y(100)} y2={y(100)} stroke="#b3261e" strokeDasharray="5 4" />
-          <text x={x(0) + 4} y={y(CLOSE * 100) - 4} fontSize={10} fill="#9a4f0f">close: over {CLOSE * 100}%</text>
+          <rect x={x(0)} y={12} width={x(5) - x(0)} height={230 - 12 - 36} fill="#f2f2f7" opacity={0.6} />
+          <rect x={x(0)} y={y(100)} width={x(45) - x(0)} height={y(CLOSE * 100) - y(100)} fill="#fff8e6" />
+          <line x1={x(0)} x2={x(45)} y1={y(100)} y2={y(100)} stroke="#ff3b30" strokeDasharray="5 4" />
+          <text x={x(0) + 4} y={y(CLOSE * 100) - 4} fontSize={10} fill="#b25e00">close: over {CLOSE * 100}%</text>
           {keys.map((k) => <path key={k} d={pathD(pts.map((p) => [p.v, Math.min(p.steadyUse[k] * 100, 110)]), x, y)} fill="none" stroke={LIMITS[k].color} strokeWidth={k === r.op.limit ? 3 : 1.5} opacity={k === r.op.limit ? 1 : 0.8} />)}
-          {r.top.mph > 0 && <line x1={x(r.top.mph)} x2={x(r.top.mph)} y1={y(0)} y2={y(110)} stroke="#08519c" strokeDasharray="2 4" />}
+          {r.top.mph > 0 && <line x1={x(r.top.mph)} x2={x(r.top.mph)} y1={y(0)} y2={y(110)} stroke="#0a4fb3" strokeDasharray="2 4" />}
           {order.map((k, i) => {
             const u = atTop[k], binding = k === r.op.limit, close = !binding && u >= CLOSE;
-            return <Label key={k} x={x(45)} y={y(0) - 4 - (order.length - 1 - i) * 15} text={`${LIMITS[k].short} ${fmt(u * 100, 0)}%${binding ? " · binding" : close ? " · close" : ""}`} color={binding || close ? LIMITS[k].color : "#8a887f"} dy={0} />;
+            return <Label key={k} x={x(45)} y={y(0) - 4 - (order.length - 1 - i) * 15} text={`${LIMITS[k].short} ${fmt(u * 100, 0)}%${binding ? " · binding" : close ? " · close" : ""}`} color={binding || close ? LIMITS[k].color : "#8e8e93"} dy={0} />;
           })}
-          <Label x={x(45)} y={y(0) - 4 - order.length * 15 - 4} text="at top speed" color="#6b6a63" />
+          <Label x={x(45)} y={y(0) - 4 - order.length * 15 - 4} text="at top speed" color="#6e6e73" />
         </>
       )}
     </Frame>
@@ -114,16 +114,16 @@ function SweepChart({ xs, rows, cur, xl, xt }) {
     <Frame W={480} H={250} pad={{ l: 40, r: 20, t: 14, b: 36 }} xr={[xs[0], xs[xs.length - 1]]} yr={[Math.min(0, ...rows.map((r) => r.hump)) * 1.1, yMax]} xt={xt} yt={yt} xl={xl} yl="mph · lbf">
       {({ x, y }) => (
         <>
-          <line x1={x(xs[0])} x2={x(xs[xs.length - 1])} y1={y(0)} y2={y(0)} stroke="#bbbbb4" />
-          <path d={pathD(xs.map((v, i) => [v, rows[i].mph]), x, y)} fill="none" stroke="#08519c" strokeWidth={2.5} />
-          <path d={pathD(xs.map((v, i) => [v, rows[i].hump]), x, y)} fill="none" stroke="#e07b2a" strokeWidth={2} />
-          <Label x={x(xs[xs.length - 1])} y={y(rows[rows.length - 1].mph)} text="top speed" color="#08519c" dx={-4} dy={-8} anchor="end" />
-          {(() => { const k = rows.reduce((b, r, i) => (r.hump > rows[b].hump ? i : b), 0); const f = k / (xs.length - 1); return <Label x={x(xs[k])} y={y(rows[k].hump)} text="hump margin, steady" color="#e07b2a" dx={f < 0.2 ? 4 : f > 0.8 ? -4 : 0} dy={-8} anchor={f < 0.2 ? "start" : f > 0.8 ? "end" : "middle"} />; })()}
+          <line x1={x(xs[0])} x2={x(xs[xs.length - 1])} y1={y(0)} y2={y(0)} stroke="#c7c7cc" />
+          <path d={pathD(xs.map((v, i) => [v, rows[i].mph]), x, y)} fill="none" stroke="#0a4fb3" strokeWidth={2.5} />
+          <path d={pathD(xs.map((v, i) => [v, rows[i].hump]), x, y)} fill="none" stroke="#30b0c7" strokeWidth={2} />
+          <Label x={x(xs[xs.length - 1])} y={y(rows[rows.length - 1].mph)} text="top speed" color="#0a4fb3" dx={-4} dy={-8} anchor="end" />
+          {(() => { const k = rows.reduce((b, r, i) => (r.hump > rows[b].hump ? i : b), 0); const f = k / (xs.length - 1); return <Label x={x(xs[k])} y={y(rows[k].hump)} text="hump margin, steady" color="#30b0c7" dx={f < 0.2 ? 4 : f > 0.8 ? -4 : 0} dy={-8} anchor={f < 0.2 ? "start" : f > 0.8 ? "end" : "middle"} />; })()}
           {at && <>
-            <line x1={x(cur)} x2={x(cur)} y1={y(0)} y2={y(yMax)} stroke="#6b6a63" strokeDasharray="2 4" />
-            <circle cx={x(cur)} cy={y(at.mph)} r={5} fill="none" stroke="#08519c" strokeWidth={2} />
-            <circle cx={x(cur)} cy={y(at.hump)} r={5} fill="none" stroke="#e07b2a" strokeWidth={2} />
-            <Label x={x(cur)} y={y(yMax)} text={`now: ${fmt(at.mph)} mph, +${fmt(at.hump, 0)} lbf, ${fmt(at.rpm, 0)} rpm`} color="#6b6a63" dx={6} dy={10} />
+            <line x1={x(cur)} x2={x(cur)} y1={y(0)} y2={y(yMax)} stroke="#6e6e73" strokeDasharray="2 4" />
+            <circle cx={x(cur)} cy={y(at.mph)} r={5} fill="none" stroke="#0a4fb3" strokeWidth={2} />
+            <circle cx={x(cur)} cy={y(at.hump)} r={5} fill="none" stroke="#30b0c7" strokeWidth={2} />
+            <Label x={x(cur)} y={y(yMax)} text={`now: ${fmt(at.mph)} mph, +${fmt(at.hump, 0)} lbf, ${fmt(at.rpm, 0)} rpm`} color="#6e6e73" dx={6} dy={10} />
           </>}
         </>
       )}
@@ -153,7 +153,7 @@ function PropMap({ d }) {
   const cells = useMemo(() => PDs.map((pd) => Ds.map((D) => quickProp(d, { ...d.prop, D, pitch: D * pd }))), [d]); // eslint-disable-line react-hooks/exhaustive-deps
   const speeds = cells.flat().map((c) => c.mph).filter((v) => v > 0);
   const lo = Math.min(...speeds), hi = Math.max(...speeds);
-  const shade = (v) => { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5; const c = ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c"]; return c[Math.min(c.length - 1, Math.floor(t * c.length))]; };
+  const shade = (v) => { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5; const c = ["#f3f8fe", "#e4eefc", "#cfe2fb", "#9ec5f5", "#5ea5ee", "#0071e3", "#0a66d6", "#0a4fb3"]; return c[Math.min(c.length - 1, Math.floor(t * c.length))]; };
   const W = 980, H = 380, pad = { l: 54, r: 150, t: 10, b: 40 };
   const cw = (W - pad.l - pad.r) / Ds.length, ch = (H - pad.t - pad.b) / PDs.length;
   const X = (i) => pad.l + i * cw, Y = (j) => pad.t + (PDs.length - 1 - j) * ch;
@@ -165,25 +165,25 @@ function PropMap({ d }) {
         const c = cells[j][i]; const dark = c.mph > 0 && (c.mph - lo) / Math.max(hi - lo, 1e-9) > 0.6;
         return (
           <g key={`${i}-${j}`}>
-            <rect x={X(i)} y={Y(j)} width={cw} height={ch} fill={c.mph > 0 ? shade(c.mph) : "#eceae5"} stroke="#fff" />
-            {c.mph > 0 && c.hump < 0 && <line x1={X(i) + 3} y1={Y(j) + ch - 3} x2={X(i) + cw - 3} y2={Y(j) + 3} stroke="#b3261e" strokeWidth={1.5} />}
-            <text x={X(i) + cw / 2} y={Y(j) + ch / 2 + 4} textAnchor="middle" fontSize={10} fill={c.mph > 0 ? (dark ? "#fff" : "#1a1a19") : "#8a887f"}>{c.mph > 0 ? c.mph.toFixed(1) : "–"}</text>
+            <rect x={X(i)} y={Y(j)} width={cw} height={ch} fill={c.mph > 0 ? shade(c.mph) : "#f2f2f7"} stroke="#fff" />
+            {c.mph > 0 && c.hump < 0 && <line x1={X(i) + 3} y1={Y(j) + ch - 3} x2={X(i) + cw - 3} y2={Y(j) + 3} stroke="#ff3b30" strokeWidth={1.5} />}
+            <text x={X(i) + cw / 2} y={Y(j) + ch / 2 + 4} textAnchor="middle" fontSize={10} fill={c.mph > 0 ? (dark ? "#fff" : "#1d1d1f") : "#8e8e93"}>{c.mph > 0 ? c.mph.toFixed(1) : "–"}</text>
           </g>
         );
       }))}
-      {ci >= 0 && cj >= 0 && <rect x={X(ci)} y={Y(cj)} width={cw} height={ch} fill="none" stroke="#e07b2a" strokeWidth={3} />}
-      {best && <rect x={X(best.k % Ds.length)} y={Y(Math.floor(best.k / Ds.length))} width={cw} height={ch} fill="none" stroke="#1a1a19" strokeWidth={2} strokeDasharray="4 3" />}
-      {Ds.map((D, i) => <text key={D} x={X(i) + cw / 2} y={H - pad.b + 16} textAnchor="middle" fontSize={11} fill="#6b6a63">{D}</text>)}
-      {PDs.map((pd, j) => <text key={pd} x={pad.l - 6} y={Y(j) + ch / 2 + 4} textAnchor="end" fontSize={11} fill="#6b6a63">{pd.toFixed(1)}</text>)}
-      <text x={pad.l + (W - pad.l - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="#1a1a19">diameter (in)</text>
-      <text x={14} y={pad.t + (H - pad.t - pad.b) / 2} textAnchor="middle" fontSize={12} fill="#1a1a19" transform={`rotate(-90 14 ${pad.t + (H - pad.t - pad.b) / 2})`}>pitch ÷ diameter</text>
+      {ci >= 0 && cj >= 0 && <rect x={X(ci)} y={Y(cj)} width={cw} height={ch} fill="none" stroke="#30b0c7" strokeWidth={3} />}
+      {best && <rect x={X(best.k % Ds.length)} y={Y(Math.floor(best.k / Ds.length))} width={cw} height={ch} fill="none" stroke="#1d1d1f" strokeWidth={2} strokeDasharray="4 3" />}
+      {Ds.map((D, i) => <text key={D} x={X(i) + cw / 2} y={H - pad.b + 16} textAnchor="middle" fontSize={11} fill="#6e6e73">{D}</text>)}
+      {PDs.map((pd, j) => <text key={pd} x={pad.l - 6} y={Y(j) + ch / 2 + 4} textAnchor="end" fontSize={11} fill="#6e6e73">{pd.toFixed(1)}</text>)}
+      <text x={pad.l + (W - pad.l - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="#1d1d1f">diameter (in)</text>
+      <text x={14} y={pad.t + (H - pad.t - pad.b) / 2} textAnchor="middle" fontSize={12} fill="#1d1d1f" transform={`rotate(-90 14 ${pad.t + (H - pad.t - pad.b) / 2})`}>pitch ÷ diameter</text>
       <g fontSize={11}>
-        <text x={W - pad.r + 12} y={pad.t + 14} fill="#6b6a63" fontWeight={600}>top speed, mph</text>
-        {[0, 0.25, 0.5, 0.75, 1].map((t, i) => <g key={t}><rect x={W - pad.r + 12} y={pad.t + 24 + i * 16} width={14} height={14} fill={shade(lo + t * (hi - lo))} /><text x={W - pad.r + 32} y={pad.t + 35 + i * 16} fill="#6b6a63">{(lo + t * (hi - lo)).toFixed(0)}</text></g>)}
-        <rect x={W - pad.r + 12} y={pad.t + 116} width={14} height={14} fill="none" stroke="#e07b2a" strokeWidth={3} /><text x={W - pad.r + 32} y={pad.t + 127} fill="#6b6a63">your prop</text>
-        <rect x={W - pad.r + 12} y={pad.t + 136} width={14} height={14} fill="none" stroke="#1a1a19" strokeWidth={2} strokeDasharray="4 3" /><text x={W - pad.r + 32} y={pad.t + 147} fill="#6b6a63">fastest, clears hump</text>
-        <line x1={W - pad.r + 14} y1={pad.t + 168} x2={W - pad.r + 24} y2={pad.t + 158} stroke="#b3261e" strokeWidth={1.5} /><text x={W - pad.r + 32} y={pad.t + 167} fill="#6b6a63">can&apos;t clear the hump</text>
-        <rect x={W - pad.r + 12} y={pad.t + 176} width={14} height={14} fill="#eceae5" /><text x={W - pad.r + 32} y={pad.t + 187} fill="#6b6a63">won&apos;t plane</text>
+        <text x={W - pad.r + 12} y={pad.t + 14} fill="#6e6e73" fontWeight={600}>top speed, mph</text>
+        {[0, 0.25, 0.5, 0.75, 1].map((t, i) => <g key={t}><rect x={W - pad.r + 12} y={pad.t + 24 + i * 16} width={14} height={14} fill={shade(lo + t * (hi - lo))} /><text x={W - pad.r + 32} y={pad.t + 35 + i * 16} fill="#6e6e73">{(lo + t * (hi - lo)).toFixed(0)}</text></g>)}
+        <rect x={W - pad.r + 12} y={pad.t + 116} width={14} height={14} fill="none" stroke="#30b0c7" strokeWidth={3} /><text x={W - pad.r + 32} y={pad.t + 127} fill="#6e6e73">your prop</text>
+        <rect x={W - pad.r + 12} y={pad.t + 136} width={14} height={14} fill="none" stroke="#1d1d1f" strokeWidth={2} strokeDasharray="4 3" /><text x={W - pad.r + 32} y={pad.t + 147} fill="#6e6e73">fastest, clears hump</text>
+        <line x1={W - pad.r + 14} y1={pad.t + 168} x2={W - pad.r + 24} y2={pad.t + 158} stroke="#ff3b30" strokeWidth={1.5} /><text x={W - pad.r + 32} y={pad.t + 167} fill="#6e6e73">can&apos;t clear the hump</text>
+        <rect x={W - pad.r + 12} y={pad.t + 176} width={14} height={14} fill="#f2f2f7" /><text x={W - pad.r + 32} y={pad.t + 187} fill="#6e6e73">won&apos;t plane</text>
       </g>
     </svg>
   );
@@ -202,17 +202,17 @@ function PropCurveChart({ d, r }) {
     <Frame W={980} H={260} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, J0]} yr={[0, yMax]} xt={range(0, J0, 0.2).map((j) => +j.toFixed(1))} yt={range(0, yMax, 0.2).map((v) => +v.toFixed(1))} xl="advance ratio J = speed ÷ (rev/s × diameter)" yl="coefficient">
       {({ x, y }) => (
         <>
-          <path d={pathD(Js.map((J) => [J, KT(J)]), x, y)} fill="none" stroke="#08519c" strokeWidth={2} />
-          <path d={pathD(Js.map((J) => [J, 10 * KQ(J)]), x, y)} fill="none" stroke="#8a887f" strokeWidth={2} />
-          <path d={pathD(Js.map((J) => [J, Math.min(eta(J), yMax)]), x, y)} fill="none" stroke="#2e8b57" strokeWidth={2} />
-          <Label x={x(J0 * 0.12)} y={y(KT(J0 * 0.12))} text="K_T, thrust" color="#08519c" dy={-8} />
-          <Label x={x(J0 * 0.12)} y={y(10 * KQ(J0 * 0.12))} text="10 × K_Q, torque" color="#8a887f" dy={-8} />
-          {(() => { const k = Js.reduce((b, J) => (eta(J) > eta(b) ? J : b), 0); return <Label x={x(k)} y={y(eta(k))} text="efficiency" color="#2e8b57" dx={0} dy={-10} anchor="middle" />; })()}
-          <line x1={x(Jd)} x2={x(Jd)} y1={y(0)} y2={y(yMax)} stroke="#bbbbb4" strokeDasharray="2 4" />
-          <Label x={x(Jd)} y={y(yMax)} text={`design point (80% of pitch speed), η ${d.prop.eta}`} color="#6b6a63" dy={10} />
-          <line x1={x(Jop)} x2={x(Jop)} y1={y(0)} y2={y(yMax)} stroke="#e07b2a" strokeDasharray="4 3" />
-          <circle cx={x(Jop)} cy={y(eta(Jop))} r={6} fill="#e07b2a" stroke="#fff" strokeWidth={2} />
-          <Label x={x(Jop)} y={y(eta(Jop))} text={`at top speed: J ${fmt(Jop, 2)}, η ${fmt(eta(Jop), 2)}, slip ${fmt((1 - Jop / J0) * 100, 0)}%`} color="#e07b2a" dx={10} dy={-8} />
+          <path d={pathD(Js.map((J) => [J, KT(J)]), x, y)} fill="none" stroke="#0a4fb3" strokeWidth={2} />
+          <path d={pathD(Js.map((J) => [J, 10 * KQ(J)]), x, y)} fill="none" stroke="#8e8e93" strokeWidth={2} />
+          <path d={pathD(Js.map((J) => [J, Math.min(eta(J), yMax)]), x, y)} fill="none" stroke="#34c759" strokeWidth={2} />
+          <Label x={x(J0 * 0.12)} y={y(KT(J0 * 0.12))} text="K_T, thrust" color="#0a4fb3" dy={-8} />
+          <Label x={x(J0 * 0.12)} y={y(10 * KQ(J0 * 0.12))} text="10 × K_Q, torque" color="#8e8e93" dy={-8} />
+          {(() => { const k = Js.reduce((b, J) => (eta(J) > eta(b) ? J : b), 0); return <Label x={x(k)} y={y(eta(k))} text="efficiency" color="#34c759" dx={0} dy={-10} anchor="middle" />; })()}
+          <line x1={x(Jd)} x2={x(Jd)} y1={y(0)} y2={y(yMax)} stroke="#c7c7cc" strokeDasharray="2 4" />
+          <Label x={x(Jd)} y={y(yMax)} text={`design point (80% of pitch speed), η ${d.prop.eta}`} color="#6e6e73" dy={10} />
+          <line x1={x(Jop)} x2={x(Jop)} y1={y(0)} y2={y(yMax)} stroke="#30b0c7" strokeDasharray="4 3" />
+          <circle cx={x(Jop)} cy={y(eta(Jop))} r={6} fill="#30b0c7" stroke="#fff" strokeWidth={2} />
+          <Label x={x(Jop)} y={y(eta(Jop))} text={`at top speed: J ${fmt(Jop, 2)}, η ${fmt(eta(Jop), 2)}, slip ${fmt((1 - Jop / J0) * 100, 0)}%`} color="#30b0c7" dx={10} dy={-8} />
         </>
       )}
     </Frame>
@@ -227,15 +227,15 @@ function RatingChart({ d }) {
     <Frame W={980} H={230} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0.4, 3.1]} yr={[0, 55]} xt={Cs} yt={[0, 10, 20, 30, 40, 50]} xl="pack continuous rating (C), same derate" yl="top speed (mph)">
       {({ x, y }) => (
         <>
-          <path d={pathD(pts, x, y)} fill="none" stroke="#4292c6" strokeWidth={2} />
+          <path d={pathD(pts, x, y)} fill="none" stroke="#0071e3" strokeWidth={2} />
           {pts.map(([C, v]) => (
             <g key={C}>
-              <circle cx={x(C)} cy={y(v)} r={3.5} fill="#4292c6" stroke="#fff" strokeWidth={1.5} />
-              <text x={x(C)} y={y(v) - 9} textAnchor="middle" fontSize={10} fill="#6b6a63">{(C * d.pack.Ah * d.pack.derate).toFixed(0)} A</text>
+              <circle cx={x(C)} cy={y(v)} r={3.5} fill="#0071e3" stroke="#fff" strokeWidth={1.5} />
+              <text x={x(C)} y={y(v) - 9} textAnchor="middle" fontSize={10} fill="#6e6e73">{(C * d.pack.Ah * d.pack.derate).toFixed(0)} A</text>
             </g>
           ))}
-          {cur && <><circle cx={x(cur[0])} cy={y(cur[1])} r={7} fill="none" stroke="#e07b2a" strokeWidth={2} /><Label x={x(cur[0])} y={y(cur[1])} text="now" color="#e07b2a" dx={10} /></>}
-          <Label x={x(3.1)} y={y(pts[pts.length - 1][1])} text="same motor and prop" color="#4292c6" />
+          {cur && <><circle cx={x(cur[0])} cy={y(cur[1])} r={7} fill="none" stroke="#30b0c7" strokeWidth={2} /><Label x={x(cur[0])} y={y(cur[1])} text="now" color="#30b0c7" dx={10} /></>}
+          <Label x={x(3.1)} y={y(pts[pts.length - 1][1])} text="same motor and prop" color="#0071e3" />
         </>
       )}
     </Frame>

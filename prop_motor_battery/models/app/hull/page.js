@@ -16,7 +16,7 @@ const PARAMS = {
   thrust_angle_deg: { name: "thrust angle", unit: "°", show: (x) => x.toFixed(0) },
   length_in: { name: "length", unit: "in", show: (x) => x.toFixed(1) },
 };
-const BLUES = ["#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"];
+const BLUES = ["#cfe2fb", "#9ec5f5", "#5ea5ee", "#0071e3", "#0a66d6", "#0a4fb3", "#062f6e"];
 const XT = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45];
 
 const HULL_DEFAULTS = { version: "v6", lb: 160, param: "mass_kg", cfd: true };
@@ -52,14 +52,14 @@ function DragChart({ table, lb, cfd, showCfd }) {
     <Frame W={980} H={320} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, 45]} yr={[0, yMax]} xt={XT} yt={yt} xl="boat speed (mph)" yl="lbf">
       {({ x, y }) => (
         <>
-          <rect x={x(0)} y={12} width={x(5) - x(0)} height={320 - 12 - 36} fill="#eceae5" opacity={0.6} />
-          <text x={x(2.5)} y={320 - 36 - 6} textAnchor="middle" fontSize={10} fill="#6b6a63">no model</text>
-          <path d={pathD(c.map((p) => [p.v, p.need]), x, y)} fill="none" stroke="#1a1a19" strokeWidth={2} />
-          <path d={pathD(c.map((p) => [p.v, p.res]), x, y)} fill="none" stroke="#8a887f" strokeWidth={2} strokeDasharray="4 4" />
-          <Label x={x(45)} y={y(c[c.length - 1].need)} text={`thrust required at ${lb} lb`} color="#1a1a19" />
-          <Label x={x(45)} y={y(c[c.length - 1].res)} text="resistance" color="#8a887f" dy={14} />
-          {showCfd && cfd.map((r) => <circle key={r[0]} cx={x(r[0])} cy={y(r[1] / N_PER_LBF)} r={3.5} fill="#e07b2a" opacity={0.85} />)}
-          {showCfd && <Label x={x(cfd[cfd.length - 1][0])} y={y(cfd[cfd.length - 1][1] / N_PER_LBF)} text={`CFD ramp, ${HULL.hydrostatics.mass_lb.toFixed(0)} lb`} color="#e07b2a" dx={8} />}
+          <rect x={x(0)} y={12} width={x(5) - x(0)} height={320 - 12 - 36} fill="#f2f2f7" opacity={0.6} />
+          <text x={x(2.5)} y={320 - 36 - 6} textAnchor="middle" fontSize={10} fill="#6e6e73">no model</text>
+          <path d={pathD(c.map((p) => [p.v, p.need]), x, y)} fill="none" stroke="#1d1d1f" strokeWidth={2} />
+          <path d={pathD(c.map((p) => [p.v, p.res]), x, y)} fill="none" stroke="#8e8e93" strokeWidth={2} strokeDasharray="4 4" />
+          <Label x={x(45)} y={y(c[c.length - 1].need)} text={`thrust required at ${lb} lb`} color="#1d1d1f" />
+          <Label x={x(45)} y={y(c[c.length - 1].res)} text="resistance" color="#8e8e93" dy={14} />
+          {showCfd && cfd.map((r) => <circle key={r[0]} cx={x(r[0])} cy={y(r[1] / N_PER_LBF)} r={3.5} fill="#30b0c7" opacity={0.85} />)}
+          {showCfd && <Label x={x(cfd[cfd.length - 1][0])} y={y(cfd[cfd.length - 1][1] / N_PER_LBF)} text={`CFD ramp, ${HULL.hydrostatics.mass_lb.toFixed(0)} lb`} color="#30b0c7" dx={8} />}
         </>
       )}
     </Frame>
@@ -73,12 +73,12 @@ function TrimChart({ table, lb, cfd, showCfd, study }) {
     <Frame W={980} H={240} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, 45]} yr={[0, 16]} xt={XT} yt={[0, 4, 8, 12, 16]} xl="boat speed (mph)" yl="degrees, bow up">
       {({ x, y }) => (
         <>
-          <rect x={x(0)} y={12} width={x(5) - x(0)} height={240 - 12 - 36} fill="#eceae5" opacity={0.6} />
-          {limit.length > 1 && <><path d={pathD(limit.map(([v, t]) => [v, Math.min(t, 16)]), x, y)} fill="none" stroke="#b3261e" strokeWidth={1.5} strokeDasharray="5 4" /><Label x={x(limit[limit.length - 1][0])} y={y(Math.min(limit[limit.length - 1][1], 16))} text="porpoising limit (baseline)" color="#b3261e" dx={8} /></>}
-          <path d={pathD(pts, x, y)} fill="none" stroke="#08519c" strokeWidth={2.5} />
-          <Label x={x(45)} y={y(pts[pts.length - 1][1])} text={`running trim at ${lb} lb`} color="#08519c" />
-          {showCfd && cfd.map((r) => <circle key={r[0]} cx={x(r[0])} cy={y(r[2])} r={3.5} fill="#e07b2a" opacity={0.85} />)}
-          {showCfd && <Label x={x(cfd[cfd.length - 1][0])} y={y(cfd[cfd.length - 1][2])} text="CFD ramp" color="#e07b2a" dx={8} />}
+          <rect x={x(0)} y={12} width={x(5) - x(0)} height={240 - 12 - 36} fill="#f2f2f7" opacity={0.6} />
+          {limit.length > 1 && <><path d={pathD(limit.map(([v, t]) => [v, Math.min(t, 16)]), x, y)} fill="none" stroke="#ff3b30" strokeWidth={1.5} strokeDasharray="5 4" /><Label x={x(limit[limit.length - 1][0])} y={y(Math.min(limit[limit.length - 1][1], 16))} text="porpoising limit (baseline)" color="#ff3b30" dx={8} /></>}
+          <path d={pathD(pts, x, y)} fill="none" stroke="#0a4fb3" strokeWidth={2.5} />
+          <Label x={x(45)} y={y(pts[pts.length - 1][1])} text={`running trim at ${lb} lb`} color="#0a4fb3" />
+          {showCfd && cfd.map((r) => <circle key={r[0]} cx={x(r[0])} cy={y(r[2])} r={3.5} fill="#30b0c7" opacity={0.85} />)}
+          {showCfd && <Label x={x(cfd[cfd.length - 1][0])} y={y(cfd[cfd.length - 1][2])} text="CFD ramp" color="#30b0c7" dx={8} />}
         </>
       )}
     </Frame>
@@ -96,10 +96,10 @@ function SensitivityChart({ study, param }) {
     <Frame W={980} H={300} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, 30]} yr={[0, yMax]} xt={[0, 5, 10, 15, 20, 25, 30]} yt={yt} xl="boat speed (mph)" yl="resistance (lbf)">
       {({ x, y }) => (
         <>
-          <rect x={x(0)} y={12} width={x(5) - x(0)} height={300 - 12 - 36} fill="#eceae5" opacity={0.6} />
+          <rect x={x(0)} y={12} width={x(5) - x(0)} height={300 - 12 - 36} fill="#f2f2f7" opacity={0.6} />
           {(() => {
             const series = [...p.variants.map((v, i) => ({ pts: line(v.rows), color: BLUES[Math.floor((i / Math.max(p.variants.length - 1, 1)) * (BLUES.length - 1))], text: `${meta.show(v.value)} ${meta.unit}`, w: 1.5 })),
-              { pts: line(study.baseline), color: "#1a1a19", text: `baseline ${meta.show(p.baseline)} ${meta.unit}`, w: 2.5 }].filter((q) => q.pts.length > 1);
+              { pts: line(study.baseline), color: "#1d1d1f", text: `baseline ${meta.show(p.baseline)} ${meta.unit}`, w: 2.5 }].filter((q) => q.pts.length > 1);
             const ys = spread(series.map((q) => y(q.pts[q.pts.length - 1][1])));
             return series.map((q, i) => <g key={q.text}><path d={pathD(q.pts, x, y)} fill="none" stroke={q.color} strokeWidth={q.w} /><line x1={x(30)} x2={x(30) + 5} y1={y(q.pts[q.pts.length - 1][1])} y2={ys[i]} stroke={q.color} /><Label x={x(30)} y={ys[i]} text={q.text} color={q.color} dx={8} /></g>);
           })()}

@@ -1,11 +1,12 @@
-:root { --ink:#1a1a19; --muted:#6b6a63; --line:#e4e2dc; --panel:#f7f6f2; --blue:#4292c6; --dark:#08519c; --orange:#e07b2a; --red:#b3261e; }
+:root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --panel:#f5f5f7; --blue:#0071e3; --dark:#0a4fb3; --orange:#30b0c7; --red:#ff3b30; --warn:#ff9500; }
 * { box-sizing:border-box; }
-body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
-header { padding:18px 24px 10px; border-bottom:1px solid var(--line); }
-header h1 { margin:0; font-size:20px; }
-main { display:grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 56px); }
-aside { background:var(--panel); border-right:1px solid var(--line); padding:16px 20px 40px; overflow-y:auto; }
-section.out { padding:18px 24px 40px; min-width:0; }
+html { -webkit-font-smoothing:antialiased; }
+body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
+header { padding:16px 28px; display:flex; align-items:center; gap:26px; border-bottom:1px solid var(--line); }
+header h1 { margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em; }
+main { display:grid; grid-template-columns: 330px 1fr; min-height: calc(100vh - 56px); }
+aside { background:var(--panel); padding:22px 24px 48px; overflow-y:auto; }
+section.out { padding:26px 36px 60px; min-width:0; }
 fieldset { border:0; padding:0; margin:0 0 18px; }
 legend { font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:8px; }
 .row { display:grid; grid-template-columns: 1fr 96px; align-items:center; gap:8px; margin:5px 0; }
@@ -87,3 +88,41 @@ fieldset.saved.compact button.small { padding:4px 9px; font-size:12px; }
 fieldset.saved.compact button.link { white-space:nowrap; }
 .brand { display:inline-flex; align-items:center; gap:7px; margin-left:18px; font-weight:700; font-size:15px; letter-spacing:.08em; color:var(--ink); }
 .brand .dot { width:9px; height:9px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 3px rgba(66,146,198,.2); }
+
+/* --- surface --- */
+legend { font-size:12px; letter-spacing:.06em; color:var(--muted); margin-bottom:10px; }
+.row { gap:10px; margin:6px 0; }
+.row small { font-size:11.5px; }
+input[type=number], select, .saved-name input[type=text], fieldset.saved.compact .saved-name input[type=text] { border:1px solid var(--line); border-radius:8px; padding:6px 9px; background:#fff; color:var(--ink); }
+input[type=range] { accent-color:var(--blue); margin:0 0 8px; }
+button { border:1px solid var(--line); border-radius:980px; padding:6px 14px; background:#fff; color:var(--ink); }
+button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+button.primary:hover { background:#0077ed; }
+button.small { padding:3px 11px; }
+.units button { border-radius:980px; }
+.units button.on { background:var(--ink); border-color:var(--ink); }
+.hero { margin:4px 0 10px; }
+.hero .big { font-size:54px; font-weight:600; letter-spacing:-.03em; line-height:1.05; }
+.hero .sub { font-size:15px; }
+h2 { font-size:17px; font-weight:600; letter-spacing:-.01em; margin:30px 0 10px; }
+h3 { font-size:13px; }
+table { font-size:13.5px; }
+th, td { padding:6px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:500; font-size:12.5px; }
+.warn li { background:#fff8e6; border-left:3px solid var(--warn); border-radius:0 8px 8px 0; }
+.warn li.bad { background:#fff0ef; border-left-color:var(--red); }
+.note { font-size:12.5px; color:var(--muted); }
+.rankwrap { border-radius:10px; }
+.card { border:0; border-radius:18px; background:var(--panel); }
+.card:hover { background:#eeeef2; border:0; }
+.calc { border-bottom:1px dotted #c7c7cc; }
+.calc .tip { background:#1d1d1f; color:#f5f5f7; border-radius:8px; }
+.verdict { border-radius:980px; padding:3px 12px; }
+.verdict.warn { background:#fff8e6; color:#b25e00; }
+.brand { font-weight:600; letter-spacing:.1em; font-size:14px; }
+.brand .dot { background:var(--blue); box-shadow:0 0 0 3px rgba(0,113,227,.18); }
+fieldset.saved.compact select { border-radius:980px; padding:5px 28px 5px 12px; }
+fieldset.saved.compact .saved-name input[type=text] { border-radius:980px; padding:5px 12px; }
+main.home { padding-top:64px; }
+main.home .card h2 { margin-top:0; }
+.hero .calc { display:inline-block; }

@@ -4,6 +4,12 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.14.4 — 2026-11-18
+
+Site restyle: neutral palette (near-black text, grey panel, one blue accent, teal for the second series,
+system font, pill buttons, rounded inputs), the old warm beige and terracotta are gone from the pages
+and every chart. The SIM mark with a blue dot sits at the right of the header. No model changes.
+
 ## 0.14.3 — 2026-11-18
 
 Saved setups move to the header and cover all three tabs at once: one name saves the motor, shaft and

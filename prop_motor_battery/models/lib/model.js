@@ -106,10 +106,10 @@ function maxThrust(m, prop, nMotors, vMph, packLimitA, pack) {
 
 // what each limit means, for the page
 const LIMITS = {
-  pack: { label: "pack steady amps", short: "pack amps", color: "#4292c6" },
-  motor: { label: "motor current limit", short: "motor amps", color: "#b3261e" },
-  rpm: { label: "motor max rpm", short: "rpm", color: "#7b3fa0" },
-  volts: { label: "full pack volts", short: "volts", color: "#2e8b57" },
+  pack: { label: "pack steady amps", short: "pack amps", color: "#0071e3" },
+  motor: { label: "motor current limit", short: "motor amps", color: "#ff3b30" },
+  rpm: { label: "motor max rpm", short: "rpm", color: "#af52de" },
+  volts: { label: "full pack volts", short: "volts", color: "#34c759" },
 };
 const CLOSE = 0.85;   // a limit using more than this of its headroom is "close"
 

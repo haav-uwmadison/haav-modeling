@@ -46,7 +46,7 @@ const SHAFT_DEFAULTS = {
   ...GEO_DEFAULTS, rpmMax: 9000, driveEff: DRIVE_EFF.rigid, ...LOADS,
 };
 const DIAMETERS = [{ mm: 5, label: "5 mm" }, { mm: 6.35, label: '1/4" (6.35)' }, { mm: 8, label: "8 mm" }, { mm: 10, label: "10 mm" }];
-const COLORS = ["#9ecae1", "#4292c6", "#08519c", "#1a1a19"];
+const COLORS = ["#9ec5f5", "#0071e3", "#0a4fb3", "#1d1d1f"];
 
 // ---- side view: motor, coupling, shaft through the stuffing tube and hull bottom, strut, prop. mm, same scale both axes ----
 
@@ -68,7 +68,7 @@ function ShaftDiagram({ v, g, L }) {
   const [sx, sy] = along(sStrut), [px, py] = along(sProp);
   const gap = bushingGapMm(v, g);
   const dim = (xa, ya, xb, yb, text, dx = 0, dy = 0) => (
-    <g key={text} stroke="#6b6a63" fill="#6b6a63" fontSize={11}>
+    <g key={text} stroke="#6e6e73" fill="#6e6e73" fontSize={11}>
       <line x1={X(xa)} y1={Y(ya)} x2={X(xb)} y2={Y(yb)} strokeDasharray="3 3" />
       <text x={(X(xa) + X(xb)) / 2 + dx} y={(Y(ya) + Y(yb)) / 2 + dy} textAnchor="middle" stroke="none">{text}</text>
     </g>
@@ -76,36 +76,36 @@ function ShaftDiagram({ v, g, L }) {
   const arcR = 70, arcEnd = along(arcR);
   return (
     <svg viewBox={`0 0 ${W} ${H}`}>
-      <rect x={X(x0)} y={Y(yTop)} width={X(x1) - X(x0)} height={Y(0) - Y(yTop)} fill="#f7f6f2" />
-      <rect x={X(x0)} y={Y(0)} width={X(x1) - X(x0)} height={Y(yBot) - Y(0)} fill="#eaf2f8" />
-      <line x1={X(x0)} x2={X(x1)} y1={Y(0)} y2={Y(0)} stroke="#1a1a19" strokeWidth={3} />
-      <text x={X(x0) + 8} y={Y(yTop) + 16} fontSize={11} fill="#6b6a63">inside the hull</text>
-      <text x={X(x0) + 8} y={Y(yBot) - 8} fontSize={11} fill="#6b6a63">water, below the hull bottom</text>
+      <rect x={X(x0)} y={Y(yTop)} width={X(x1) - X(x0)} height={Y(0) - Y(yTop)} fill="#f5f5f7" />
+      <rect x={X(x0)} y={Y(0)} width={X(x1) - X(x0)} height={Y(yBot) - Y(0)} fill="#eef5fc" />
+      <line x1={X(x0)} x2={X(x1)} y1={Y(0)} y2={Y(0)} stroke="#1d1d1f" strokeWidth={3} />
+      <text x={X(x0) + 8} y={Y(yTop) + 16} fontSize={11} fill="#6e6e73">inside the hull</text>
+      <text x={X(x0) + 8} y={Y(yBot) - 8} fontSize={11} fill="#6e6e73">water, below the hull bottom</text>
       {/* motor and coupling */}
-      <rect x={X(-MOTOR_MM.len - 12)} y={Y(hM + MOTOR_MM.dia / 2)} width={MOTOR_MM.len * k} height={MOTOR_MM.dia * k} rx={4} fill="#4292c6" transform={`rotate(${g.angleDeg} ${X(0)} ${Y(hM)})`} />
-      <text x={X(-MOTOR_MM.len / 2 - 12)} y={Y(hM + MOTOR_MM.dia / 2) - 26} fontSize={11} fill="#08519c" textAnchor="middle">motor, tilted {fmt(g.angleDeg)}°</text>
-      <rect x={X(-12)} y={Y(hM + 9)} width={12 * k} height={18 * k} fill="#1a1a19" transform={`rotate(${g.angleDeg} ${X(0)} ${Y(hM)})`} />
+      <rect x={X(-MOTOR_MM.len - 12)} y={Y(hM + MOTOR_MM.dia / 2)} width={MOTOR_MM.len * k} height={MOTOR_MM.dia * k} rx={4} fill="#0071e3" transform={`rotate(${g.angleDeg} ${X(0)} ${Y(hM)})`} />
+      <text x={X(-MOTOR_MM.len / 2 - 12)} y={Y(hM + MOTOR_MM.dia / 2) - 26} fontSize={11} fill="#0a4fb3" textAnchor="middle">motor, tilted {fmt(g.angleDeg)}°</text>
+      <rect x={X(-12)} y={Y(hM + 9)} width={12 * k} height={18 * k} fill="#1d1d1f" transform={`rotate(${g.angleDeg} ${X(0)} ${Y(hM)})`} />
       {/* shaft, tube, strut, prop */}
-      <line x1={X(0)} y1={Y(hM)} x2={X(px)} y2={Y(py)} stroke="#1a1a19" strokeWidth={2.5} />
-      <line x1={X(tx0)} y1={Y(ty0)} x2={X(tx1)} y2={Y(ty1)} stroke="#b08968" strokeWidth={9} strokeLinecap="butt" opacity={0.85} />
-      <text x={X((tx0 + tx1) / 2)} y={Y((ty0 + ty1) / 2) - 12} fontSize={11} fill="#7a5a3a" textAnchor="middle">stuffing tube</text>
-      <line x1={X(run)} y1={Y(0)} x2={X(sx)} y2={Y(sy)} stroke="#6b6a63" strokeWidth={6} />
-      <text x={X(run) - 8} y={Y(-hP / 2)} fontSize={11} fill="#6b6a63" textAnchor="end">strut</text>
-      <ellipse cx={X(px)} cy={Y(py)} rx={4 * k + 2} ry={(PROP_DIA_MM / 2) * k} fill="#e07b2a" opacity={0.85} transform={`rotate(${g.angleDeg} ${X(px)} ${Y(py)})`} />
-      <text x={X(px)} y={Y(py - PROP_DIA_MM / 2) + 14} fontSize={11} fill="#e07b2a" textAnchor="middle">prop {MOTOR_DESIGN.prop.D}&quot;</text>
+      <line x1={X(0)} y1={Y(hM)} x2={X(px)} y2={Y(py)} stroke="#1d1d1f" strokeWidth={2.5} />
+      <line x1={X(tx0)} y1={Y(ty0)} x2={X(tx1)} y2={Y(ty1)} stroke="#a2845e" strokeWidth={9} strokeLinecap="butt" opacity={0.85} />
+      <text x={X((tx0 + tx1) / 2)} y={Y((ty0 + ty1) / 2) - 12} fontSize={11} fill="#6f5533" textAnchor="middle">stuffing tube</text>
+      <line x1={X(run)} y1={Y(0)} x2={X(sx)} y2={Y(sy)} stroke="#6e6e73" strokeWidth={6} />
+      <text x={X(run) - 8} y={Y(-hP / 2)} fontSize={11} fill="#6e6e73" textAnchor="end">strut</text>
+      <ellipse cx={X(px)} cy={Y(py)} rx={4 * k + 2} ry={(PROP_DIA_MM / 2) * k} fill="#30b0c7" opacity={0.85} transform={`rotate(${g.angleDeg} ${X(px)} ${Y(py)})`} />
+      <text x={X(px)} y={Y(py - PROP_DIA_MM / 2) + 14} fontSize={11} fill="#30b0c7" textAnchor="middle">prop {MOTOR_DESIGN.prop.D}&quot;</text>
       {/* bushings */}
-      {[[tx0, ty0], [tx1, ty1], [sx, sy]].map(([bx, by], i) => <circle key={i} cx={X(bx)} cy={Y(by)} r={5} fill="#fff" stroke="#b3261e" strokeWidth={2} />)}
-      <text x={X((tx1 + sx) / 2)} y={Y((ty1 + sy) / 2) + 26} fontSize={11} fill="#b3261e" textAnchor="middle" fontWeight={600}>{L(gap)} between bushings{Math.abs(gap - Number(v.spanMm)) > 10 ? ` (span input is ${L(Number(v.spanMm))})` : ""}</text>
+      {[[tx0, ty0], [tx1, ty1], [sx, sy]].map(([bx, by], i) => <circle key={i} cx={X(bx)} cy={Y(by)} r={5} fill="#fff" stroke="#ff3b30" strokeWidth={2} />)}
+      <text x={X((tx1 + sx) / 2)} y={Y((ty1 + sy) / 2) + 26} fontSize={11} fill="#ff3b30" textAnchor="middle" fontWeight={600}>{L(gap)} between bushings{Math.abs(gap - Number(v.spanMm)) > 10 ? ` (span input is ${L(Number(v.spanMm))})` : ""}</text>
       {/* angle arc */}
-      <path d={`M ${X(arcR)} ${Y(hM)} A ${arcR * k} ${arcR * k} 0 0 1 ${X(arcEnd[0])} ${Y(arcEnd[1])}`} fill="none" stroke="#e07b2a" strokeWidth={1.5} />
-      <line x1={X(0)} x2={X(arcR + 30)} y1={Y(hM)} y2={Y(hM)} stroke="#e07b2a" strokeDasharray="3 3" />
-      <text x={X(arcR + 36)} y={Y(hM) + 4} fontSize={12} fill="#e07b2a" fontWeight={600}>{fmt(g.angleDeg)}°</text>
+      <path d={`M ${X(arcR)} ${Y(hM)} A ${arcR * k} ${arcR * k} 0 0 1 ${X(arcEnd[0])} ${Y(arcEnd[1])}`} fill="none" stroke="#30b0c7" strokeWidth={1.5} />
+      <line x1={X(0)} x2={X(arcR + 30)} y1={Y(hM)} y2={Y(hM)} stroke="#30b0c7" strokeDasharray="3 3" />
+      <text x={X(arcR + 36)} y={Y(hM) + 4} fontSize={12} fill="#30b0c7" fontWeight={600}>{fmt(g.angleDeg)}°</text>
       {/* dimensions */}
       {dim(-MOTOR_MM.len - 40, 0, -MOTOR_MM.len - 40, hM, `${L(hM)} up`, -36, 4)}
       {dim(run + 40, 0, run + 40, -hP, `${L(hP)} down`, 46, 4)}
       {dim(0, yBot + 14, run, yBot + 14, `${L(run)} run`, 0, -6)}
       {dim(g.exitFromMotorM * 1000, 0, g.exitFromMotorM * 1000, yBot + 58, "", 0, 0)}
-      <text x={X(g.exitFromMotorM * 1000)} y={Y(yBot + 58) - 6} fontSize={11} fill="#6b6a63" textAnchor="middle">tube exits {L(g.exitFromMotorM * 1000)} aft of the coupling</text>
+      <text x={X(g.exitFromMotorM * 1000)} y={Y(yBot + 58) - 6} fontSize={11} fill="#6e6e73" textAnchor="middle">tube exits {L(g.exitFromMotorM * 1000)} aft of the coupling</text>
     </svg>
   );
 }
@@ -161,12 +161,12 @@ function WhirlChart({ v, mat, unit, L }) {
       {({ x, y }) => (
         <>
           {series.map((pts, i) => { const at = pts.find((p) => p[1] < [8000, 12500, 17500, 23000][i]) || pts[pts.length - 1]; return <g key={DIAMETERS[i].mm}><path d={pathD(pts, x, y)} fill="none" stroke={COLORS[i]} strokeWidth={2} /><Label x={x(at[0])} y={y(at[1])} text={DIAMETERS[i].label} color={COLORS[i]} dx={8} dy={-2} /></g>; })}
-          <line x1={x(50 / cv)} x2={x(600 / cv)} y1={y(v.rpmMax)} y2={y(v.rpmMax)} stroke="#e07b2a" strokeDasharray="5 4" />
-          <Label x={x(50 / cv)} y={y(v.rpmMax)} text={`max rpm ${v.rpmMax}`} color="#e07b2a" dy={-5} />
-          <line x1={x(50 / cv)} x2={x(600 / cv)} y1={y(v.rpmMax / WHIRL_MARGIN)} y2={y(v.rpmMax / WHIRL_MARGIN)} stroke="#e07b2a" strokeDasharray="2 4" />
-          <Label x={x(50 / cv)} y={y(v.rpmMax / WHIRL_MARGIN)} text={`critical must be above ${fmt(v.rpmMax / WHIRL_MARGIN, 0)} (rpm / ${WHIRL_MARGIN})`} color="#e07b2a" dy={-5} />
-          <circle cx={x(v.spanMm / cv)} cy={y(Math.min(cur, yMax))} r={7} fill="none" stroke="#b3261e" strokeWidth={2} />
-          <Label x={x(v.spanMm / cv)} y={y(Math.min(cur, yMax))} text={`your shaft, with prop: ${fmt(cur, 0)}`} color="#b3261e" dx={10} />
+          <line x1={x(50 / cv)} x2={x(600 / cv)} y1={y(v.rpmMax)} y2={y(v.rpmMax)} stroke="#30b0c7" strokeDasharray="5 4" />
+          <Label x={x(50 / cv)} y={y(v.rpmMax)} text={`max rpm ${v.rpmMax}`} color="#30b0c7" dy={-5} />
+          <line x1={x(50 / cv)} x2={x(600 / cv)} y1={y(v.rpmMax / WHIRL_MARGIN)} y2={y(v.rpmMax / WHIRL_MARGIN)} stroke="#30b0c7" strokeDasharray="2 4" />
+          <Label x={x(50 / cv)} y={y(v.rpmMax / WHIRL_MARGIN)} text={`critical must be above ${fmt(v.rpmMax / WHIRL_MARGIN, 0)} (rpm / ${WHIRL_MARGIN})`} color="#30b0c7" dy={-5} />
+          <circle cx={x(v.spanMm / cv)} cy={y(Math.min(cur, yMax))} r={7} fill="none" stroke="#ff3b30" strokeWidth={2} />
+          <Label x={x(v.spanMm / cv)} y={y(Math.min(cur, yMax))} text={`your shaft, with prop: ${fmt(cur, 0)}`} color="#ff3b30" dx={10} />
         </>
       )}
     </Frame>
@@ -179,17 +179,17 @@ function TorqueChart({ v, mat, unit, L }) {
   const yMax = 20;
   const sf2 = ds.map((d) => [d / cv, Math.min(torqueCapacityNm(d / 1000, mat, 2), yMax)]);
   const sf1 = ds.map((d) => [d / cv, Math.min(torqueCapacityNm(d / 1000, mat, 1), yMax)]);
-  const loads = [["steady", v.tSteady, "#4292c6"], ["hump", v.tHump, "#08519c"], ["motor limit", v.tLimit, "#b3261e"]];
+  const loads = [["steady", v.tSteady, "#0071e3"], ["hump", v.tHump, "#0a4fb3"], ["motor limit", v.tLimit, "#ff3b30"]];
   return (
     <Frame W={980} H={280} pad={{ l: 56, r: 150, t: 12, b: 36 }} xr={[4 / cv, 12 / cv]} yr={[0, yMax]} xt={unit === "mm" ? [4, 5, 6, 7, 8, 9, 10, 11, 12] : [0.2, 0.25, 0.3, 0.35, 0.4, 0.45]} yt={[0, 5, 10, 15, 20]} xl={`shaft diameter (${unit})`} yl="torque (N·m)">
       {({ x, y }) => (
         <>
-          {[[sf1, "#bbbbb4", "fatigue limit (SF 1)", 1.5, "4 3", 0.55, 4], [sf2, "#1a1a19", `${v.material}, SF 2`, 2, undefined, 1, 14]].map(([pts, c, text, w, dash, at, dy]) => {
+          {[[sf1, "#c7c7cc", "fatigue limit (SF 1)", 1.5, "4 3", 0.55, 4], [sf2, "#1d1d1f", `${v.material}, SF 2`, 2, undefined, 1, 14]].map(([pts, c, text, w, dash, at, dy]) => {
             const top = pts.find((p) => p[1] >= yMax * at) || pts[pts.length - 1];
             return <g key={text}><path d={pathD(pts, x, y)} fill="none" stroke={c} strokeWidth={w} strokeDasharray={dash} /><Label x={x(top[0])} y={y(top[1])} text={text} color={c} dy={dy} /></g>;
           })}
           {loads.map(([name, t, c]) => <g key={name}><line x1={x(4 / cv)} x2={x(12 / cv)} y1={y(t)} y2={y(t)} stroke={c} strokeDasharray="5 4" /><Label x={x(4 / cv)} y={y(t)} text={`${name} ${fmt(t)} N·m`} color={c} dy={-5} /></g>)}
-          <line x1={x(v.dMm / cv)} x2={x(v.dMm / cv)} y1={y(0)} y2={y(yMax)} stroke="#e07b2a" strokeDasharray="2 4" /><Label x={x(v.dMm / cv)} y={y(yMax)} text={L(Number(v.dMm), 2)} color="#e07b2a" dy={12} />
+          <line x1={x(v.dMm / cv)} x2={x(v.dMm / cv)} y1={y(0)} y2={y(yMax)} stroke="#30b0c7" strokeDasharray="2 4" /><Label x={x(v.dMm / cv)} y={y(yMax)} text={L(Number(v.dMm), 2)} color="#30b0c7" dy={12} />
         </>
       )}
     </Frame>

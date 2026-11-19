@@ -14,11 +14,11 @@ function Frame({ W, H, pad, xr, yr, xt, yt, xl, yl, children }) {
   const my = (pad.t + H - pad.b) / 2;
   return (
     <svg viewBox={`0 0 ${W} ${H}`}>
-      {yt.map((v) => <g key={`y${v}`}><line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#eceae5" /><text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize={11} fill="#6b6a63">{v}</text></g>)}
-      {xt.map((v) => <text key={`x${v}`} x={x(v)} y={H - pad.b + 16} textAnchor="middle" fontSize={11} fill="#6b6a63">{v}</text>)}
-      <line x1={pad.l} x2={W - pad.r} y1={y(yt[0])} y2={y(yt[0])} stroke="#bbbbb4" />
-      <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="#1a1a19">{xl}</text>
-      <text x={14} y={my} textAnchor="middle" fontSize={12} fill="#1a1a19" transform={`rotate(-90 14 ${my})`}>{yl}</text>
+      {yt.map((v) => <g key={`y${v}`}><line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#f2f2f7" /><text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize={11} fill="#6e6e73">{v}</text></g>)}
+      {xt.map((v) => <text key={`x${v}`} x={x(v)} y={H - pad.b + 16} textAnchor="middle" fontSize={11} fill="#6e6e73">{v}</text>)}
+      <line x1={pad.l} x2={W - pad.r} y1={y(yt[0])} y2={y(yt[0])} stroke="#c7c7cc" />
+      <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="#1d1d1f">{xl}</text>
+      <text x={14} y={my} textAnchor="middle" fontSize={12} fill="#1d1d1f" transform={`rotate(-90 14 ${my})`}>{yl}</text>
       {children({ x, y })}
     </svg>
   );
