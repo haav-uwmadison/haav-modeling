@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import VERSIONS from "@/lib/versions.json";
 
 // Shared inputs, tables and SVG chart frame for the pages under app/.
 
@@ -106,4 +107,12 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
   );
 }
 
-export { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims };
+// version badge for a model (tab); hover lists its changes
+function ModelVersion({ model, below }) {
+  const m = VERSIONS.models[model];
+  if (!m) return null;
+  const tip = m.log.map((e) => `${e.v.padEnd(7)} ${e.date}  ${e.note}`).join("\n");
+  return <Calc tip={tip} below={below}><span className="ver">{model} model v{m.version}</span></Calc>;
+}
+
+export { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion, VERSIONS };

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
 import { DATA, DEFAULTS, DEFAULT_MOTOR, toDesign } from "@/lib/defaults";
 import { MATERIALS, RC_FLEX_REF_NM, WHIRL_MARGIN, torsion, torqueCapacityNm, twistDeg, criticalRpm, maxSpanM, shaftLine, thrustFactorVs } from "@/lib/shaft";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims } from "@/app/ui";
+import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
 
 // ---- the loads come from the motor page's default design: 2 x SSS 56154-V2 12Y, 3.5 x 6.3, 72 A steady, 160 lb ----
 
@@ -262,7 +262,7 @@ export default function Shaft() {
           <>
             <div className="hero">
               <Calc tip={calc["shaft angle"]} below><div className="big">{fmt(r.g.angleDeg)}° shaft</div></Calc>
-              <div className="sub">{L(Number(v.dMm), 2)} {rigid ? v.material : "flex cable"} · {L(r.g.lengthM * 1000)} long · tube exits {L(r.g.exitFromMotorM * 1000)} aft of the coupling</div>
+              <div className="sub">{L(Number(v.dMm), 2)} {rigid ? v.material : "flex cable"} · {L(r.g.lengthM * 1000)} long · tube exits {L(r.g.exitFromMotorM * 1000)} aft of the coupling · <ModelVersion model="shaft" below /></div>
             </div>
             <p>
               {rigid ? (

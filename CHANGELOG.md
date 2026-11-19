@@ -4,6 +4,14 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.14.2 — 2026-11-18
+
+Versions on the site. The header shows the repo version (this file's line), copied from `VERSION` into
+`lib/versions.json` by `scripts/sync-version.mjs` before every build and test. Each model (tab) carries
+its own version in `lib/versions.json` with a short log, shown next to the headline and on the homepage
+cards; hovering the badge lists the model's changes. Model versions move when that model's physics,
+inputs or outputs change; the repo version moves with any change, as before.
+
 ## 0.14.1 — 2026-11-18
 
 Every number in the result tables and the headline of each page shows its arithmetic on hover or

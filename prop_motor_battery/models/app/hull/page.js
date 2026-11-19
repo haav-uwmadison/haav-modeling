@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { thrustRequiredLbf, resistanceLbf } from "@/lib/model";
 import { HULL } from "@/lib/defaults";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims } from "@/app/ui";
+import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
 
 const N_PER_LBF = 4.4482;
 const PARAMS = {
@@ -158,7 +158,7 @@ export default function Hull() {
       <section className="out">
         <div className="hero">
           <Calc tip={calc["thrust at 25"]} below><div className="big">{fmt(at.need25, 0)} lbf</div></Calc>
-          <div className="sub">thrust to hold 25 mph at {lb} lb · {ver.label} · {dims.length_in}&quot; × {dims.beam_in}&quot; chine beam · {dims.deadrise_deg}° deadrise · {dims.thrust_angle_deg}° shaft</div>
+          <div className="sub">thrust to hold 25 mph at {lb} lb · {ver.label} · {dims.length_in}&quot; × {dims.beam_in}&quot; chine beam · {dims.deadrise_deg}° deadrise · {dims.thrust_angle_deg}° shaft · <ModelVersion model="hull" below /></div>
         </div>
         <div className="cols">
           <Table rows={[["At this weight", ""], ["resistance at 25 mph", `${fmt(at.res25)} lbf (${fmt(at.res25 * N_PER_LBF, 0)} N)`], ["thrust required at 25 mph", `${fmt(at.need25)} lbf along the shaft`], ["running trim at 25 mph", `${fmt(at.trim25)}°`], ["hump, peak thrust 5–15 mph", `${fmt(at.hump)} lbf`], ["baseline CG", `${ver.baseline.lcg_in} in forward, ${ver.baseline.vcg_in} in up (held as weight changes)`]]} calcs={calc} />

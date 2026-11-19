@@ -69,3 +69,10 @@ test("hull.json: the rebuilt v4 tables match data.json, and v6 at 160 lb is a sa
   assert.ok(v6.humpMarginSteady > v4.humpMarginSteady, `v6 hump is easier: ${v6.humpMarginSteady} vs ${v4.humpMarginSteady}`);
   assert.ok(HULL.cfd.rows.length > 20 && HULL.study.baseline.length === 31 && HULL.hydrostatics.components.length === 7);
 });
+
+test("versions.json: site matches the repo VERSION, each model's version is its latest log entry", () => {
+  const V = JSON.parse(readFileSync(new URL("./versions.json", import.meta.url)));
+  const root = new URL("../../../VERSION", import.meta.url);
+  try { assert.equal(V.site, readFileSync(root, "utf8").trim()); } catch (e) { if (e.code !== "ENOENT") throw e; }
+  for (const [name, m] of Object.entries(V.models)) assert.equal(m.version, m.log[0].v, `${name}: version vs log`);
+});

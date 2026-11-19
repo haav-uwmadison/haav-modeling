@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
 import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
-import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims } from "@/app/ui";
+import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
 
 // ---- charts: plain SVG from computed paths ----
 
@@ -362,7 +362,7 @@ export default function Page() {
             <>
               <div className="hero">
                 <Calc tip={calc["top speed"]} below><div className="big calc-host">{r.top.mph > 0 ? `${fmt(r.top.mph)} mph` : "won't plane"}</div></Calc>
-                <div className="sub">{r.top.mph > 0 && `${d.race.miles} mi race in ${fmt(r.raceMin)} min · `}{d.nMotors} × {d.motor.name} · {d.prop.D}&quot; × {d.prop.pitch}&quot; prop · {d.boat.lb} lb · {HULL.versions[d.hull].label.split(" ")[0]} hull</div>
+                <div className="sub">{r.top.mph > 0 && `${d.race.miles} mi race in ${fmt(r.raceMin)} min · `}{d.nMotors} × {d.motor.name} · {d.prop.D}&quot; × {d.prop.pitch}&quot; prop · {d.boat.lb} lb · {HULL.versions[d.hull].label.split(" ")[0]} hull · <ModelVersion model="motor" below /></div>
               </div>
               <ul className="warn">{r.warnings.map((w) => <li key={w} className={/can't|over its|won't/.test(w) ? "bad" : ""}>{w}</li>)}</ul>
               <div className="cols">

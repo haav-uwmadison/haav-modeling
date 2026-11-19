@@ -1,4 +1,5 @@
 import Link from "next/link";
+import VERSIONS from "@/lib/versions.json";
 
 const PAGES = [
   { href: "/motor", title: "Motor", what: "pack, motor, prop → speed" },
@@ -14,6 +15,7 @@ export default function Home() {
           <Link key={p.href} href={p.href} className="card">
             <h2>{p.title}</h2>
             <p>{p.what}</p>
+            <p className="ver">v{VERSIONS.models[p.href.slice(1)].version}</p>
           </Link>
         ))}
       </div>

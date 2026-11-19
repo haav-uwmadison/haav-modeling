@@ -34,6 +34,13 @@ npm run build   # production build
 - `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js` and `app/hull/page.js` the client pages;
   `app/ui.js` the shared inputs, tables and SVG chart frame.
 
+## Versions
+
+The header shows the repo version from `../../VERSION` (copied into `lib/versions.json` by
+`scripts/sync-version.mjs`, which runs before `npm run build` and `npm test`). Each model has its own
+version and log in `lib/versions.json`; bump it, with a log line, when that page's physics, inputs or
+outputs change. The test suite checks both.
+
 ## Deploying
 
 The Vercel project is `haav-motor-model` on the `marmar888s-projects` team, with the domain
