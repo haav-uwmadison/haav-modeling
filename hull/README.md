@@ -1,24 +1,20 @@
-# Hull analysis
+# Hull work
 
-Open **[sensitivity-analysis.ipynb](sensitivity-analysis.ipynb)** to change boat inputs and compare resistance, effective power, trim, wetting and sensitivity across speed. Edit section 1 and Run All. Length displays and controls use inches (e.g. `lcg_in`); areas use square inches. CSV exports use inch-based columns and slope units; reloadable JSON and internal equations remain SI. Section 6 exports CSV/JSON into `outputs/savitsky/sensitivity/`; a saved [example study](../outputs/savitsky/sensitivity/example/study.json) is included.
+[November 11 v6 Savitsky sensitivity notebook](hydrodynamics-savitsky/v6-2026-11-11/README.md) reuses hydrostatics geometry and loading; confirmed dimensions and 11° shaft angle; first sensitivity study complete.
 
-```sh
-python -m pip install -r hull/savitsky/requirements-notebook.txt
-jupyter lab hull/sensitivity-analysis.ipynb
-```
+[v6 hydrostatics setup](hydrostatics/v6-2026-11-11/README.md) reuses the v5 workflow with the supplied v6 geometry and a completed 153.595 lb partial-loading run.
 
-- [savitsky_sensitivity.py](savitsky_sensitivity.py) loads the existing equation functions, re-solves variations, computes sensitivities and exports results.
-- [diagrams/](diagrams/) holds the flow charts and decision-tree experiments from this analysis.
-- The equation source remains [current-hull.ipynb](savitsky/current-hull.ipynb), with its [baseline inputs](savitsky/current-hull-inputs.json). The [active propulsion model](../prop_motor_battery/willmarley.ipynb) links to this workspace.
+[v5 hydrostatics notebook and results](hydrostatics/v5-2026-11-05/README.md) use the new STEP and the 148.595 lb supplied-row loading. The v4 entry points below remain available for comparison.
 
-The notebook reports calm-water effective power, not electrical efficiency or planing onset. Empirical and hull-geometry warnings remain visible in curves and exports.
+| Analysis | Current v4 entry point | Older work |
+|---|---|---|
+| Hydrostatics | [NavalToolbox](hydrostatics/v4-2026-10-30/navaltoolbox.ipynb) · [quick displacement calculator](hydrostatics/v4-2026-10-30/displacement-calculator.ipynb) | [v3 DBB and static model](hydrostatics/v3-2026-10-29/) |
+| Hydrodynamics — Savitsky | [Sensitivity analysis](hydrodynamics-savitsky/v4-2026-10-30/sensitivity-analysis.ipynb) · [results](hydrodynamics-savitsky/v4-2026-10-30/results/RESULTS.md) | [October 21](hydrodynamics-savitsky/legacy-2026-10-21/) · [reference cases](hydrodynamics-savitsky/references/) |
 
-Run the regression and export checks from the repository root:
+[Geometry](geometry/) holds the STEP sources by revision and the older parametric CAD. The active propulsion model remains in [prop_motor_battery](../prop_motor_battery/willmarley.ipynb).
 
-```sh
-python3 -m unittest discover -s hull -p 'test_*.py'
-```
+For NavalToolbox, run `sh hull/hydrostatics/setup.sh` from the repository root. NavalToolbox 0.9.3 and the v4 solve have been verified; [validation status](hydrostatics/v4-2026-10-30/VALIDATION.md).
 
-## Boats
+Savitsky checks: `python3 -m unittest discover -s hull/hydrodynamics-savitsky -p 'test_*.py'`.
 
-- [v4 — October 30, 2026](boats/v4-2026-10-30/README.md): verified STEP dimensions, supplied loading and completed 0–30 mph sweep. This is now the sensitivity notebook's default boat.
+[Relocation map](RELOCATION.json) records the old and new locations. Historical result payloads keep their original provenance paths. Existing notebook controls and loading edits were retained. CFD work is kept locally and excluded from this repository update.

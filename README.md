@@ -10,7 +10,7 @@ the PEP race. Split out of hav's `optimization/` folder with its full git histor
 | [`prop_motor_battery/willmarley.ipynb`](prop_motor_battery/willmarley.ipynb) — pick motors, a propeller and a battery: inputs with bounds, the model, the fastest design inside the bounds, the SSS catalog run through the same search, and a shopping list | **Active** |
 | [`prop_motor_battery/hump.ipynb`](prop_motor_battery/hump.ipynb) — can the boat get on plane: prop thrust vs boat speed (advance ratio), the 1.5C burst, run-up time through the hump, for the 8.8 candidates | **Active** |
 | [`prop_motor_battery/models/`](prop_motor_battery/models/README.md) — the models as a web site (Next.js). `/motor`: pick a pack, boat weight, SSS motor (or custom) and prop, read top speed, hump margin and pack draw, rank the whole catalog; drive efficiency and appendage drag inputs. `/shaft`: prop-shaft sizing — torsion, whirl, twist and the shaft angle the motor position forces, rigid vs flex. Live at [sim.haav.build](https://sim.haav.build); `make site` runs it locally | **Active** |
-| [`hull/`](hull/README.md) — Savitsky resistance model of the current hull: the equation notebook and 1964 paper audit in `hull/savitsky/`, a sensitivity notebook, hull STEP exports, and decision diagrams. Hydrostatics and saved runs are in `outputs/` | Analysis |
+| [`hull/`](hull/README.md) — hull geometry (STEP by revision, v3–v6), hydrostatics, Savitsky resistance and sensitivity studies, and the v6 CFD case with its first ramp run. Current hull is v6 (2026-11-11), 72 in | Analysis |
 | Everything in [`archive/`](archive/) — an earlier SciPy joint optimizer, the `explore.ipynb` model and its LaTeX write-up, planning notes, diagrams, a Savitsky calculator | Archived: kept for reference, frozen |
 
 ## Run the notebook
@@ -36,12 +36,15 @@ charts, requirements and shopping lists recompute.
 ## Run the hull analysis
 
 For how hull changes move resistance, trim and power across speed, open the
-[Savitsky sensitivity notebook](hull/sensitivity-analysis.ipynb): edit its baseline, speed grid and
-parameter values, then Run All. It needs pandas on top of the root requirements:
-`.venv/bin/pip install -r hull/savitsky/requirements-notebook.txt`. The equations live in
-[`hull/savitsky/current-hull.ipynb`](hull/savitsky/current-hull.ipynb); a saved
-[example study](outputs/savitsky/sensitivity/example/study.json) is included. Regression checks:
-`python3 -m unittest discover -s hull -p 'test_*.py'`.
+[v6 Savitsky sensitivity notebook](hull/hydrodynamics-savitsky/v6-2026-11-11/) (the v4 study sits beside it):
+edit its baseline, speed grid and parameter values, then Run All. It needs pandas on top of the root
+requirements: `.venv/bin/pip install -r hull/hydrodynamics-savitsky/engine/requirements-notebook.txt`.
+The equations live in [`hull/hydrodynamics-savitsky/engine/current-hull.ipynb`](hull/hydrodynamics-savitsky/engine/current-hull.ipynb).
+Regression checks: `python3 -m unittest discover -s hull/hydrodynamics-savitsky -p 'test_*.py'`.
+
+For static draft and freeboard, open the [v6 hydrostatics notebook](hull/hydrostatics/v6-2026-11-11/);
+see [`hull/README.md`](hull/README.md) for setup. The CFD case and its results are under
+[`hull/hydrodynamics-cfd/`](hull/hydrodynamics-cfd/README.md).
 
 Versions and changes: [`VERSION`](VERSION) + [`CHANGELOG.md`](CHANGELOG.md), kept per
 [`VERSIONING.md`](VERSIONING.md).

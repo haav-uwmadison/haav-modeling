@@ -4,6 +4,16 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.13.0 — 2026-11-18
+
+Merged `origin/master` (hull work through 0.7.7): the `hull/` tree is now Patrick's layout — `geometry/`
+(STEP by revision, v3–v6), `hydrostatics/` (v3–v6 notebooks and runs), `hydrodynamics-savitsky/` (engine,
+sensitivity script, v4 and v6 studies, porpoising screen) and `hydrodynamics-cfd/` (the v6 OpenFOAM case
+and the trial-1 ramp run). The copies this branch had made at `hull/savitsky/` and `hull/stepfiles/` are
+gone in favour of those. The site, notebooks, Makefile (`make site`) and README are this branch's.
+Master's hull entries reused the numbers 0.7.2–0.7.7 that the propulsion line had already used; they are
+kept below under their own numbers, and the version line continues from here.
+
 ## 0.12.0 — 2026-11-18
 
 Site work on `prop_motor_battery/models/`, all live at sim.haav.build:
@@ -130,6 +140,72 @@ the reason printed): the sheet lists its winding resistance as 3.9 mΩ while the
 23–45 mΩ and resistance rises with turns everywhere else, so it's a typo, and it was the only reason that
 winding won every search. With it gone the shopping list is 56154-V2 10Y / 9Y / 8Y, and the 1C case
 study picks 56133-V2 9Y (29.8 mph, 0.91 efficient) with 56154-V2 8Y within 0.1 mph.
+
+*The five entries below were written on `master` for the hull work and reused 0.7.2–0.7.7; the
+propulsion entries above with the same numbers are different changes.*
+
+## 0.7.7 — 2026-11-17
+
+Added an approximate Savitsky Figure 18 porpoising screen to sensitivity studies
+and section 4 of the current v6 notebook. The chart overlays selected operating
+curves, labels baseline speeds, and shows trim margin against each case's own
+deadrise boundary. Manual chart readings and interpolation provenance are saved
+with exports; unsupported chart/deadrise ranges and solver points remain unassessed.
+Equilibrium equations and existing hull geometry flags are unchanged.
+
+## 0.7.5 — 2026-11-11
+
+Added a November 11 v6 Savitsky sensitivity notebook reusing the existing engine,
+sensitivity calculations and inch-based charts, with direct references to the v6
+hydrostatics STEP and component loading. Exact CAD-edge measurements and a transom
+drawing support the user-confirmed 72-inch length, 16-inch outer chine beam and
+15-degree main-panel deadrise. The user specified an 11-degree shaft/thrust angle,
+retaining two propellers and the previous thrust-line reference point.
+
+Ran 26 cases across 0–30 mph and saved the executed notebook, plots, curves and
+sensitivities. Included the 12.608842-degree outer-chine-chord approximation as a
+separate comparison. Geometry and loading hashes prevent stale source reuse;
+partial loading, reverse-chine/rocker limitations and empirical-screen flags remain
+explicit. Historical notebooks, user edits and equation definitions are preserved.
+
+## 0.7.4 — 2026-11-11
+
+Added a v6 hydrostatics notebook, geometry inspection and reviewed flotation mesh
+for the supplied November 11 STEP. Rebuilt the invalid rim face as a fresh cap over
+the valid exterior faces. Extracted the v5 component-loading solve, analytical-box,
+buoyancy/CG checks and timestamped reports into a reusable runner, preserving
+historical notebooks and results. Added an install-only environment setup option.
+
+Ran the supplied v6 loading: seven filled rows totaling 153.595 lb, with thirteen
+blank weights excluded as authorized. Saved the executed notebook, input snapshot,
+excluded rows and results: midship draft 5.19 in, minimum rim freeboard 5.56 in and
+initial transverse GM 3.74 in. Analytical-box, buoyancy-balance and loading-CG
+checks passed; results describe the supplied partial loading. Added a simple
+notebook side view with horizontal water and the hull at the calculated trim,
+using equal scales and explicitly omitting heel.
+
+## 0.7.3 — 2026-11-05
+
+Added a dedicated v5 hydrostatics notebook for the November 5 STEP and component
+loading. The v5 flotation envelope uses reviewed exterior faces and a dry-interior
+rim cap, with watertightness, winding and exact STEP volume checks. The notebook
+preserves all three CG coordinates, lists excluded blank loading rows explicitly,
+checks an analytical box and buoyancy balance, and saves each run with its input
+snapshot, report, CSV and figure. The supplied-row loading deliberately excludes
+blank weights as requested, and includes all three filled battery rows.
+
+## 0.7.2 — 2026-11-03
+
+Merged upstream 0.7.1 setup and propulsion notebook changes with local hull work.
+Removed the website and unrelated project folders as upstream intended; retained
+the revision-based hull geometry, hydrostatics and Savitsky analyses, and reconciled
+active paths. CFD files remain local and are excluded from this update.
+
+Added a compact v4 displacement calculator and a NavalToolbox setup, notebook,
+analytical-box benchmark and weight-sweep runner, with a validated full-scale
+flotation mesh. Verified NavalToolbox 0.9.3 against the analytical box and six v4
+mass cases and saved the report, CSV and graphs. Preserved existing notebook
+controls, loading edits, geometry and historical analysis results.
 
 ## 0.7.2 — 2026-11-02
 
