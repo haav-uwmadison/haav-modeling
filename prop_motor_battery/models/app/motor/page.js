@@ -325,7 +325,7 @@ function MotorPage() {
           </fieldset>
           <fieldset>
             <legend>Boat</legend>
-            <div className="row sel"><label htmlFor="hull">Hull<small>Savitsky tables by revision</small></label><Pick id="hull" value={hullKey} onChange={(x) => set("hull", x)} options={Object.entries(HULL.versions).map(([k, h]) => ({ value: k, label: `${h.label}, ${h.dims.thrust_angle_deg}° shaft` }))} /></div>
+            <div className="row sel"><label htmlFor="hull">Hull<small>Savitsky tables by revision</small></label><Pick id="hull" value={hullKey} onChange={(x) => set("hull", x)} options={Object.entries(HULL.versions).map(([k, h]) => ({ value: k, label: `${k} · ${h.dims.thrust_angle_deg}° shaft · ${h.label.match(/\((.*)\)/)[1]}` }))} /></div>
             <Field id="lb" label="All-up weight" sub="lb, Savitsky tables 80–200" v={v} set={set} step={5} slider={[80, 200]} />
             <Field id="miles" label="Race distance" sub="miles" v={v} set={set} step={0.5} />
             <Field id="reserve" label="Energy reserve" sub="× race energy" v={v} set={set} step={0.05} />

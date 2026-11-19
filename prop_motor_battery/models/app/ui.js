@@ -56,7 +56,7 @@ function Field({ id, label, sub, v, set, step, slider }) {
 function Pick({ id, value, onChange, options, className, wide }) {
   return (
     <Select value={String(value)} onValueChange={onChange}>
-      <SelectTrigger id={id} className={`h-8 bg-white ${wide ? "w-full" : ""} ${className || ""}`}><SelectValue /></SelectTrigger>
+      <SelectTrigger id={id} className={`h-8 w-full bg-white ${className || ""}`}><SelectValue /></SelectTrigger>
       <SelectContent className="max-h-80">{options.map((o) => <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>)}</SelectContent>
     </Select>
   );
@@ -76,12 +76,12 @@ function Calc({ tip, children, below }) {
 // rows: [label, value]; calcs: { label: "the arithmetic" } shown on hover of that row's value
 function Table({ rows, calcs }) {
   return (
-    <UITable className="text-[13.5px]">
+    <UITable className="table-fixed text-[13.5px]">
       <TableBody>
         {rows.map(([k, val], i) => (
           <TableRow key={k} className={i === 0 ? "border-b" : ""}>
-            <TableCell className={`py-1.5 px-2 whitespace-normal ${i === 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{k}</TableCell>
-            <TableCell className="n py-1.5 px-2 tabular-nums whitespace-normal"><Calc tip={calcs?.[k]}>{val}</Calc></TableCell>
+            <TableCell className={`w-[44%] py-1.5 px-2 whitespace-normal ${i === 0 ? "font-semibold text-foreground whitespace-nowrap" : "text-muted-foreground"}`}>{k}</TableCell>
+            <TableCell className="n w-[56%] py-1.5 px-2 tabular-nums whitespace-normal"><Calc tip={calcs?.[k]}>{val}</Calc></TableCell>
           </TableRow>
         ))}
       </TableBody>
