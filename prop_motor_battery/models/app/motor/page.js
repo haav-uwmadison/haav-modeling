@@ -333,7 +333,7 @@ function MotorPage() {
           <fieldset>
             <legend>Motor</legend>
             <div className="row wide">
-              <Pick id="motor" wide value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name}  (Kv ${m.Kv}, ${m.Imax} A, ${(m.g / 453.6).toFixed(1)} lb)` }))]} />
+              <Pick id="motor" wide value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} />
             </div>
             <div className="row"><label htmlFor="nMotors">Motors</label><Pick id="nMotors" value={v.nMotors} onChange={(x) => set("nMotors", Number(x))} options={[{ value: "2", label: "2 (twins)" }, { value: "1", label: "1" }]} /></div>
             <Field id="Kv" label="Kv" sub="rpm per volt" v={v} set={set} step={5} slider={[100, 1500]} />

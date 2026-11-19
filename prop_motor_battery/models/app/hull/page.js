@@ -158,7 +158,7 @@ function HullPage() {
           <legend>Sensitivity</legend>
           <div className="row sel"><label htmlFor="param">Parameter<small>from the saved v6 study</small></label><Pick id="param" value={v.param} onChange={(x) => set("param", x)} options={Object.keys(study.parameters).map((k) => ({ value: k, label: PARAMS[k]?.name || k }))} /></div>
         </fieldset>
-        <p className="note">Savitsky equivalent-V estimates from hull/hydrodynamics-savitsky: constant deadrise, no reverse-chine or rocker modelling, no displacement resistance below planing, no appendages. The engine is Patrick&apos;s; this page only runs it at other weights and plots what it saved.</p>
+        <p className="note">Savitsky equivalent-V estimates from hull/hydrodynamics-savitsky: constant deadrise, no reverse-chine or rocker modelling, no displacement resistance below planing, no appendages. This page only runs the saved engine at other weights and plots what it produced.</p>
       </aside>
       <section className="out">
         <div className="hero">

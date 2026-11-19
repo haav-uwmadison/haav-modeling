@@ -245,7 +245,7 @@ function ShaftPage() {
           <Field id="driveEff" label="Drive efficiency" sub="rigid ~0.95, flex ~0.90; feeds the speed below" v={v} set={set} step={0.01} slider={[0.8, 1]} />
         </fieldset>
         <fieldset>
-          <legend>Loads (from the motor page defaults)</legend>
+          <legend>Loads, motor page defaults</legend>
           <Field id="tSteady" label="Torque, steady" sub="N·m per motor at 72 A pack" v={v} set={set} step={0.1} />
           <Field id="tHump" label="Torque, hump" sub="N·m at 1.5C burst, 10 mph" v={v} set={set} step={0.1} />
           <Field id="tLimit" label="Torque, motor limit" sub="N·m at I_max, the worst the ESC allows" v={v} set={set} step={0.1} />
