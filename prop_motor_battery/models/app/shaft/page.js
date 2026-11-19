@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
 import { DATA, DEFAULTS, DEFAULT_MOTOR, toDesign } from "@/lib/defaults";
 import { MATERIALS, RC_FLEX_REF_NM, WHIRL_MARGIN, torsion, torqueCapacityNm, twistDeg, criticalRpm, maxSpanM, shaftLine, thrustFactorVs } from "@/lib/shaft";
-import { fmt, Field, Frame, pathD, Label, Table, SavedSims } from "@/app/ui";
+import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims } from "@/app/ui";
 
 // ---- the loads come from the motor page's default design: 2 x SSS 56154-V2 12Y, 3.5 x 6.3, 72 A steady, 160 lb ----
 
@@ -109,6 +109,44 @@ function ShaftDiagram({ v, g, L }) {
   );
 }
 
+// ---- the arithmetic behind each number, shown on hover ----
+
+function shaftCalcs(v, r, mat, L) {
+  const f = (x, k = 2) => Number(x).toFixed(k);
+  const d = Number(v.dMm) / 1000, span = Number(v.spanMm) / 1000;
+  const J = Math.PI * d ** 4 / 32, I = Math.PI * d ** 4 / 64, mPerM = mat.rho * Math.PI * d * d / 4;
+  const E = mat.E * 1e9;
+  const shear = (T) => `τ = 16 T / (π d³) = 16 × ${f(T)} / (π × ${f(d * 1000, 2)}e-3³) = ${f(16 * T / (Math.PI * d ** 3) / 1e6, 0)} MPa\nSF = ${f(0.25 * mat.uts, 0)} / ${f(16 * T / (Math.PI * d ** 3) / 1e6, 0)}`;
+  const wShaft = (Math.PI / span) ** 2 * Math.sqrt(E * I / mPerM);
+  const hM = Number(v.hMotorMm), run = Number(v.runMm), hP = Number(v.hPropMm);
+  return {
+    "shaft angle": `angle = atan((motor height + prop depth) / run)\n      = atan((${hM} + ${hP}) / ${run}) mm = ${f(r.g.angleDeg, 2)}°`,
+    "shear at steady": shear(Number(v.tSteady)),
+    "shear at hump": shear(Number(v.tHump)),
+    "shear at motor limit": shear(Number(v.tLimit)),
+    "fatigue allowable": `0.25 × UTS = 0.25 × ${mat.uts} MPa = ${f(0.25 * mat.uts, 0)} MPa\n(endurance ≈ 0.5 UTS, × 0.577 for shear, × ~0.85 surface and size)`,
+    "yield in shear": `0.577 × yield = 0.577 × ${mat.yield} = ${f(0.577 * mat.yield, 0)} MPa`,
+    "twist at steady, whole shaft": `θ = T L / (G J),  J = π d⁴ / 32 = ${J.toExponential(3)} m⁴\n  = ${v.tSteady} × ${f(r.g.lengthM, 3)} / (${mat.G}e9 × ${J.toExponential(3)}) = ${f(r.twist, 3)} rad = ${f(r.twist)}°`,
+    "critical, shaft only": `ω = (π / L)² √(E I / m)   simply supported, first mode\n  I = π d⁴/64 = ${I.toExponential(3)} m⁴, m = ρ π d²/4 = ${f(mPerM, 3)} kg/m\n  = (π / ${f(span, 3)})² × √(${mat.E}e9 × ${I.toExponential(3)} / ${f(mPerM, 3)}) = ${f(wShaft, 0)} rad/s\nrpm = ω × 60 / 2π = ${f(r.crit.shaftOnlyRpm, 0)}`,
+    "critical with the prop": `prop as a tip mass on the overhang: ω_p = √(3 E I / (m a³)), m = ${v.propG} g, a = ${v.overhangMm} mm\nDunkerley: 1/ω² = 1/ω_shaft² + 1/ω_prop² → ${f(r.crit.rpm, 0)} rpm`,
+    "your max rpm": `${v.rpmMax} / ${f(r.crit.rpm, 0)} = ${f(r.whirlRatio * 100, 0)}% of critical; design rule: stay under ${WHIRL_MARGIN * 100}%`,
+    "longest span at this rpm": `solve ω = (π/L)² √(EI/m) for L with ω = ${v.rpmMax} rpm / ${WHIRL_MARGIN}\nL = π √(√(EI/m) / ω) = ${Number.isFinite(r.maxSpanMm) ? L(r.maxSpanMm) : "–"}`,
+    "span now": `the span input; the gap the geometry gives is ${L(r.gap)}`,
+    "shaft length": `√(run² + drop²) = √(${run}² + ${hM + hP}²) = ${L(r.g.lengthM * 1000)}`,
+    "tube exit, aft of coupling": `run × motor height / (motor height + prop depth) = ${run} × ${hM} / ${hM + hP} = ${L(r.g.exitFromMotorM * 1000)}`,
+    "tube exit to strut": `run − exit = ${run} − ${f(r.g.exitFromMotorM * 1000, 0)} mm`,
+    "tube end to strut bushing": `run / cos(angle) − (exit / cos(angle) + tube beyond hull)\n= ${run} / cos ${f(r.g.angleDeg, 1)}° − (${f(r.g.exitFromMotorM * 1000, 0)} / cos ${f(r.g.angleDeg, 1)}° + ${v.tubeOutMm}) = ${L(r.gap)}`,
+    "thrust pushing down": `T × sin(angle) = ${v.thrustLbf} × sin ${f(r.g.angleDeg, 1)}° = ${f(r.downLbf)} lbf`,
+    "thrust needed vs the 15° run": `cos 15° / cos ${f(r.g.angleDeg, 1)}° = ${f(r.thrustVs15, 4)} → ${f((r.thrustVs15 - 1) * 100)}%  (thrust along the shaft for the same horizontal push; trim coupling not re-run)`,
+    "efficiency used": `drive efficiency input = ${v.driveEff}; multiplies the prop's design efficiency in the motor model`,
+    "top speed, motor page defaults": `motor model run with the motor page defaults and prop η × ${v.driveEff}`,
+    "with no drive loss": `same run with drive efficiency 1`,
+    "rigid 0.95 vs flex 0.90": `same run at 0.95 and at 0.90`,
+    "your steady torque": `${v.tSteady} / ${RC_FLEX_REF_NM} = ${f(r.flexRatio)}×`,
+    "your hump torque": `${v.tHump} / ${RC_FLEX_REF_NM} = ${f(r.flexRatioHump)}×`,
+  };
+}
+
 function Verdict({ ok, warn, children }) { return <span className={`verdict ${ok ? "" : warn ? "warn" : "bad"}`}>{children}</span>; }
 
 function WhirlChart({ v, mat, unit, L }) {
@@ -183,6 +221,7 @@ export default function Shaft() {
   }, [v, mat, valid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rigid = v.type === "rigid";
+  const calc = r ? shaftCalcs(v, r, mat, L) : null;
   return (
     <main>
       <aside>
@@ -222,7 +261,7 @@ export default function Shaft() {
         {!r ? <p className="note">Fill in every input to see a result.</p> : (
           <>
             <div className="hero">
-              <div className="big">{fmt(r.g.angleDeg)}° shaft</div>
+              <Calc tip={calc["shaft angle"]} below><div className="big">{fmt(r.g.angleDeg)}° shaft</div></Calc>
               <div className="sub">{L(Number(v.dMm), 2)} {rigid ? v.material : "flex cable"} · {L(r.g.lengthM * 1000)} long · tube exits {L(r.g.exitFromMotorM * 1000)} aft of the coupling</div>
             </div>
             <p>
@@ -240,13 +279,13 @@ export default function Shaft() {
             <p className="note">Motor tilted to the shaft line, one straight shaft through the stuffing tube and the hull bottom to the strut and the prop. Red rings are bushings; the gap between the tube&apos;s outboard bushing and the strut is the span that sets whirl, so keep the span input equal to it, run the tube further out, or add a bushing.</p>
             <div className="cols">
               {rigid ? (
-                <Table rows={[["Torsion", ""], ["shear at steady", `${fmt(r.tor.steady.tauMPa, 0)} MPa (SF ${fmt(r.tor.steady.sfFatigue)})`], ["shear at hump", `${fmt(r.tor.hump.tauMPa, 0)} MPa (SF ${fmt(r.tor.hump.sfFatigue)})`], ["shear at motor limit", `${fmt(r.tor.limit.tauMPa, 0)} MPa (SF ${fmt(r.tor.limit.sfFatigue)})`], ["fatigue allowable", `${fmt(r.tor.steady.allowFatigue, 0)} MPa (0.25 × UTS)`], ["yield in shear", `${fmt(r.tor.steady.allowYield, 0)} MPa`], ["twist at steady, whole shaft", `${fmt(r.twist)}°`]]} />
+                <Table rows={[["Torsion", ""], ["shear at steady", `${fmt(r.tor.steady.tauMPa, 0)} MPa (SF ${fmt(r.tor.steady.sfFatigue)})`], ["shear at hump", `${fmt(r.tor.hump.tauMPa, 0)} MPa (SF ${fmt(r.tor.hump.sfFatigue)})`], ["shear at motor limit", `${fmt(r.tor.limit.tauMPa, 0)} MPa (SF ${fmt(r.tor.limit.sfFatigue)})`], ["fatigue allowable", `${fmt(r.tor.steady.allowFatigue, 0)} MPa (0.25 × UTS)`], ["yield in shear", `${fmt(r.tor.steady.allowYield, 0)} MPa`], ["twist at steady, whole shaft", `${fmt(r.twist)}°`]]} calcs={calc} />
               ) : (
-                <Table rows={[["Flex cable", ""], ["RC .250\" reference load", `${RC_FLEX_REF_NM} N·m (26–30 cc gas, ~16k rpm)`], ["your steady torque", `${fmt(v.tSteady)} N·m = ${fmt(r.flexRatio)}×`], ["your hump torque", `${fmt(v.tHump)} N·m = ${fmt(r.flexRatioHump)}×`], ["cable lay", "LH on one side, RH on the other for counter-rotating twins"], ["whirl", "n/a: the tube supports the cable"], ["bend", `radius ≥ ${L(300)}, ≤ 10° total, greased`]]} />
+                <Table rows={[["Flex cable", ""], ["RC .250\" reference load", `${RC_FLEX_REF_NM} N·m (26–30 cc gas, ~16k rpm)`], ["your steady torque", `${fmt(v.tSteady)} N·m = ${fmt(r.flexRatio)}×`], ["your hump torque", `${fmt(v.tHump)} N·m = ${fmt(r.flexRatioHump)}×`], ["cable lay", "LH on one side, RH on the other for counter-rotating twins"], ["whirl", "n/a: the tube supports the cable"], ["bend", `radius ≥ ${L(300)}, ≤ 10° total, greased`]]} calcs={calc} />
               )}
-              <Table rows={[["Whirl", ""], ["critical, shaft only", `${fmt(r.crit.shaftOnlyRpm, 0)} rpm`], ["critical with the prop", `${fmt(r.crit.rpm, 0)} rpm`], ["your max rpm", `${v.rpmMax} = ${fmt(r.whirlRatio * 100, 0)}% of critical (keep under ${WHIRL_MARGIN * 100}%)`], ["longest span at this rpm", Number.isFinite(r.maxSpanMm) ? L(r.maxSpanMm) : "any (0 rpm)"], ["span now", L(Number(v.spanMm))]]} />
-              <Table rows={[["Geometry", ""], ["shaft angle", `${fmt(r.g.angleDeg)}° (the v4 Savitsky run assumes 15°)`], ["shaft length", L(r.g.lengthM * 1000)], ["tube exit, aft of coupling", L(r.g.exitFromMotorM * 1000)], ["tube exit to strut", `${L(n("runMm") - r.g.exitFromMotorM * 1000)} along the bottom`], ["tube end to strut bushing", `${L(r.gap)} along the shaft (span input: ${L(Number(v.spanMm))})`], ["thrust pushing down", `${fmt(r.downLbf)} lbf of ${v.thrustLbf} per prop`], ["thrust needed vs the 15° run", `${fmt((r.thrustVs15 - 1) * 100)}% (angle only, trim not re-run)`]]} />
-              <Table rows={[["Drive loss", ""], ["efficiency used", `${fmt(v.driveEff, 2)} (${fmt((1 - v.driveEff) * 100, 0)}% lost)`], ["top speed, motor page defaults", `${fmt(r.mphThis)} mph`], ["with no drive loss", `${fmt(r.mphNone)} mph`], ["rigid 0.95 vs flex 0.90", `${fmt(r.mphRigid)} vs ${fmt(r.mphFlex)} mph`]]} />
+              <Table rows={[["Whirl", ""], ["critical, shaft only", `${fmt(r.crit.shaftOnlyRpm, 0)} rpm`], ["critical with the prop", `${fmt(r.crit.rpm, 0)} rpm`], ["your max rpm", `${v.rpmMax} = ${fmt(r.whirlRatio * 100, 0)}% of critical (keep under ${WHIRL_MARGIN * 100}%)`], ["longest span at this rpm", Number.isFinite(r.maxSpanMm) ? L(r.maxSpanMm) : "any (0 rpm)"], ["span now", L(Number(v.spanMm))]]} calcs={calc} />
+              <Table rows={[["Geometry", ""], ["shaft angle", `${fmt(r.g.angleDeg)}° (the v4 Savitsky run assumes 15°)`], ["shaft length", L(r.g.lengthM * 1000)], ["tube exit, aft of coupling", L(r.g.exitFromMotorM * 1000)], ["tube exit to strut", `${L(n("runMm") - r.g.exitFromMotorM * 1000)} along the bottom`], ["tube end to strut bushing", `${L(r.gap)} along the shaft (span input: ${L(Number(v.spanMm))})`], ["thrust pushing down", `${fmt(r.downLbf)} lbf of ${v.thrustLbf} per prop`], ["thrust needed vs the 15° run", `${fmt((r.thrustVs15 - 1) * 100)}% (angle only, trim not re-run)`]]} calcs={calc} />
+              <Table rows={[["Drive loss", ""], ["efficiency used", `${fmt(v.driveEff, 2)} (${fmt((1 - v.driveEff) * 100, 0)}% lost)`], ["top speed, motor page defaults", `${fmt(r.mphThis)} mph`], ["with no drive loss", `${fmt(r.mphNone)} mph`], ["rigid 0.95 vs flex 0.90", `${fmt(r.mphRigid)} vs ${fmt(r.mphFlex)} mph`]]} calcs={calc} />
             </div>
             <h2>Critical speed vs span between bushings ({v.material})</h2>
             <WhirlChart v={v} mat={mat} unit={unit} L={L} />

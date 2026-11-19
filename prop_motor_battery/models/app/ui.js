@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 // Shared inputs, tables and SVG chart frame for the pages under app/.
 
@@ -38,22 +38,41 @@ function Field({ id, label, sub, v, set, step, min, max, slider }) {
     </>
   );
 }
-function Table({ rows }) {
-  return <table><tbody>{rows.map(([k, val]) => <tr key={k}><th>{k}</th><td className="n">{val}</td></tr>)}</tbody></table>;
+// a value with the arithmetic behind it on hover (or keyboard focus)
+function Calc({ tip, children, below }) {
+  if (!tip) return children;
+  return <span className="calc" tabIndex={0}>{children}<span className={`tip${below ? " below" : ""}`}>{tip}</span></span>;
+}
+
+// rows: [label, value]; calcs: { label: "the arithmetic" } shown on hover of that row's value
+function Table({ rows, calcs }) {
+  return <table><tbody>{rows.map(([k, val]) => <tr key={k}><th>{k}</th><td className="n"><Calc tip={calcs?.[k]}>{val}</Calc></td></tr>)}</tbody></table>;
 }
 
 // ---- saved simulations: named snapshots in the browser's localStorage, one list per page ----
 
 const listeners = new Set();
+function readSaved(key) { try { return JSON.parse(window.localStorage.getItem(key) || "[]"); } catch { return []; } }
 const subscribe = (cb) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
 
 function SavedSims({ storageKey, snapshot, onLoad }) {
   // read through useSyncExternalStore so the server renders an empty list and the browser fills it in without a setState-in-effect
   const raw = useSyncExternalStore(subscribe, () => window.localStorage.getItem(storageKey) || "[]", () => "[]");
   const list = useMemo(() => { try { return JSON.parse(raw); } catch { return []; } }, [raw]);
-  const [name, setName] = useState("");
-  const [selected, setSelected] = useState("");
+  const [nameRaw, setName] = useState(null);
+  const [selectedRaw, setSelected] = useState(null);
+  const defaultKey = `${storageKey}:default`;
+  const dflt = useSyncExternalStore(subscribe, () => window.localStorage.getItem(defaultKey) || "", () => "");
   const write = (next) => { window.localStorage.setItem(storageKey, JSON.stringify(next)); listeners.forEach((cb) => cb()); };
+  const setDefault = (n) => { if (n) window.localStorage.setItem(defaultKey, n); else window.localStorage.removeItem(defaultKey); listeners.forEach((cb) => cb()); };
+  // on first load in the browser, start from the default setup if one is set
+  useEffect(() => {
+    const n = window.localStorage.getItem(defaultKey);
+    const e = n && readSaved(storageKey).find((x) => x.name === n);
+    if (e) onLoad(e.data);
+  }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selected = selectedRaw ?? (dflt || "");
+  const name = nameRaw ?? (dflt || "");
   const save = () => {
     const n = name.trim(); if (!n) return;
     const entry = { name: n, savedAt: new Date().toISOString(), data: snapshot() };
@@ -61,7 +80,7 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
     setSelected(n);
   };
   const load = (n) => { setSelected(n); setName(n); const e = list.find((x) => x.name === n); if (e) onLoad(e.data); };
-  const del = () => { if (!selected) return; write(list.filter((e) => e.name !== selected)); setSelected(""); setName(""); };
+  const del = () => { if (!selected) return; write(list.filter((e) => e.name !== selected)); if (dflt === selected) setDefault(""); setSelected(""); setName(""); };
   const exists = list.some((e) => e.name === name.trim());
   return (
     <fieldset className="saved">
@@ -70,8 +89,11 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
         <div className="saved-pick">
           <select aria-label="saved simulations" value={selected} onChange={(e) => load(e.target.value)}>
             <option value="">Load a saved setup…</option>
-            {list.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
+            {list.map((e) => <option key={e.name} value={e.name}>{e.name === dflt ? "★ " : ""}{e.name}</option>)}
           </select>
+          {selected && (dflt === selected
+            ? <button className="link" onClick={() => setDefault("")} title="Stop loading this setup on open">default ★</button>
+            : <button className="link" onClick={() => setDefault(selected)} title="Load this setup when the page opens">make default</button>)}
           {selected && <button className="link" onClick={del} title={`Delete “${selected}”`}>delete</button>}
         </div>
       )}
@@ -79,9 +101,9 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
         <input type="text" placeholder={list.length ? "name to save the current inputs" : "name these inputs to save them"} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
         <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
       </div>
-      {list.length === 0 && <p className="note">Saved setups stay in this browser and show up here as a list.</p>}
+      {list.length === 0 && <p className="note">Saved setups stay in this browser and show up here as a list. One can be made the default the page opens with.</p>}
     </fieldset>
   );
 }
 
-export { fmt, signed, Field, Frame, pathD, Label, Table, SavedSims };
+export { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims };

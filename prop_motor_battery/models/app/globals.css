@@ -65,3 +65,8 @@ button.link:hover { color:var(--red); }
 select { appearance:none; -webkit-appearance:none; padding-right:26px; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236b6a63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat:no-repeat; background-position:right 9px center; cursor:pointer; }
 input[type=number]:focus-visible, input[type=text]:focus-visible, select:focus-visible { outline:none; border-color:var(--blue); box-shadow:0 0 0 2px rgba(66,146,198,.25); }
 h3 { font-size:13px; font-weight:600; color:var(--muted); margin:4px 0 2px; }
+.calc { position:relative; border-bottom:1px dotted #9a988f; cursor:help; outline:none; }
+.calc .tip { display:none; position:absolute; right:0; bottom:calc(100% + 6px); z-index:20; background:#1a1a19; color:#f4f3ee; font:12px/1.45 ui-monospace, Menlo, Consolas, monospace; padding:8px 10px; border-radius:6px; white-space:pre; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.18); max-width:min(640px, 90vw); overflow-x:auto; }
+.calc .tip.below { bottom:auto; top:calc(100% + 6px); left:0; right:auto; }
+.calc:hover .tip, .calc:focus .tip { display:block; }
+.hero .big.calc { border-bottom-width:2px; }

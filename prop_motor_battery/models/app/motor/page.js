@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
 import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
-import { fmt, signed, Field, Frame, pathD, Label, Table, SavedSims } from "@/app/ui";
+import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims } from "@/app/ui";
 
 // ---- charts: plain SVG from computed paths ----
 
@@ -243,6 +243,44 @@ function RatingChart({ d }) {
 
 // ---- the page ----
 
+// ---- the arithmetic behind each number on the page, shown on hover ----
+
+function motorCalcs(d, r) {
+  const m = d.motor, p = d.prop, pk = d.pack, op = r.op, n = d.nMotors;
+  const Kt = 60 / (2 * Math.PI * m.Kv);
+  const etaEff = p.eta * d.drive.eff;
+  const { J0, KT0, KQ0 } = propCurves({ ...p, eta: etaEff });
+  const Dm = p.D * 0.0254, rps = op.rpm / 60, vms = r.top.mph * 0.44704;
+  const KT = KT0 * Math.max(1 - op.J / J0, 0), KQ = KQ0 * Math.max(1 - op.J / (1.1 * J0), 0.02);
+  const Vcap = Math.min(pk.V, m.Vmax || pk.V);
+  const raceH = d.race.miles / Math.max(r.top.mph, 1);
+  const hullNeed = r.need - r.appendage;
+  const f = (x, k = 2) => Number(x).toFixed(k);
+  return {
+    "top speed": `top speed = the speed where thrust made = thrust required\n${f(op.thrustLbf, 1)} lbf made = ${f(r.need, 1)} lbf required at ${f(r.top.mph, 1)} mph\n(bisection on speed, 5 to 50 mph; thrust made is the most the drive can give at ${f(r.steadyA, 0)} A)`,
+    "limited by": `at this speed the ESC voltage is raised until one limit is hit:\npack ${f(op.use.pack * 100, 0)}%  motor amps ${f(op.use.motor * 100, 0)}%  rpm ${f(op.use.rpm * 100, 0)}%  volts ${f(op.use.volts * 100, 0)}%`,
+    "ESC volts": `highest V ≤ ${f(Vcap, 0)} V with pack A ≤ ${f(r.steadyA, 0)} and rpm ≤ ${m.maxRpm}\n→ V = ${f(op.V, 1)} V (bisection on V)`,
+    "amps per motor": `I = (V − rpm/Kv) / R\n  = (${f(op.V, 1)} − ${f(op.rpm, 0)}/${m.Kv}) / ${m.R}\n  = ${f(op.I, 1)} A   (limit ${m.Imax} A)`,
+    "rpm": `rpm where motor torque = prop torque\nmotor: Q = Kt (I − I0), Kt = 60/(2π·Kv) = 60/(2π·${m.Kv}) = ${f(Kt, 4)} N·m/A\nprop:  Q = K_Q ρ n² D⁵, K_Q(J) = K_Q0 (1 − J/(1.1·J0)) = ${f(KQ0, 4)}×(1 − ${f(op.J)}/(1.1×${f(J0)})) = ${f(KQ, 4)}\n       = ${f(KQ, 4)} × 999 × ${f(rps, 1)}² × ${f(Dm, 4)}⁵ = ${f(op.torque)} N·m\n→ n = ${f(rps, 1)} rev/s = ${f(op.rpm, 0)} rpm (bisection on n)`,
+    "torque": `Q = Kt (I − I0) = ${f(Kt, 4)} × (${f(op.I, 1)} − ${m.I0}) = ${f(op.torque)} N·m`,
+    "shaft power": `P = Q × 2π × rpm/60 × ${n}\n  = ${f(op.torque)} × 2π × ${f(op.rpm, 0)}/60 × ${n} = ${f(r.shaftKw * 1000, 0)} W`,
+    "motor efficiency": `η = shaft W / (V × I) = ${f(op.shaftW, 0)} / (${f(op.V, 1)} × ${f(op.I, 1)}) = ${f(op.eff)}`,
+    "advance ratio J": `J = v / (n × D) = ${f(vms)} m/s / (${f(rps, 1)} rev/s × ${f(Dm, 4)} m) = ${f(op.J)}\nJ0 = pitch / D = ${p.pitch} / ${p.D} = ${f(J0)}  (thrust is zero there)`,
+    "steady limit": `${pk.rating} C × ${pk.Ah} Ah × ${pk.derate} = ${f(r.steadyA, 1)} A`,
+    "draw at top speed": `pack A = ${n} × V × I / (η_esc × V_pack)\n       = ${n} × ${f(op.V, 1)} × ${f(op.I, 1)} / (${pk.escEff} × ${pk.V}) = ${f(op.packAmps, 1)} A\nkW = ${f(op.packAmps, 1)} × ${pk.V} / 1000 = ${f(r.packKw)}`,
+    "burst limit": `${pk.burst} C × ${pk.Ah} Ah = ${f(r.burstA, 0)} A`,
+    "race uses": `hours = ${d.race.miles} mi / ${f(r.top.mph, 1)} mph = ${f(raceH, 3)} h\nAh = pack A × hours × reserve / usable\n   = ${f(op.packAmps, 1)} × ${f(raceH, 3)} × ${d.race.reserve} / 0.8 = ${f(r.ahRace, 1)} Ah`,
+    "full pack at this speed": `min = 60 × 0.8 usable × ${pk.Ah} Ah / ${f(op.packAmps, 1)} A = ${f(r.runtimeMin, 0)} min`,
+    "thrust made": `K_T(J) = K_T0 (1 − J/J0) = ${f(KT0, 4)} × (1 − ${f(op.J)}/${f(J0)}) = ${f(KT, 4)}\n  K_T0 = K_T at design / (1 − 0.8) = ${p.KT} / 0.2 = ${f(KT0, 4)}\nT = K_T ρ n² D⁴ = ${f(KT, 4)} × 999 × ${f(rps, 1)}² × ${f(Dm, 4)}⁴ = ${f(op.thrustN, 1)} N per prop\n× ${n} props / 4.448 = ${f(op.thrustLbf, 1)} lbf`,
+    "thrust required at speed": `hull table (${d.hull}, Savitsky, ${d.boat.lb} lb, ${f(r.top.mph, 1)} mph): ${f(hullNeed, 1)} lbf along the shaft line\n+ appendages ${d.drive.appendageLbf} × (${f(r.top.mph, 1)}/30)² = ${f(r.appendage, 1)} lbf\n= ${f(r.need, 1)} lbf   (resistance row: same with the hull's resistance column)`,
+    "drive loss": `prop η used = η × drive = ${p.eta} × ${d.drive.eff} = ${f(etaEff, 3)}\nK_Q is set from η, so lower η means more torque per lbf of thrust`,
+    "hump: required": `max over 5–15 mph of the hull's required thrust (+ appendages) = ${f(r.humpNeed, 1)} lbf`,
+    "hump margin, steady": `min over 5–15 mph of (thrust at ${f(r.steadyA, 0)} A − required) = ${f(r.humpMarginSteady, 1)} lbf`,
+    "hump margin, burst": `min over 5–15 mph of (thrust at ${f(r.burstA, 0)} A − required) = ${f(r.humpMarginBurst, 1)} lbf`,
+    "pitch the speed implies": `pitch = mph × 1056 / (rpm × 0.8)\n      = ${f(r.top.mph, 1)} × 1056 / (${f(op.rpm, 0)} × 0.8) = ${f(r.pitchFromSpeed)} in   (1056 in/min per mph, 20% slip)`,
+  };
+}
+
 export default function Page() {
   const [v, setV] = useState(DEFAULTS);
   const [motorIdx, setMotorIdx] = useState(String(DEFAULT_MOTOR));
@@ -259,6 +297,7 @@ export default function Page() {
   const valid = design.motor.Kv > 0 && design.motor.R > 0 && design.prop.D > 0 && design.prop.pitch > 0 && design.pack.V > 0 && design.pack.Ah > 0;
   const r = useMemo(() => (valid ? evaluate(design, data) : null), [design, data, valid]);
   const d = design;
+  const calc = r ? motorCalcs(d, r) : null;
 
   const runRank = () => {
     setRanking(true);
@@ -322,14 +361,14 @@ export default function Page() {
           {!r ? <p className="note">Fill in every input to see a result.</p> : (
             <>
               <div className="hero">
-                <div className="big">{r.top.mph > 0 ? `${fmt(r.top.mph)} mph` : "won't plane"}</div>
+                <Calc tip={calc["top speed"]} below><div className="big calc-host">{r.top.mph > 0 ? `${fmt(r.top.mph)} mph` : "won't plane"}</div></Calc>
                 <div className="sub">{r.top.mph > 0 && `${d.race.miles} mi race in ${fmt(r.raceMin)} min · `}{d.nMotors} × {d.motor.name} · {d.prop.D}&quot; × {d.prop.pitch}&quot; prop · {d.boat.lb} lb · {HULL.versions[d.hull].label.split(" ")[0]} hull</div>
               </div>
               <ul className="warn">{r.warnings.map((w) => <li key={w} className={/can't|over its|won't/.test(w) ? "bad" : ""}>{w}</li>)}</ul>
               <div className="cols">
-                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} />
-                <Table rows={[["Pack", ""], ["steady limit", `${fmt(r.steadyA, 0)} A (${d.pack.rating}C × ${d.pack.Ah} Ah × ${d.pack.derate})`], ["draw at top speed", `${fmt(r.op.packAmps)} A = ${fmt(r.packKw, 2)} kW`], ["burst limit", `${fmt(r.burstA, 0)} A (${d.pack.burst}C)`], ["race uses", `${fmt(r.ahRace, 0)} Ah of ${d.pack.Ah} (with ${d.race.reserve}× reserve, 80% usable)`], ["full pack at this speed", `${fmt(r.runtimeMin, 0)} min`]]} />
-                <Table rows={[["Hull & prop", ""], ["thrust made", `${fmt(r.op.thrustLbf)} lbf`], ["thrust required at speed", `${fmt(r.need)} lbf (resistance ${fmt(r.resistance)}, of which appendages ${fmt(r.appendage)})`], ["drive loss", `${fmt((1 - r.drive.eff) * 100, 0)}% of shaft power`], ["hump: required", `${fmt(r.humpNeed)} lbf (peak, 5–15 mph)`], ["hump margin, steady", `${signed(r.humpMarginSteady)} lbf`], ["hump margin, burst", `${signed(r.humpMarginBurst)} lbf`], ["pitch the speed implies", `${fmt(r.pitchFromSpeed)} in at 80% slip`]]} />
+                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} calcs={calc} />
+                <Table rows={[["Pack", ""], ["steady limit", `${fmt(r.steadyA, 0)} A (${d.pack.rating}C × ${d.pack.Ah} Ah × ${d.pack.derate})`], ["draw at top speed", `${fmt(r.op.packAmps)} A = ${fmt(r.packKw, 2)} kW`], ["burst limit", `${fmt(r.burstA, 0)} A (${d.pack.burst}C)`], ["race uses", `${fmt(r.ahRace, 0)} Ah of ${d.pack.Ah} (with ${d.race.reserve}× reserve, 80% usable)`], ["full pack at this speed", `${fmt(r.runtimeMin, 0)} min`]]} calcs={calc} />
+                <Table rows={[["Hull & prop", ""], ["thrust made", `${fmt(r.op.thrustLbf)} lbf`], ["thrust required at speed", `${fmt(r.need)} lbf (resistance ${fmt(r.resistance)}, of which appendages ${fmt(r.appendage)})`], ["drive loss", `${fmt((1 - r.drive.eff) * 100, 0)}% of shaft power`], ["hump: required", `${fmt(r.humpNeed)} lbf (peak, 5–15 mph)`], ["hump margin, steady", `${signed(r.humpMarginSteady)} lbf`], ["hump margin, burst", `${signed(r.humpMarginBurst)} lbf`], ["pitch the speed implies", `${fmt(r.pitchFromSpeed)} in at 80% slip`]]} calcs={calc} />
               </div>
               <h2>Thrust the props can make vs thrust the hull needs</h2>
               <ThrustChart r={r} />

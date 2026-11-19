@@ -4,6 +4,13 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.14.1 — 2026-11-18
+
+Every number in the result tables and the headline of each page shows its arithmetic on hover or
+keyboard focus: the formula with the current values substituted, and where a value is read from a
+file rather than computed (hydrostatics, measured geometry) it says which file. Saved setups can be
+made the default a page opens with (star in the list, "make default" next to it).
+
 ## 0.14.0 — 2026-11-18
 
 **Hull page** at `/hull` on sim.haav.build, fed by `hull/`: Savitsky resistance, required thrust and
