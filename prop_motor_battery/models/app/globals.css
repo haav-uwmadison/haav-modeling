@@ -85,3 +85,5 @@ fieldset.saved.compact select { width:180px; padding:4px 26px 4px 7px; font-size
 fieldset.saved.compact .saved-name input[type=text] { width:150px; padding:4px 7px; font-size:13px; }
 fieldset.saved.compact button.small { padding:4px 9px; font-size:12px; }
 fieldset.saved.compact button.link { white-space:nowrap; }
+.brand { display:inline-flex; align-items:center; gap:7px; margin-left:18px; font-weight:700; font-size:15px; letter-spacing:.08em; color:var(--ink); }
+.brand .dot { width:9px; height:9px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 3px rgba(66,146,198,.2); }
