@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
 import { DATA, DEFAULTS, DEFAULT_MOTOR, toDesign } from "@/lib/defaults";
 import { MATERIALS, RC_FLEX_REF_NM, WHIRL_MARGIN, torsion, torqueCapacityNm, twistDeg, criticalRpm, maxSpanM, shaftLine, thrustFactorVs } from "@/lib/shaft";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
+import { fmt, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { getPage, setPage, useLoaded } from "@/lib/store";
 
 // ---- the loads come from the motor page's default design: 2 x SSS 56154-V2 12Y, 3.5 x 6.3, 72 A steady, 160 lb ----
 
@@ -195,9 +196,13 @@ function TorqueChart({ v, mat, unit, L }) {
   );
 }
 
-export default function Shaft() {
-  const [v, setV] = useState(SHAFT_DEFAULTS);
-  const [unit, setUnit] = useState("mm");
+export default function Shaft() { const loaded = useLoaded(); return <ShaftPage key={loaded} />; }
+
+function ShaftPage() {
+  const saved = getPage("shaft");
+  const [v, setV] = useState(() => ({ ...SHAFT_DEFAULTS, ...(saved?.v || {}) }));
+  const [unit, setUnit] = useState(() => saved?.unit || "mm");
+  useEffect(() => { setPage("shaft", { v, unit }); }, [v, unit]);
   const L = makeL(unit);
   const set = (id, val) => setV((s) => ({ ...s, [id]: val }));
   const setType = (type) => setV((s) => ({ ...s, type, driveEff: DRIVE_EFF[type] }));
@@ -225,7 +230,6 @@ export default function Shaft() {
   return (
     <main>
       <aside>
-        <SavedSims storageKey="haav-sim:shaft" snapshot={() => ({ v, unit })} onLoad={(d) => { setV({ ...SHAFT_DEFAULTS, ...d.v }); if (d.unit) setUnit(d.unit); }} />
         <div className="units">Units
           <button className={unit === "mm" ? "on" : ""} onClick={() => setUnit("mm")}>mm</button>
           <button className={unit === "in" ? "on" : ""} onClick={() => setUnit("in")}>in</button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VERSIONS from "@/lib/versions.json";
+import HeaderSaved from "./header-saved";
 import "./globals.css";
 
 export const metadata = {
@@ -14,6 +15,7 @@ export default function RootLayout({ children }) {
         <header>
           <h1><Link href="/">Haav sim</Link> <span className="ver site" title="site version, from the repo VERSION file">v{VERSIONS.site}</span></h1>
           <nav><Link href="/motor">Motor</Link><Link href="/shaft">Shaft</Link><Link href="/hull">Hull</Link></nav>
+          <HeaderSaved />
         </header>
         {children}
       </body>

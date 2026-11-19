@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
 import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
-import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
+import { fmt, signed, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { getPage, setPage, useLoaded } from "@/lib/store";
 
 // ---- charts: plain SVG from computed paths ----
 
@@ -281,9 +282,13 @@ function motorCalcs(d, r) {
   };
 }
 
-export default function Page() {
-  const [v, setV] = useState(DEFAULTS);
-  const [motorIdx, setMotorIdx] = useState(String(DEFAULT_MOTOR));
+export default function Page() { const loaded = useLoaded(); return <MotorPage key={loaded} />; }
+
+function MotorPage() {
+  const saved = getPage("motor");
+  const [v, setV] = useState(() => ({ ...DEFAULTS, ...(saved?.v || {}) }));
+  const [motorIdx, setMotorIdx] = useState(() => saved?.motorIdx ?? String(DEFAULT_MOTOR));
+  useEffect(() => { setPage("motor", { v, motorIdx }); }, [v, motorIdx]);
   const [rank, setRank] = useState(null);
   const [ranking, setRanking] = useState(false);
 
@@ -309,7 +314,6 @@ export default function Page() {
     <>
       <main>
         <aside>
-          <SavedSims storageKey="haav-sim:motor" snapshot={() => ({ v, motorIdx })} onLoad={(d) => { setV({ ...DEFAULTS, ...d.v }); setMotorIdx(d.motorIdx ?? "custom"); }} />
           <fieldset>
             <legend>Battery</legend>
             <Field id="packV" label="Pack voltage" sub="nominal, V" v={v} set={set} step={1} />

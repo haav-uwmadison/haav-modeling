@@ -56,7 +56,7 @@ const listeners = new Set();
 function readSaved(key) { try { return JSON.parse(window.localStorage.getItem(key) || "[]"); } catch { return []; } }
 const subscribe = (cb) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
 
-function SavedSims({ storageKey, snapshot, onLoad }) {
+function SavedSims({ storageKey, snapshot, onLoad, compact }) {
   // read through useSyncExternalStore so the server renders an empty list and the browser fills it in without a setState-in-effect
   const raw = useSyncExternalStore(subscribe, () => window.localStorage.getItem(storageKey) || "[]", () => "[]");
   const list = useMemo(() => { try { return JSON.parse(raw); } catch { return []; } }, [raw]);
@@ -84,12 +84,12 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
   const del = () => { if (!selected) return; write(list.filter((e) => e.name !== selected)); if (dflt === selected) setDefault(""); setSelected(""); setName(""); };
   const exists = list.some((e) => e.name === name.trim());
   return (
-    <fieldset className="saved">
-      <legend>Saved setups</legend>
+    <fieldset className={`saved${compact ? " compact" : ""}`}>
+      {!compact && <legend>Saved setups</legend>}
       {list.length > 0 && (
         <div className="saved-pick">
           <select aria-label="saved simulations" value={selected} onChange={(e) => load(e.target.value)}>
-            <option value="">Load a saved setup…</option>
+            <option value="">{compact ? "saved setups…" : "Load a saved setup…"}</option>
             {list.map((e) => <option key={e.name} value={e.name}>{e.name === dflt ? "★ " : ""}{e.name}</option>)}
           </select>
           {selected && (dflt === selected
@@ -99,10 +99,10 @@ function SavedSims({ storageKey, snapshot, onLoad }) {
         </div>
       )}
       <div className="saved-name">
-        <input type="text" placeholder={list.length ? "name to save the current inputs" : "name these inputs to save them"} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+        <input type="text" placeholder={compact ? "name this setup" : list.length ? "name to save the current inputs" : "name these inputs to save them"} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
         <button className="primary small" onClick={save} disabled={!name.trim()}>{exists ? "Overwrite" : "Save"}</button>
       </div>
-      {list.length === 0 && <p className="note">Saved setups stay in this browser and show up here as a list. One can be made the default the page opens with.</p>}
+      {list.length === 0 && !compact && <p className="note">Saved setups stay in this browser and show up here as a list. One can be made the default the page opens with.</p>}
     </fieldset>
   );
 }

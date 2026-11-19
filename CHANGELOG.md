@@ -4,6 +4,13 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.14.3 — 2026-11-18
+
+Saved setups move to the header and cover all three tabs at once: one name saves the motor, shaft and
+hull inputs together, loading restores all three, and a default loads on open. Inputs now also carry
+across tabs while you move around (an in-memory store in `lib/store.js`), so switching to Shaft and back
+no longer resets the motor page.
+
 ## 0.14.2 — 2026-11-18
 
 Versions on the site. The header shows the repo version (this file's line), copied from `VERSION` into

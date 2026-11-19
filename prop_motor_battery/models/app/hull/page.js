@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { thrustRequiredLbf, resistanceLbf } from "@/lib/model";
 import { HULL } from "@/lib/defaults";
-import { fmt, Field, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion } from "@/app/ui";
+import { fmt, Field, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+import { getPage, setPage, useLoaded } from "@/lib/store";
 
 const N_PER_LBF = 4.4482;
 const PARAMS = {
@@ -108,8 +109,12 @@ function SensitivityChart({ study, param }) {
   );
 }
 
-export default function Hull() {
-  const [v, setV] = useState(HULL_DEFAULTS);
+export default function Hull() { const loaded = useLoaded(); return <HullPage key={loaded} />; }
+
+function HullPage() {
+  const saved = getPage("hull");
+  const [v, setV] = useState(() => ({ ...HULL_DEFAULTS, ...(saved?.v || {}) }));
+  useEffect(() => { setPage("hull", { v }); }, [v]);
   const set = (id, val) => setV((s) => ({ ...s, [id]: val }));
   const ver = HULL.versions[v.version] || HULL.versions.v6;
   const lb = Number(v.lb) || 160;
@@ -142,7 +147,6 @@ export default function Hull() {
   return (
     <main>
       <aside>
-        <SavedSims storageKey="haav-sim:hull" snapshot={() => ({ v })} onLoad={(d) => setV({ ...HULL_DEFAULTS, ...d.v })} />
         <fieldset>
           <legend>Hull</legend>
           <div className="row sel"><label htmlFor="version">Revision</label><select id="version" value={v.version} onChange={(e) => set("version", e.target.value)}>{Object.entries(HULL.versions).map(([k, h]) => <option key={k} value={k}>{h.label}</option>)}</select></div>
