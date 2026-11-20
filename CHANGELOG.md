@@ -4,6 +4,14 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.17.0 — 2026-11-20
+
+Motor page: the motor's own power curve at pack volts, drawn from the catalog constants (Kv, R, I0,
+I_max). Black is the winding at full volts: constant torque up to the knee at Kv (V − I_max R), then
+falling to zero at no-load rpm. Blue is what the pack lets through at steady and burst amps. The knee
+rpm, power and current are a new row in the Motor table with the arithmetic on hover. `motorCurve` in
+`lib/model.js`, with a test. Sidebar selects now sit full width under their labels (motor model 1.6.0).
+
 ## 0.16.0 — 2026-11-18
 
 The site moves to Tailwind v4 and shadcn/ui (JavaScript components under `components/ui/`): buttons,

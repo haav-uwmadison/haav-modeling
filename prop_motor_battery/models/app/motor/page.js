@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, LIMITS, CLOSE } from "@/lib/model";
+import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, motorCurve, LIMITS, CLOSE } from "@/lib/model";
 import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
 import { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
@@ -85,6 +85,39 @@ function HeadroomChart({ r }) {
             return <Label key={k} x={x(45)} y={y(0) - 4 - (order.length - 1 - i) * 15} text={`${LIMITS[k].short} ${fmt(u * 100, 0)}%${binding ? " · binding" : close ? " · close" : ""}`} color={binding || close ? LIMITS[k].color : "#8e8e93"} dy={0} />;
           })}
           <Label x={x(45)} y={y(0) - 4 - order.length * 15 - 4} text="at top speed" color="#6e6e73" />
+        </>
+      )}
+    </Frame>
+  );
+}
+
+// ---- the motor's power curve at pack volts, and where the prop puts it ----
+
+function MotorCurveChart({ d, r }) {
+  const c = motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA);
+  const kw = (w) => w / 1000;
+  const yMax = Math.ceil(kw(c.kneeW) * 1.15);
+  const xMax = Math.ceil(c.noLoadRpm / 1000) * 1000;
+  const xt = [], yt = [];
+  for (let v = 0; v <= xMax; v += 1000) xt.push(v);
+  for (let v = 0; v <= yMax; v += yMax > 8 ? 2 : 1) yt.push(v);
+  const opW = r.op.shaftW ?? (r.shaftKw * 1000) / d.nMotors;
+  const atKnee = c.pts.reduce((a, b) => (Math.abs(b.rpm - c.kneeRpm) < Math.abs(a.rpm - c.kneeRpm) ? b : a));
+  return (
+    <Frame W={980} H={260} pad={{ l: 46, r: 190, t: 14, b: 36 }} xr={[0, xMax]} yr={[0, yMax]} xt={xt} yt={yt} xl="motor rpm" yl="shaft power per motor (kW)">
+      {({ x, y }) => (
+        <>
+          <path d={pathD(c.pts.map((p) => [p.rpm, kw(p.fullW)]), x, y)} fill="none" stroke="#1d1d1f" strokeWidth={2} />
+          <path d={pathD(c.pts.map((p) => [p.rpm, kw(p.burstW)]), x, y)} fill="none" stroke="#0071e3" strokeWidth={1.5} strokeDasharray="5 4" />
+          <path d={pathD(c.pts.map((p) => [p.rpm, kw(p.steadyW)]), x, y)} fill="none" stroke="#0071e3" strokeWidth={2.5} />
+          <circle cx={x(c.kneeRpm)} cy={y(kw(c.kneeW))} r={4} fill="#1d1d1f" />
+          <Label x={x(c.kneeRpm)} y={y(kw(c.kneeW))} text={`knee ${fmt(c.kneeRpm, 0)} rpm · ${fmt(kw(c.kneeW), 1)} kW at ${d.motor.Imax} A`} color="#1d1d1f" dx={-8} dy={-8} anchor="end" />
+          {d.motor.maxRpm < xMax && <><line x1={x(d.motor.maxRpm)} x2={x(d.motor.maxRpm)} y1={y(0)} y2={y(yMax)} stroke="#8e8e93" strokeDasharray="2 4" /><Label x={x(d.motor.maxRpm)} y={y(yMax)} text={`max rpm input ${d.motor.maxRpm}`} color="#8e8e93" dy={10} /></>}
+          <circle cx={x(r.op.rpm)} cy={y(kw(opW))} r={7} fill="none" stroke="#30b0c7" strokeWidth={2} />
+          <Label x={x(r.op.rpm)} y={y(kw(opW))} text={`now: ${fmt(r.op.rpm, 0)} rpm, ${fmt(kw(opW), 2)} kW, ${fmt(r.op.I, 0)} A`} color="#30b0c7" dx={10} dy={16} />
+          <Label x={x(xMax)} y={y(kw(atKnee.fullW))} text={`full ${fmt(c.V, 0)} V, ${d.motor.Imax} A motor limit`} color="#1d1d1f" dy={-10} />
+          <Label x={x(xMax)} y={y(kw(c.steadyW))} text={`pack steady ${fmt(r.steadyA, 0)} A`} color="#0071e3" dy={4} />
+          <Label x={x(xMax)} y={y(kw(c.pts.reduce((a, b) => (b.burstW > a.burstW ? b : a)).burstW))} text={`pack burst ${fmt(r.burstA, 0)} A`} color="#0071e3" dy={-8} />
         </>
       )}
     </Frame>
@@ -263,6 +296,7 @@ function motorCalcs(d, r) {
     "ESC volts": `highest V ≤ ${f(Vcap, 0)} V with pack A ≤ ${f(r.steadyA, 0)} and rpm ≤ ${m.maxRpm}\n→ V = ${f(op.V, 1)} V (bisection on V)`,
     "amps per motor": `I = (V − rpm/Kv) / R\n  = (${f(op.V, 1)} − ${f(op.rpm, 0)}/${m.Kv}) / ${m.R}\n  = ${f(op.I, 1)} A   (limit ${m.Imax} A)`,
     "rpm": `rpm where motor torque = prop torque\nmotor: Q = Kt (I − I0), Kt = 60/(2π·Kv) = 60/(2π·${m.Kv}) = ${f(Kt, 4)} N·m/A\nprop:  Q = K_Q ρ n² D⁵, K_Q(J) = K_Q0 (1 − J/(1.1·J0)) = ${f(KQ0, 4)}×(1 − ${f(op.J)}/(1.1×${f(J0)})) = ${f(KQ, 4)}\n       = ${f(KQ, 4)} × 999 × ${f(rps, 1)}² × ${f(Dm, 4)}⁵ = ${f(op.torque)} N·m\n→ n = ${f(rps, 1)} rev/s = ${f(op.rpm, 0)} rpm (bisection on n)`,
+    "knee at pack volts": (() => { const c = motorCurve(m, pk, n, r.steadyA, r.burstA); return `at full ${f(c.V, 0)} V the current is I = (V − rpm/Kv)/R until it hits Imax = ${m.Imax} A:\nknee rpm = Kv (V − Imax R) = ${m.Kv} × (${f(c.V, 0)} − ${m.Imax} × ${m.R}) = ${f(c.kneeRpm, 0)} rpm\ntorque there = Kt (Imax − I0) = ${f(Kt, 4)} × (${m.Imax} − ${m.I0}) = ${f(c.kneeNm)} N·m\npower = ${f(c.kneeNm)} × 2π × ${f(c.kneeRpm, 0)}/60 = ${f(c.kneeW / 1000)} kW per motor, needs ${m.Imax} × ${n} = ${m.Imax * n} A from the pack\nno-load rpm = Kv V = ${f(c.noLoadRpm, 0)}`; })(),
     "torque": `Q = Kt (I − I0) = ${f(Kt, 4)} × (${f(op.I, 1)} − ${m.I0}) = ${f(op.torque)} N·m`,
     "shaft power": `P = Q × 2π × rpm/60 × ${n}\n  = ${f(op.torque)} × 2π × ${f(op.rpm, 0)}/60 × ${n} = ${f(r.shaftKw * 1000, 0)} W`,
     "motor efficiency": `η = shaft W / (V × I) = ${f(op.shaftW, 0)} / (${f(op.V, 1)} × ${f(op.I, 1)}) = ${f(op.eff)}`,
@@ -367,7 +401,7 @@ function MotorPage() {
               </div>
               <ul className="warn">{r.warnings.map((w) => <li key={w} className={/can't|over its|won't/.test(w) ? "bad" : ""}>{w}</li>)}</ul>
               <div className="cols">
-                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} calcs={calc} />
+                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["knee at pack volts", `${fmt(motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA).kneeRpm, 0)} rpm (${fmt(motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA).kneeW / 1000, 1)} kW, needs ${d.motor.Imax} A)`], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} calcs={calc} />
                 <Table rows={[["Pack", ""], ["steady limit", `${fmt(r.steadyA, 0)} A (${d.pack.rating}C × ${d.pack.Ah} Ah × ${d.pack.derate})`], ["draw at top speed", `${fmt(r.op.packAmps)} A = ${fmt(r.packKw, 2)} kW`], ["burst limit", `${fmt(r.burstA, 0)} A (${d.pack.burst}C)`], ["race uses", `${fmt(r.ahRace, 0)} Ah of ${d.pack.Ah} (with ${d.race.reserve}× reserve, 80% usable)`], ["full pack at this speed", `${fmt(r.runtimeMin, 0)} min`]]} calcs={calc} />
                 <Table rows={[["Hull & prop", ""], ["thrust made", `${fmt(r.op.thrustLbf)} lbf`], ["thrust required at speed", `${fmt(r.need)} lbf (resistance ${fmt(r.resistance)}, of which appendages ${fmt(r.appendage)})`], ["drive loss", `${fmt((1 - r.drive.eff) * 100, 0)}% of shaft power`], ["hump: required", `${fmt(r.humpNeed)} lbf (peak, 5–15 mph)`], ["hump margin, steady", `${signed(r.humpMarginSteady)} lbf`], ["hump margin, burst", `${signed(r.humpMarginBurst)} lbf`], ["pitch the speed implies", `${fmt(r.pitchFromSpeed)} in at 80% slip`]]} calcs={calc} />
               </div>
@@ -376,6 +410,9 @@ function MotorPage() {
               <h2>How close each limit is, along the steady line</h2>
               <HeadroomChart r={r} />
               <p className="note">Pack amps, motor amps, rpm and ESC volts as a share of their limits at every speed. The thick line is the one binding at top speed; anything in the shaded band is within {fmt((1 - CLOSE) * 100, 0)}% of its own wall and would take over if the binding one were raised.</p>
+              <h2>The motor&apos;s power curve at pack volts</h2>
+              <MotorCurveChart d={d} r={r} />
+              <p className="note">Drawn from the catalog constants: Kv, winding resistance, no-load current and the current limit. Black is the winding at full volts, current-limited: torque is constant up to the knee, then back-EMF takes the current away and power falls to zero at no-load rpm. Blue is what this pack lets through at its steady and burst amps; the ESC lowers the voltage to hold the pack there, so power is nearly flat and the slower the prop turns, the more torque it gets for the same power. The ring is the prop at top speed.</p>
               <h2>Moving one prop dimension</h2>
               <PropSweeps d={d} />
               <p className="note">Left: pitch swept with the diameter held. Right: diameter swept with the pitch-to-diameter ratio held, so the prop keeps its shape. Where the speed line goes flat the pack has capped the power, and the only thing left to trade is hump margin.</p>

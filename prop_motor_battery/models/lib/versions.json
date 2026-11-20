@@ -1,9 +1,14 @@
 {
-  "site": "0.16.0",
+  "site": "0.17.0",
   "models": {
     "motor": {
-      "version": "1.5.1",
+      "version": "1.6.0",
       "log": [
+        {
+          "v": "1.6.0",
+          "date": "2026-11-20",
+          "note": "motor power curve at pack volts: knee rpm, full-volts and pack-limited lines"
+        },
         {
           "v": "1.5.1",
           "date": "2026-11-18",

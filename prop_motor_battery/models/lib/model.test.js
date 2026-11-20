@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { evaluate, rankCatalog } from "./model.js";
+import { evaluate, rankCatalog, motorCurve } from "./model.js";
 
 const DATA = JSON.parse(readFileSync(new URL("./data.json", import.meta.url)));
 const HULL = JSON.parse(readFileSync(new URL("./hull.json", import.meta.url)));
@@ -68,6 +68,19 @@ test("hull.json: the rebuilt v4 tables match data.json, and v6 at 160 lb is a sa
   assert.ok(v6.top.mph > 24 && v6.top.mph < 32, `v6 top speed ${v6.top.mph}`);
   assert.ok(v6.humpMarginSteady > v4.humpMarginSteady, `v6 hump is easier: ${v6.humpMarginSteady} vs ${v4.humpMarginSteady}`);
   assert.ok(HULL.cfd.rows.length > 20 && HULL.study.baseline.length === 31 && HULL.hydrostatics.components.length === 7);
+});
+
+test("motor power curve at 48 V: knee at Kv (V - Imax R), pack budget flat below its corner", () => {
+  const m = motor("SSS 56154-V2 12Y");
+  const c = motorCurve(m, pack, 2, 72, 135);
+  assert.ok(Math.abs(c.kneeRpm - 165 * (48 - 133 * 0.0712)) < 1e-6);          // 6358 rpm
+  assert.ok(Math.abs(c.kneeW / 1000 - 5.08) < 0.02);                            // 7.63 N·m at 6358 rpm
+  assert.ok(Math.abs(c.kneeNm - 7.63) < 0.01);
+  const at = (rpm) => c.pts.reduce((a, b) => (Math.abs(b.rpm - rpm) < Math.abs(a.rpm - rpm) ? b : a));
+  assert.ok(at(3000).steadyW < at(5000).steadyW * 1.02 && at(5000).steadyW > 1400 && at(5000).steadyW < 1650); // ~1.5 kW per motor, nearly flat
+  assert.ok(at(3000).steadyW < at(3000).fullW);                                  // the pack is what holds it back
+  assert.ok(c.steadyCornerRpm > 7000 && c.steadyCornerRpm < c.noLoadRpm);
+  assert.ok(at(c.noLoadRpm).fullW < 1e-6);
 });
 
 test("versions.json: site matches the repo VERSION, each model's version is its latest log entry", () => {

@@ -86,6 +86,25 @@ function operatingPoint(m, prop, vMph, V) {
   return { rpm, I, V, thrustN, J, torque, shaftW, elecW: V * I, eff: shaftW / Math.max(V * I, 1e-9) };
 }
 
+// ---- the motor's own power curve at pack volts: what the winding can do, and what the pack lets through ----
+
+// Full volts: I = (V - rpm/Kv) / R capped at Imax, so shaft power climbs with rpm at constant torque until the
+// knee rpm = Kv (V - Imax R), then falls to zero at no-load rpm = Kv V. Under a pack limit the ESC lowers the
+// voltage instead, so each motor gets W = packA V escEff / nMotors electrical: R I^2 + (rpm/Kv) I = W.
+function motorCurve(m, pack, nMotors, packA, burstA) {
+  const V = Math.min(pack.V, m.Vmax || pack.V);
+  const Kt = 60 / (2 * Math.PI * m.Kv);
+  const noLoadRpm = m.Kv * V;
+  const kneeRpm = m.Kv * (V - m.Imax * m.R);
+  const shaftW = (rpm, I) => Kt * Math.max(I - m.I0, 0) * rpm * 2 * Math.PI / 60;
+  const fullI = (rpm) => Math.min((V - rpm / m.Kv) / m.R, m.Imax);
+  const budgetI = (rpm, A) => { const W = A * V * pack.escEff / nMotors, b = rpm / m.Kv; return Math.min((-b + Math.sqrt(b * b + 4 * m.R * W)) / (2 * m.R), fullI(rpm), m.Imax); };
+  const pts = [];
+  for (let rpm = 0; rpm <= noLoadRpm; rpm += noLoadRpm / 120) pts.push({ rpm, fullW: shaftW(rpm, fullI(rpm)), steadyW: shaftW(rpm, budgetI(rpm, packA)), burstW: shaftW(rpm, budgetI(rpm, burstA)) });
+  const steadyCornerRpm = m.Kv * (V - (packA * pack.escEff / nMotors) * m.R);  // at full volts the budget is packA escEff / nMotors amps; above this rpm the winding can't draw even that
+  return { V, Kt, noLoadRpm, kneeRpm, kneeW: shaftW(kneeRpm, m.Imax), kneeNm: Kt * (m.Imax - m.I0), steadyCornerRpm, steadyW: shaftW(steadyCornerRpm, budgetI(steadyCornerRpm, packA)), pts };
+}
+
 // ---- the most thrust the drive can make at a speed, within pack and motor limits ----
 
 function maxThrust(m, prop, nMotors, vMph, packLimitA, pack) {
@@ -196,4 +215,4 @@ function rankCatalog(design, data, onProgress) {
   return out;
 }
 
-export { evaluate, rankCatalog, maxThrust, topSpeed, thrustRequiredLbf, resistanceLbf, operatingPoint, propCurves, LIMITS, CLOSE };
+export { evaluate, rankCatalog, maxThrust, topSpeed, thrustRequiredLbf, resistanceLbf, operatingPoint, propCurves, motorCurve, LIMITS, CLOSE };
