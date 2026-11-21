@@ -18,7 +18,7 @@ export default function RootLayout({ children }) {
           <header>
             <h1><Link href="/">Haav Simulation</Link> <span className="ver" title="site version, from the repo VERSION file">v{VERSIONS.site}</span></h1>
             <nav>
-              {[["/motor", "Motor"], ["/shaft", "Shaft"], ["/hull", "Hull"]].map(([href, t]) => <Button key={href} asChild variant="ghost" size="sm"><Link href={href}>{t}</Link></Button>)}
+              {[["/motor", "Motor"], ["/shaft", "Shaft"], ["/hull", "Hull"], ["/cooling", "Cooling"]].map(([href, t]) => <Button key={href} asChild variant="ghost" size="sm"><Link href={href}>{t}</Link></Button>)}
             </nav>
             <HeaderSaved />
           </header>

@@ -2,7 +2,7 @@
 
 Live: **https://sim.haav.build** (also https://haav-motor-model.vercel.app)
 
-Two pages behind a homepage:
+Four pages behind a homepage:
 
 - **`/motor`** — the propulsion model: pick a pack, boat weight, SSS motor (or custom numbers) and prop;
   read top speed, operating point, pack draw and hump margin; rank the whole catalog. Same physics as
@@ -14,11 +14,15 @@ Two pages behind a homepage:
 - **`/hull`** — the hull by the numbers, from `../../hull/`: Savitsky resistance, required thrust and
   running trim at any weight (v4 and v6), the porpoising limit, a sensitivity chart from the saved v6
   study, the CFD ramp run against the Savitsky line, v6 hydrostatics and the loading table.
+- **`/cooling`** — heat from the two motors (I²R hot, plus no-load current × back-EMF) and the two ESCs at the
+  motor page's steady and hump loads; the water loop's friction; what a ram scoop pushes at each boat speed
+  and where a small pump settles in the same loop; lumped temperatures of each part in flow order, steady
+  state and through the race, against the no-water case.
 
 ```sh
 npm install
 npm run dev     # http://localhost:3000
-npm test        # lib/model.js against the notebooks; lib/shaft.js against hand calcs
+npm test        # lib/model.js against the notebooks; lib/shaft.js and lib/cooling.js against hand calcs
 npm run build   # production build
 ```
 
@@ -30,9 +34,11 @@ npm run build   # production build
   `.venv/bin/python prop_motor_battery/models/scripts/build_hull.py` from the repo root.
 - `lib/shaft.js` — torsion, torque capacity, twist, critical speed (simply supported + Dunkerley for the prop),
   max span, shaft-line geometry. Pure functions.
+- `lib/cooling.js` — motor and ESC losses, tube loss (Darcy–Weisbach), scoop and pump flow, lumped temperatures in
+  flow order, steady state and the race run. Pure functions.
 - `lib/defaults.js` — the default design both pages start from, and the input-state → design mapping.
 - `components/ui/` — shadcn/ui components (JavaScript; add more with `npx shadcn@latest add <name>`); Tailwind v4 via `postcss.config.mjs`, theme in `app/globals.css`.
-- `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js` and `app/hull/page.js` the client pages;
+- `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js`, `app/hull/page.js` and `app/cooling/page.js` the client pages;
   `app/ui.js` the shared inputs, tables and SVG chart frame.
 
 ## Versions

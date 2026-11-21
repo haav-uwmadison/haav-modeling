@@ -4,6 +4,16 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.18.0 — 2026-11-20
+
+New Cooling tab at `/cooling` (cooling model 1.0.0, `lib/cooling.js` with tests). Heat from the two
+motors (I²R with the winding hot, plus no-load current × back-EMF) and the two ESCs (efficiency gap) at
+the motor page's steady and hump loads; a water loop with tube friction and fittings; the flow a ram
+scoop pushes at each boat speed and the operating point of a small pump in the same loop; lumped
+temperatures of each part in flow order, steady state and through the race, against the no-water case.
+Every number carries its arithmetic on hover. Home card and nav link added.
+Shaft page default loads now evaluate on the v6 hull like the motor page (shaft model 1.3.1).
+
 ## 0.17.0 — 2026-11-20
 
 Motor page: the motor's own power curve at pack volts, drawn from the catalog constants (Kv, R, I0,

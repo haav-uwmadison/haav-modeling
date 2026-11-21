@@ -29,4 +29,7 @@ function toDesign(v, base) {
   };
 }
 
-export { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign };
+// DATA with the default hull's tables in place of the v4 ones data.json carries: what the motor page evaluates by default.
+const MOTOR_DATA = { ...DATA, hull: HULL.versions[DEFAULTS.hull].weights };
+
+export { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, MOTOR_DATA, pick, toDesign };

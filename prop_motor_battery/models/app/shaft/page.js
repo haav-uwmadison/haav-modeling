@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
-import { DATA, DEFAULTS, DEFAULT_MOTOR, toDesign } from "@/lib/defaults";
+import { DATA, DEFAULTS, DEFAULT_MOTOR, MOTOR_DATA, toDesign } from "@/lib/defaults";
 import { MATERIALS, RC_FLEX_REF_NM, WHIRL_MARGIN, torsion, torqueCapacityNm, twistDeg, criticalRpm, maxSpanM, shaftLine, thrustFactorVs } from "@/lib/shaft";
 import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
@@ -10,7 +10,7 @@ import { getPage, setPage, useLoaded } from "@/lib/store";
 // ---- the loads come from the motor page's default design: 2 x SSS 56154-V2 12Y, 3.5 x 6.3, 72 A steady, 160 lb ----
 
 const MOTOR_DESIGN = toDesign(DEFAULTS, DATA.motors[DEFAULT_MOTOR]);
-const MOTOR_RESULT = evaluate(MOTOR_DESIGN, DATA);
+const MOTOR_RESULT = evaluate(MOTOR_DESIGN, MOTOR_DATA);
 const LOADS = (() => {
   const { motor: m, prop, nMotors, pack, drive } = MOTOR_DESIGN;
   const propD = { ...prop, eta: prop.eta * drive.eff };
@@ -216,7 +216,7 @@ function ShaftPage() {
     const g = shaftLine(n("hMotorMm") / 1000, n("runMm") / 1000, n("hPropMm") / 1000);
     const tor = { steady: torsion(n("tSteady"), d, mat), hump: torsion(n("tHump"), d, mat), limit: torsion(n("tLimit"), d, mat) };
     const crit = criticalRpm(d, n("spanMm") / 1000, mat, n("propG") / 1000, n("overhangMm") / 1000);
-    const speed = (eff) => evaluate({ ...MOTOR_DESIGN, drive: { ...MOTOR_DESIGN.drive, eff } }, DATA).top.mph;
+    const speed = (eff) => evaluate({ ...MOTOR_DESIGN, drive: { ...MOTOR_DESIGN.drive, eff } }, MOTOR_DATA).top.mph;
     return {
       g, gap: bushingGapMm(v, g), tor, crit, twist: twistDeg(n("tSteady"), d, g.lengthM, mat), maxSpanMm: n("rpmMax") > 0 ? maxSpanM(d, n("rpmMax"), mat) * 1000 : Infinity,
       whirlRatio: n("rpmMax") / crit.rpm, flexRatio: n("tSteady") / RC_FLEX_REF_NM, flexRatioHump: n("tHump") / RC_FLEX_REF_NM,

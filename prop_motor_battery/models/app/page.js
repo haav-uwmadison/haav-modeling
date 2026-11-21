@@ -6,6 +6,7 @@ const PAGES = [
   { href: "/motor", title: "Motor", what: "pack, motor, prop → speed" },
   { href: "/shaft", title: "Shaft", what: "torsion, whirl, angle" },
   { href: "/hull", title: "Hull", what: "drag, trim, loading" },
+  { href: "/cooling", title: "Cooling", what: "heat, water, pump" },
 ];
 
 export default function Home() {
