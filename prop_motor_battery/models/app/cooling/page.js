@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { evaluate, maxThrust } from "@/lib/model";
 import { DATA, DEFAULTS, DEFAULT_MOTOR, MOTOR_DATA, toDesign } from "@/lib/defaults";
-import { motorLoss, escLoss, tubeLoss, scoopFlow, scoopHead, pumpPoint, flowForRise, branchSteady, runRace, RHO_W, CP_W } from "@/lib/cooling";
+import { ESCS, motorLoss, escLoss, loopLoss, scoopFlow, scoopHead, pumpPoint, flowForRise, branchSteady, runRace, RHO_W, CP_W } from "@/lib/cooling";
 import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
@@ -24,14 +24,19 @@ const LOADS = (() => {
   };
 })();
 
+const ESC_CHAN_K = 2;  // entry and exit of each ESC's water passage
+function motorPick(m) { return { Kv: m.Kv, R: m.R, I0: m.I0, Imax: m.Imax, motorG: m.g }; }
+function escPick(e) { return { escEff: e.eff, escG: e.g, rEsc: e.rTh, tEscMax: e.tMax, escChanMm: e.chanMm, escChanM: e.chanM }; }
+const MOTOR_KEYS = Object.keys(motorPick(DATA.motors[0])), ESC_KEYS = Object.keys(escPick(ESCS[0]));
+const MPS = 0.44704, LPM = 60000;
 const COOL_DEFAULTS = {
   ...LOADS,
   rHot: 1.25, motorC: 460, rMotor: 0.2, tMotorMax: 100,
-  escEff: MOTOR_DESIGN.pack.escEff, escG: 250, escC: 900, rEsc: 0.35, tEscMax: 80,
+  ...escPick(ESCS[0]), escC: 900,
   loop: "series", tIn: 20, dT: 10, tubeMm: 6, tubeM: 2.5, K: 10, liftCm: 10,
   scoopCp: 0.7, pumpQ: 4, pumpH: 3, humpS: 15,
 };
-const MPS = 0.44704, LPM = 60000;
+
 
 function Verdict({ ok, warn, children }) { return <span className={`verdict ${ok ? "" : warn ? "warn" : "bad"}`}>{children}</span>; }
 
@@ -46,24 +51,27 @@ function solve(v) {
   const escS = escLoss(n("vSteady"), n("iSteady"), n("escEff"));
   const escH = escLoss(n("vHump"), n("iHump"), n("escEff"));
   const totalS = 2 * steady.P + 2 * escS, totalH = 2 * hump.P + 2 * escH;
-  const tube = { dM: n("tubeMm") / 1000, lenM: n("tubeM"), K: n("K") };
+  const series = v.loop === "series";
+  const branch = series ? 1 : 0.5;  // parallel: each side's branch sees half the flow
+  const chan = { name: "ESC passage", dM: n("escChanMm") / 1000, lenM: n("escChanM"), K: ESC_CHAN_K };
+  const segs = [{ name: "tube", dM: n("tubeMm") / 1000, lenM: n("tubeM"), K: n("K") }, chan, ...(series ? [{ ...chan, name: "ESC passage 2" }] : [])];
+  const tube = (Q) => loopLoss(Q * branch, segs).hM;  // head the whole loop costs at total flow Q
+  const lossAt = (Q) => loopLoss(Q * branch, segs);
   const lift = n("liftCm") / 100;
   const Qreq = flowForRise(totalS, n("dT"));
-  const reqLoss = tubeLoss(Qreq, tube.dM, tube.lenM, tube.K);
+  const reqLoss = lossAt(Qreq);
   const pump = pumpPoint(n("pumpQ") / LPM, n("pumpH"), tube);
   const uHump = 10 * MPS, uTop = n("mphTop") * MPS;
   const scoopHump = scoopFlow(uHump, n("scoopCp"), lift, tube), scoopTop = scoopFlow(uTop, n("scoopCp"), lift, tube);
   const Qhump = Math.max(pump.Q, scoopHump), Qrun = Math.max(pump.Q, scoopTop);
   const esc = { name: "ESC", P: escS, Phump: escH, C: n("escG") / 1000 * n("escC"), R: n("rEsc") };
   const motor = { name: "motor", P: steady.P, Phump: hump.P, C: n("motorG") / 1000 * n("motorC"), R: n("rMotor") };
-  const series = v.loop === "series";
   const parts = series ? [esc, { ...esc, name: "ESC 2" }, motor, { ...motor, name: "motor 2" }] : [esc, motor];
-  const branch = series ? 1 : 0.5;  // parallel: each side's branch sees half the flow
   const ss = branchSteady(parts, Qrun * branch, n("tIn"));
   const race = runRace({ parts, Qhump: Qhump * branch, Qrun: Qrun * branch, tIn: n("tIn"), humpS: n("humpS"), raceS: n("raceMin") * 60 });
   const iEsc = series ? 1 : 0, iMotor = series ? 3 : 1;  // the hottest of each kind: last in the line
   const scoopCurve = []; for (let mph = 0; mph <= 45; mph += 1) scoopCurve.push([mph, scoopFlow(mph * MPS, n("scoopCp"), lift, tube) * LPM]);
-  return { m, steady, hump, limit, escS, escH, totalS, totalH, tube, lift, Qreq, reqLoss, pump, uHump, uTop, scoopHump, scoopTop, Qhump, Qrun, parts, branch, ss, race, iEsc, iMotor, scoopCurve, series };
+  return { m, steady, hump, limit, escS, escH, totalS, totalH, segs, lossAt, lift, Qreq, reqLoss, pump, uHump, uTop, scoopHump, scoopTop, Qhump, Qrun, parts, branch, ss, race, iEsc, iMotor, scoopCurve, series };
 }
 
 // ---- the arithmetic behind each number, on hover ----
@@ -74,7 +82,7 @@ function coolingCalcs(v, r) {
   const mcp = (Q) => RHO_W * Q * CP_W;
   const loss = (name, l, I, rpm) => `${name}: E = rpm / Kv = ${rpm} / ${v.Kv} = ${f(l.E)} V back-EMF\ncopper = I² R × hot = ${I}² × ${v.R} × ${v.rHot} = ${f(l.Pcu, 0)} W\niron etc = E × I0 = ${f(l.E)} × ${v.I0} = ${f(l.Pfe, 0)} W\ntotal ${f(l.P, 0)} W per motor`;
   const escCalc = (V, I, P) => `ESC draws V I / η and passes V I: heat = V I (1/η − 1)\n= ${V} × ${I} × (1/${v.escEff} − 1) = ${f(P, 0)} W per ESC`;
-  const head = (t, Q) => `v = Q / A = ${f(Q * 1e6, 1)} mL/s / ${f(t.A * 1e6, 1)} mm² = ${f(t.v, 2)} m/s\nRe = v d / ν = ${f(t.v, 2)} × ${v.tubeMm / 1000} / 1e-6 = ${f(t.Re, 0)} → f = ${t.Re < 2300 ? "64/Re" : "0.316/Re^0.25"} = ${f(t.f, 4)}\nh = (f L/d + K) v²/2g = (${f(t.f, 4)} × ${v.tubeM}/${v.tubeMm / 1000} + ${v.K}) × ${f(t.v, 2)}²/19.62 = ${f(t.hM, 2)} m = ${f(t.dpPa / 1000, 1)} kPa`;
+  const head = (l, Q) => [`${r.series ? "" : "each branch carries half: "}${f(Q * r.branch * 1e6, 1)} mL/s through, in order:`, ...l.parts.map((t) => `${t.name}: v = Q/A = ${f(t.v, 2)} m/s, Re = v d/ν = ${f(t.Re, 0)} → f = ${t.Re < 2300 ? "64/Re" : "0.316/Re^0.25"} = ${f(t.f, 4)}\n  h = (f L/d + K) v²/2g = (${f(t.f, 4)} × ${t.lenM}/${t.dM} + ${t.K}) × ${f(t.v, 2)}²/19.62 = ${f(t.hM, 2)} m`), `total ${f(l.hM, 2)} m = ${f(l.dpPa / 1000, 1)} kPa`].join("\n");
   const scoop = (mph, u, Q) => `head = cp u²/2g − lift = ${v.scoopCp} × ${f(u, 2)}²/19.62 − ${f(r.lift, 2)} = ${f(scoopHead(u, n("scoopCp"), r.lift), 2)} m at ${mph} mph\nflow where the loop's loss equals that head (bisection) = ${f(Q * LPM, 2)} L/min`;
   const part = (i) => { const s = r.ss[i], p = r.parts[i]; return `${p.name}: water enters at ${f(s.tEnter)} °C (inlet ${v.tIn} + heat upstream / ṁ cp)\nR_eff = R + 1/(2 ṁ cp) = ${p.R} + 1/(2 × ${f(mcp(r.Qrun * r.branch), 1)}) = ${f(s.Reff, 3)} K/W\nT = ${f(s.tEnter)} + ${f(p.P, 0)} W × ${f(s.Reff, 3)} = ${f(s.T)} °C\nτ = C R_eff = ${f(p.C, 0)} J/K × ${f(s.Reff, 3)} = ${f(s.tau, 0)} s`; };
   const run = `Euler, 0.5 s steps, parts start at ${v.tIn} °C\nfirst ${v.humpS} s: hump heat, flow ${f(r.Qhump * LPM, 2)} L/min (pump ${f(r.pump.Q * LPM, 2)} or scoop at 10 mph ${f(r.scoopHump * LPM, 2)}, whichever is more)\nthen ${f(n("raceMin") * 60 - n("humpS"), 0)} s: steady heat, flow ${f(r.Qrun * LPM, 2)} L/min (pump or scoop at ${v.mphTop} mph ${f(r.scoopTop * LPM, 2)})\n${r.series ? "series: water passes ESC, ESC, motor, motor" : "parallel: each side's ESC then motor on half the flow"}\ndT/dt = (P − (T − T_water_in)/R_eff) / C`;
@@ -91,7 +99,7 @@ function coolingCalcs(v, r) {
     "loop loss at that flow": head(r.reqLoss, r.Qreq),
     "scoop at the hump, 10 mph": scoop(10, r.uHump, r.scoopHump),
     "scoop at top speed": scoop(v.mphTop, r.uTop, r.scoopTop),
-    "pump, where its line meets the loop": `pump line h = H0 (1 − Q/Q0) = ${v.pumpH} × (1 − Q/${v.pumpQ} L/min)\nloop loss at ${f(r.pump.Q * LPM, 2)} L/min:\n${head(tubeLoss(r.pump.Q, r.tube.dM, r.tube.lenM, r.tube.K), r.pump.Q)}\nboth ${f(r.pump.hM, 2)} m there`,
+    "pump, where its line meets the loop": `pump line h = H0 (1 − Q/Q0) = ${v.pumpH} × (1 − Q/${v.pumpQ} L/min)\nloop loss at ${f(r.pump.Q * LPM, 2)} L/min:\n${head(r.lossAt(r.pump.Q), r.pump.Q)}\nboth ${f(r.pump.hM, 2)} m there`,
     "used in the race run": run,
     "water rise, steady": `ΔT = P / (ṁ cp) = ${f(r.totalS, 0)} / (${f(mcp(r.Qrun), 1)}) = ${f(r.totalS / mcp(r.Qrun))} K at ${f(r.Qrun * LPM, 2)} L/min`,
     "ESC, steady state": part(r.iEsc),
@@ -182,10 +190,15 @@ export default function Cooling() { const loaded = useLoaded(); return <CoolingP
 function CoolingPage() {
   const saved = getPage("cooling");
   const [v, setV] = useState(() => ({ ...COOL_DEFAULTS, ...(saved?.v || {}) }));
-  useEffect(() => { setPage("cooling", { v }); }, [v]);
-  const set = (id, val) => setV((s) => ({ ...s, [id]: val }));
+  const [motorIdx, setMotorIdx] = useState(() => saved?.motorIdx ?? String(DEFAULT_MOTOR));
+  const [escIdx, setEscIdx] = useState(() => saved?.escIdx ?? "0");
+  useEffect(() => { setPage("cooling", { v, motorIdx, escIdx }); }, [v, motorIdx, escIdx]);
+  const set = (id, val) => { setV((s) => ({ ...s, [id]: val })); if (MOTOR_KEYS.includes(id)) setMotorIdx("custom"); if (ESC_KEYS.includes(id)) setEscIdx("custom"); };
+  const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...motorPick(DATA.motors[idx]) })); };
+  const chooseEsc = (idx) => { setEscIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...escPick(ESCS[idx]) })); };
+  const escNote = escIdx !== "custom" && ESCS[escIdx] ? ESCS[escIdx].note : "typed numbers";
   const n = (k) => Number(v[k]);
-  const valid = ["iSteady", "vSteady", "rpmSteady", "iHump", "vHump", "rpmHump", "Kv", "R", "motorG", "motorC", "rMotor", "escG", "escC", "rEsc", "dT", "tubeMm", "tubeM", "raceMin", "mphTop"].every((k) => n(k) > 0) && n("escEff") > 0 && n("escEff") <= 1 && n("K") >= 0 && n("humpS") >= 0 && n("pumpQ") >= 0 && n("pumpH") >= 0;
+  const valid = ["iSteady", "vSteady", "rpmSteady", "iHump", "vHump", "rpmHump", "Kv", "R", "motorG", "motorC", "rMotor", "escG", "escC", "rEsc", "escChanMm", "escChanM", "dT", "tubeMm", "tubeM", "raceMin", "mphTop"].every((k) => n(k) > 0) && n("escEff") > 0 && n("escEff") <= 1 && n("K") >= 0 && n("humpS") >= 0 && n("pumpQ") >= 0 && n("pumpH") >= 0;
   const r = useMemo(() => (valid ? solve(v) : null), [v, valid]);
   const calc = r ? coolingCalcs(v, r) : null;
   const motorPeak = r && r.race.peak[r.iMotor], escPeak = r && r.race.peak[r.iEsc];
@@ -206,6 +219,7 @@ function CoolingPage() {
         </fieldset>
         <fieldset>
           <legend>Motor</legend>
+          <div className="row wide"><Pick id="motorPick" value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} /></div>
           <Field id="R" label="Resistance" sub="ohm at 20 °C, sheet" v={v} set={set} step={0.001} />
           <Field id="I0" label="No-load current" sub="A" v={v} set={set} step={0.1} />
           <Field id="Kv" label="Kv" sub="rpm per volt" v={v} set={set} step={1} />
@@ -218,11 +232,14 @@ function CoolingPage() {
         </fieldset>
         <fieldset>
           <legend>ESC, each</legend>
-          <Field id="escEff" label="Efficiency" sub="same as the motor page" v={v} set={set} step={0.01} slider={[0.85, 1, 0.01]} />
-          <Field id="escG" label="Mass" sub="g, with its plate" v={v} set={set} step={10} />
+          <div className="row wide"><label htmlFor="escPick"><small>{escNote}</small></label><Pick id="escPick" value={escIdx} onChange={chooseEsc} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...ESCS.map((e, i) => ({ value: String(i), label: `${e.name} · ${e.cont} A` }))]} /></div>
+          <Field id="escEff" label="Efficiency" sub="not on the sheet; 0.95 is the motor page's guess" v={v} set={set} step={0.01} slider={[0.85, 1, 0.01]} />
+          <Field id="escG" label="Mass" sub="g, sheet" v={v} set={set} step={10} />
+          <Field id="escChanMm" label="Water passage bore" sub="mm; the sheet's tube size" v={v} set={set} step={0.5} slider={[2, 8, 0.5]} />
+          <Field id="escChanM" label="Water passage length" sub="m through the case, both channels" v={v} set={set} step={0.05} />
           <Field id="escC" label="Specific heat" sub="J/(kg·K)" v={v} set={set} step={10} />
           <Field id="rEsc" label="R, FETs to water" sub="K/W through the plate; estimate" v={v} set={set} step={0.05} slider={[0.05, 1, 0.05]} />
-          <Field id="tEscMax" label="Limit" sub="°C, where the ESC cuts back" v={v} set={set} step={5} />
+          <Field id="tEscMax" label="Limit" sub="°C, where its thermal protection cuts back" v={v} set={set} step={5} />
         </fieldset>
         <fieldset>
           <legend>Water loop</legend>
@@ -231,7 +248,7 @@ function CoolingPage() {
           <Field id="dT" label="Allowed rise" sub="K, water in to out; sets the flow asked for" v={v} set={set} step={1} slider={[2, 30, 1]} />
           <Field id="tubeMm" label="Tube bore" sub="mm" v={v} set={set} step={0.5} slider={[3, 12, 0.5]} />
           <Field id="tubeM" label="Tube length" sub="m, the whole loop" v={v} set={set} step={0.1} slider={[0.5, 6, 0.1]} />
-          <Field id="K" label="Fittings and jackets" sub="minor-loss units, about 1 each" v={v} set={set} step={1} slider={[0, 30, 1]} />
+          <Field id="K" label="Fittings and jackets" sub="minor-loss units, about 1 each; the ESC passages are counted on their own" v={v} set={set} step={1} slider={[0, 30, 1]} />
           <Field id="liftCm" label="Outlet above waterline" sub="cm" v={v} set={set} step={1} />
         </fieldset>
         <fieldset>
@@ -264,7 +281,7 @@ function CoolingPage() {
             <p className="note">Hottest part of each kind, last in the water&apos;s path. Solid lines have water at the flow the scoop or pump gives at that moment; dashed lines are the same heat with no water at all. The grey band is the hump at burst amps. The race is shorter than the motor&apos;s time constant, so the peak sits well under the steady state: thermal mass is doing part of the cooling.</p>
             <h2>What the scoop pushes through the loop</h2>
             <FlowChart v={v} r={r} />
-            <p className="note">Ram head is scoop recovery × u²/2g less the lift to the outlet; the flow is where that head equals the loop&apos;s loss (friction in the tube plus the fittings and jackets). The pump is drawn at its operating point in the same loop. Below the red line the water warms more than the allowed rise; above it the thermal resistances, not the flow, set the temperatures.</p>
+            <p className="note">Ram head is scoop recovery × u²/2g less the lift to the outlet; the flow is where that head equals the loop&apos;s loss: friction in the tube, the fittings and jackets, and the ESCs&apos; own 3 mm passages, which cost more than everything else together. The pump is drawn at its operating point in the same loop. Below the red line the water warms more than the allowed rise; above it the thermal resistances, not the flow, set the temperatures.</p>
           </>
         )}
       </section>

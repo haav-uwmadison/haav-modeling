@@ -1,5 +1,5 @@
 {
-  "site": "0.18.0",
+  "site": "0.19.0",
   "models": {
     "motor": {
       "version": "1.6.0",
@@ -92,8 +92,13 @@
       ]
     },
     "cooling": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "log": [
+        {
+          "v": "1.1.0",
+          "date": "2026-11-20",
+          "note": "motor and ESC pickers (SSS catalog, SeaKing 200A HV V4) or custom; ESC water passages in the loop loss"
+        },
         {
           "v": "1.0.0",
           "date": "2026-11-20",

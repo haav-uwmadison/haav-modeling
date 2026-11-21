@@ -1,7 +1,7 @@
 // npm test — hand-checked numbers for cooling.js.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { motorLoss, escLoss, tubeLoss, scoopFlow, scoopHead, pumpPoint, flowForRise, branchSteady, runRace, RHO_W, CP_W } from "./cooling.js";
+import { motorLoss, escLoss, tubeLoss, loopLoss, scoopFlow, scoopHead, pumpPoint, flowForRise, branchSteady, runRace, RHO_W, CP_W } from "./cooling.js";
 
 const m = { Kv: 165, R: 0.0712, I0: 1.2 };
 const tube = { dM: 0.006, lenM: 2.5, K: 10 };
@@ -46,4 +46,14 @@ test("temperatures: in series the water warms past each part; the race run stays
     assert.ok(race.end.Ta[i] > race.end.T[i], "water helps");
   }
   near(race.end.Ta[2], 20 + (600 * 15 + 200 * 237) / 819, 1.5);  // adiabatic: ∫P dt / C
+});
+
+test("loop of segments: two 3 mm ESC passages cost far more than the 6 mm tube around them, and the total is the sum", () => {
+  const Q = 1.5 / 60000;
+  const segs = [tube, { dM: 0.003, lenM: 0.25, K: 2 }, { dM: 0.003, lenM: 0.25, K: 2 }];
+  const l = loopLoss(Q, segs);
+  near(l.hM, l.parts.reduce((a, b) => a + b.hM, 0), 1e-9);
+  assert.ok(l.parts[1].hM > l.parts[0].hM, "a 3 mm passage beats 2.5 m of 6 mm tube");
+  assert.ok(scoopFlow(28 * 0.44704, 0.7, 0.1, segs) < scoopFlow(28 * 0.44704, 0.7, 0.1, tube));
+  near(scoopFlow(28 * 0.44704, 0.7, 0.1, (Q) => loopLoss(Q, segs).hM), scoopFlow(28 * 0.44704, 0.7, 0.1, segs), 1e-12);  // a function works the same
 });

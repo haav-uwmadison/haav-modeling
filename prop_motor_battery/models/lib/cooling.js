@@ -7,6 +7,13 @@ export const NU_W = 1.0e-6;      // m²/s, kinematic viscosity at 20 °C
 export const G = 9.81;
 export const CU_ALPHA = 0.00393; // copper resistance per K above 20 °C
 
+// ---- parts we can buy ----
+
+// ESCs. eff and rTh are estimates to replace with measurements; chan is the water passage through the case.
+export const ESCS = [
+  { name: "Hobbywing SeaKing 200A HV V4", cont: 200, peak: 1000, cells: "5–14S", g: 386, eff: 0.95, rTh: 0.35, tMax: 100, chanMm: 3, chanM: 0.25, dims: "106 × 51 × 31 mm", note: "sheet: 200 A continuous, 1000 A peak, 5–14S, 386 g, dual water channel for 3 mm ID tube, IP67; thermal protection cuts power around 100 °C" },
+];
+
 // ---- heat ----
 
 // One motor at I amps and rpm: copper I²R with the winding hot, plus the no-load loss E·I0 (iron, bearings,
@@ -23,7 +30,7 @@ export function escLoss(V, I, eff) { return V * I * (1 / eff - 1); }
 
 // ---- hydraulics of the loop ----
 
-// Head lost pushing Q (m³/s) through a tube of inner diameter d (m), length L (m) and K minor-loss units
+// Head lost pushing Q (m³/s) through one segment: inner diameter d (m), length L (m) and K minor-loss units
 // (elbows, barbs, the jackets). Darcy–Weisbach; laminar f = 64/Re, Blasius above 2300.
 export function tubeLoss(Q, dM, lenM, K) {
   const A = Math.PI * dM * dM / 4;
@@ -34,11 +41,20 @@ export function tubeLoss(Q, dM, lenM, K) {
   return { A, v, Re, f, hM, dpPa: RHO_W * G * hM };
 }
 
+// The whole loop: a list of segments { dM, lenM, K }, losses added up.
+export function loopLoss(Q, segs) {
+  const parts = segs.map((g) => ({ ...g, ...tubeLoss(Q, g.dM, g.lenM, g.K) }));
+  const hM = parts.reduce((a, b) => a + b.hM, 0);
+  return { hM, dpPa: RHO_W * G * hM, parts };
+}
+// the loop can be one segment, a list of them, or a function Q → head (for branches in parallel)
+const lossHead = (Q, loop) => (typeof loop === "function" ? loop(Q) : Array.isArray(loop) ? loopLoss(Q, loop).hM : tubeLoss(Q, loop.dM, loop.lenM, loop.K).hM);
+
 // Flow that balances an available head against the loop's loss: bisection on Q.
 function flowForHead(hAvailM, tube) {
   if (hAvailM <= 0) return 0;
   let lo = 0, hi = 1e-2;  // 600 L/min is plenty of range
-  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (tubeLoss(mid, tube.dM, tube.lenM, tube.K).hM < hAvailM) lo = mid; else hi = mid; }
+  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (lossHead(mid, tube) < hAvailM) lo = mid; else hi = mid; }
   return (lo + hi) / 2;
 }
 
@@ -51,7 +67,7 @@ export function scoopFlow(uMps, cp, liftM, tube) { return flowForHead(scoopHead(
 export function pumpPoint(Q0, H0, tube) {
   if (Q0 <= 0 || H0 <= 0) return { Q: 0, hM: 0 };
   let lo = 0, hi = Q0;
-  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (tubeLoss(mid, tube.dM, tube.lenM, tube.K).hM < H0 * (1 - mid / Q0)) lo = mid; else hi = mid; }
+  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (lossHead(mid, tube) < H0 * (1 - mid / Q0)) lo = mid; else hi = mid; }
   const Q = (lo + hi) / 2;
   return { Q, hM: H0 * (1 - Q / Q0) };
 }

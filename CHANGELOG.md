@@ -4,6 +4,14 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.19.0 — 2026-11-20
+
+Cooling page picks parts: a motor dropdown over the SSS catalog and an ESC dropdown with the Hobbywing
+SeaKing 200A HV V4 (200 A continuous, 1000 A peak, 5–14S, 386 g, water passages for 3 mm tube), each
+with a custom option; editing a filled field flips the picker to custom. The ESCs' 3 mm passages are now
+their own segments in the loop loss, so the scoop and pump flows drop to what the real plumbing allows
+(cooling model 1.1.0).
+
 ## 0.18.0 — 2026-11-20
 
 New Cooling tab at `/cooling` (cooling model 1.0.0, `lib/cooling.js` with tests). Heat from the two
