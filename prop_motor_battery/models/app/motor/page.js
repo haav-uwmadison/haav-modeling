@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { evaluate, rankCatalog, topSpeed, maxThrust, thrustRequiredLbf, propCurves, motorCurve, LIMITS, CLOSE } from "@/lib/model";
-import { DATA, HULL, DEFAULTS, DEFAULT_MOTOR, MOTOR_FIELDS, pick, toDesign } from "@/lib/defaults";
-import { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button } from "@/app/ui";
+// The motor page. Every number here comes from haav/motor.py (page, sweeps_page, rank_page) through lib/py.js;
+// this file holds the inputs and the drawing only.
+import { useEffect, useState } from "react";
+import { HULL, MOTORS, MOTOR, pickMotor } from "@/lib/data";
+import { usePy, callPy } from "@/lib/py";
+import { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Button, Waiting } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
+
+const { defaults: DEFAULTS, defaultMotor: DEFAULT_MOTOR, fields: MOTOR_FIELDS, limits: LIMITS, close: CLOSE } = MOTOR;
 
 // ---- charts: plain SVG from computed paths ----
 
 // consecutive points that share a limit become one coloured run; runs share their boundary point so the line stays joined
 function runsBy(curve, key, val) {
   const runs = [];
-  curve.forEach((p, i) => {
+  curve.forEach((p) => {
     const last = runs[runs.length - 1];
     if (last && last.limit === p[key]) last.pts.push([p.v, val(p)]);
     else runs.push({ limit: p[key], pts: [...(last ? [last.pts[last.pts.length - 1]] : []), [p.v, val(p)]] });
@@ -93,15 +97,14 @@ function HeadroomChart({ r }) {
 
 // ---- the motor's power curve at pack volts, and where the prop puts it ----
 
-function MotorCurveChart({ d, r }) {
-  const c = motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA);
+function MotorCurveChart({ c, d, r }) {
   const kw = (w) => w / 1000;
   const yMax = Math.ceil(kw(c.kneeW) * 1.15);
   const xMax = Math.ceil(c.noLoadRpm / 1000) * 1000;
   const xt = [], yt = [];
   for (let v = 0; v <= xMax; v += 1000) xt.push(v);
   for (let v = 0; v <= yMax; v += yMax > 8 ? 2 : 1) yt.push(v);
-  const opW = r.op.shaftW ?? (r.shaftKw * 1000) / d.nMotors;
+  const opW = r.op.shaftW;
   const atKnee = c.pts.reduce((a, b) => (Math.abs(b.rpm - c.kneeRpm) < Math.abs(a.rpm - c.kneeRpm) ? b : a));
   return (
     <Frame W={980} H={260} pad={{ l: 46, r: 190, t: 14, b: 36 }} xr={[0, xMax]} yr={[0, yMax]} xt={xt} yt={yt} xl="motor rpm" yl="shaft power per motor (kW)">
@@ -124,21 +127,8 @@ function MotorCurveChart({ d, r }) {
   );
 }
 
-// ---- prop sweeps: the same drive with one prop dimension moved, top speed and steady hump margin ----
+// ---- prop sweeps: top speed and hump margin against one prop dimension; the current value is ringed ----
 
-function quickProp(d, prop) {
-  const steadyA = d.pack.rating * d.pack.Ah * d.pack.derate;
-  const propD = { ...prop, eta: prop.eta * d.drive.eff };
-  const t = topSpeed(d.motor, prop, d.nMotors, steadyA, d.pack, d.hullTable, d.boat.lb, d.drive);
-  let hump = Infinity;
-  for (let v = 5; v <= 15; v += 1) hump = Math.min(hump, maxThrust(d.motor, propD, d.nMotors, v, steadyA, d.pack).thrustLbf - thrustRequiredLbf(d.hullTable, d.boat.lb, v, d.drive));
-  const op = t.mph > 0 ? maxThrust(d.motor, propD, d.nMotors, t.mph, steadyA, d.pack) : null;
-  return { mph: t.mph, hump, rpm: op ? op.rpm : 0, I: op ? op.I : 0 };
-}
-
-function range(a, b, step) { const out = []; for (let x = a; x <= b + 1e-9; x += step) out.push(+x.toFixed(4)); return out; }
-
-// top speed and hump margin against one prop dimension; the current value is ringed
 function SweepChart({ xs, rows, cur, xl, xt }) {
   const yMax = Math.max(40, ...rows.map((r) => Math.max(r.mph, r.hump))) * 1.1;
   const yt = []; for (let v = 0; v <= yMax; v += 10) yt.push(v);
@@ -164,26 +154,19 @@ function SweepChart({ xs, rows, cur, xl, xt }) {
   );
 }
 
-function PropSweeps({ d }) {
-  const pitches = range(3, 10, 0.25), diams = range(2.5, 5.5, 0.125);
-  const pd = d.prop.pitch / d.prop.D;
-  const byPitch = useMemo(() => pitches.map((p) => quickProp(d, { ...d.prop, pitch: p })), [d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const byDiam = useMemo(() => diams.map((D) => quickProp(d, { ...d.prop, D, pitch: D * pd })), [d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const curP = pitches.find((p) => Math.abs(p - d.prop.pitch) < 0.125) ?? d.prop.pitch;
-  const curD = diams.find((D) => Math.abs(D - d.prop.D) < 0.0625) ?? d.prop.D;
+function PropSweeps({ s, d }) {
   return (
     <div className="cols">
-      <div><h3>Pitch, at {d.prop.D}&quot; diameter</h3><SweepChart xs={pitches} rows={byPitch} cur={curP} xl="pitch (in)" xt={[3, 4, 5, 6, 7, 8, 9, 10]} /></div>
-      <div><h3>Diameter, at pitch/diameter {fmt(pd, 2)}</h3><SweepChart xs={diams} rows={byDiam} cur={curD} xl="diameter (in)" xt={[2.5, 3, 3.5, 4, 4.5, 5, 5.5]} /></div>
+      <div><h3>Pitch, at {d.prop.D}&quot; diameter</h3><SweepChart xs={s.pitches} rows={s.byPitch} cur={s.curP} xl="pitch (in)" xt={[3, 4, 5, 6, 7, 8, 9, 10]} /></div>
+      <div><h3>Diameter, at pitch/diameter {fmt(s.pd, 2)}</h3><SweepChart xs={s.diams} rows={s.byDiam} cur={s.curD} xl="diameter (in)" xt={[2.5, 3, 3.5, 4, 4.5, 5, 5.5]} /></div>
     </div>
   );
 }
 
 // ---- top speed over the whole pitch x diameter grid; cells that can't clear the hump are marked ----
 
-function PropMap({ d }) {
-  const Ds = range(2.5, 5.5, 0.25), PDs = range(1.0, 2.4, 0.1);
-  const cells = useMemo(() => PDs.map((pd) => Ds.map((D) => quickProp(d, { ...d.prop, D, pitch: D * pd }))), [d]); // eslint-disable-line react-hooks/exhaustive-deps
+function PropMap({ m, d }) {
+  const { Ds, PDs, cells } = m;
   const speeds = cells.flat().map((c) => c.mph).filter((v) => v > 0);
   const lo = Math.min(...speeds), hi = Math.max(...speeds);
   const shade = (v) => { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5; const c = ["#f3f8fe", "#e4eefc", "#cfe2fb", "#9ec5f5", "#5ea5ee", "#0071e3", "#0a66d6", "#0a4fb3"]; return c[Math.min(c.length - 1, Math.floor(t * c.length))]; };
@@ -224,37 +207,34 @@ function PropMap({ d }) {
 
 // ---- the prop's own curves: thrust and torque coefficients and efficiency against advance ratio, with the operating point ----
 
-function PropCurveChart({ d, r }) {
-  const { J0, KT0, KQ0 } = propCurves(d.prop);
-  const Js = range(0, J0, J0 / 60);
-  const KT = (J) => KT0 * Math.max(1 - J / J0, 0), KQ = (J) => KQ0 * Math.max(1 - J / (1.1 * J0), 0.02);
-  const eta = (J) => (J * KT(J)) / (2 * Math.PI * KQ(J));
+function PropCurveChart({ pc, d }) {
+  const { J0, KT0, KQ0, pts, Jd, Jop, etaOp, slipOp, Jpeak, etaPeak } = pc;
   const yMax = Math.max(KT0, 10 * KQ0, 1) * 1.05;
-  const Jd = 0.8 * J0, Jop = r.op.J;
+  const ticks = (step, top) => { const out = []; for (let v = 0; v <= top + 1e-9; v += step) out.push(+v.toFixed(1)); return out; };
+  const near = (J) => pts.reduce((a, b) => (Math.abs(b.J - J) < Math.abs(a.J - J) ? b : a));
   return (
-    <Frame W={980} H={260} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, J0]} yr={[0, yMax]} xt={range(0, J0, 0.2).map((j) => +j.toFixed(1))} yt={range(0, yMax, 0.2).map((v) => +v.toFixed(1))} xl="advance ratio J = speed ÷ (rev/s × diameter)" yl="coefficient">
+    <Frame W={980} H={260} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, J0]} yr={[0, yMax]} xt={ticks(0.2, J0)} yt={ticks(0.2, yMax)} xl="advance ratio J = speed ÷ (rev/s × diameter)" yl="coefficient">
       {({ x, y }) => (
         <>
-          <path d={pathD(Js.map((J) => [J, KT(J)]), x, y)} fill="none" stroke="#0a4fb3" strokeWidth={2} />
-          <path d={pathD(Js.map((J) => [J, 10 * KQ(J)]), x, y)} fill="none" stroke="#8e8e93" strokeWidth={2} />
-          <path d={pathD(Js.map((J) => [J, Math.min(eta(J), yMax)]), x, y)} fill="none" stroke="#34c759" strokeWidth={2} />
-          <Label x={x(J0 * 0.12)} y={y(KT(J0 * 0.12))} text="K_T, thrust" color="#0a4fb3" dy={-8} />
-          <Label x={x(J0 * 0.12)} y={y(10 * KQ(J0 * 0.12))} text="10 × K_Q, torque" color="#8e8e93" dy={-8} />
-          {(() => { const k = Js.reduce((b, J) => (eta(J) > eta(b) ? J : b), 0); return <Label x={x(k)} y={y(eta(k))} text="efficiency" color="#34c759" dx={0} dy={-10} anchor="middle" />; })()}
+          <path d={pathD(pts.map((p) => [p.J, p.KT]), x, y)} fill="none" stroke="#0a4fb3" strokeWidth={2} />
+          <path d={pathD(pts.map((p) => [p.J, 10 * p.KQ]), x, y)} fill="none" stroke="#8e8e93" strokeWidth={2} />
+          <path d={pathD(pts.map((p) => [p.J, Math.min(p.eta, yMax)]), x, y)} fill="none" stroke="#34c759" strokeWidth={2} />
+          <Label x={x(J0 * 0.12)} y={y(near(J0 * 0.12).KT)} text="K_T, thrust" color="#0a4fb3" dy={-8} />
+          <Label x={x(J0 * 0.12)} y={y(10 * near(J0 * 0.12).KQ)} text="10 × K_Q, torque" color="#8e8e93" dy={-8} />
+          <Label x={x(Jpeak)} y={y(Math.min(etaPeak, yMax))} text="efficiency" color="#34c759" dx={0} dy={-10} anchor="middle" />
           <line x1={x(Jd)} x2={x(Jd)} y1={y(0)} y2={y(yMax)} stroke="#c7c7cc" strokeDasharray="2 4" />
           <Label x={x(Jd)} y={y(yMax)} text={`design point (80% of pitch speed), η ${d.prop.eta}`} color="#6e6e73" dy={10} />
           <line x1={x(Jop)} x2={x(Jop)} y1={y(0)} y2={y(yMax)} stroke="#30b0c7" strokeDasharray="4 3" />
-          <circle cx={x(Jop)} cy={y(eta(Jop))} r={6} fill="#30b0c7" stroke="#fff" strokeWidth={2} />
-          <Label x={x(Jop)} y={y(eta(Jop))} text={`at top speed: J ${fmt(Jop, 2)}, η ${fmt(eta(Jop), 2)}, slip ${fmt((1 - Jop / J0) * 100, 0)}%`} color="#30b0c7" dx={10} dy={-8} />
+          <circle cx={x(Jop)} cy={y(Math.min(etaOp, yMax))} r={6} fill="#30b0c7" stroke="#fff" strokeWidth={2} />
+          <Label x={x(Jop)} y={y(Math.min(etaOp, yMax))} text={`at top speed: J ${fmt(Jop, 2)}, η ${fmt(etaOp, 2)}, slip ${fmt(slipOp, 0)}%`} color="#30b0c7" dx={10} dy={-8} />
         </>
       )}
     </Frame>
   );
 }
 
-function RatingChart({ d }) {
-  const Cs = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
-  const pts = Cs.map((C) => [C, topSpeed(d.motor, d.prop, d.nMotors, C * d.pack.Ah * d.pack.derate, { ...d.pack, rating: C }, d.hullTable, d.boat.lb, d.drive).mph]);
+function RatingChart({ pts, d }) {
+  const Cs = pts.map((p) => p[0]);
   const cur = pts.find((p) => Math.abs(p[0] - d.pack.rating) < 1e-9);
   return (
     <Frame W={980} H={230} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0.4, 3.1]} yr={[0, 55]} xt={Cs} yt={[0, 10, 20, 30, 40, 50]} xl="pack continuous rating (C), same derate" yl="top speed (mph)">
@@ -277,45 +257,6 @@ function RatingChart({ d }) {
 
 // ---- the page ----
 
-// ---- the arithmetic behind each number on the page, shown on hover ----
-
-function motorCalcs(d, r) {
-  const m = d.motor, p = d.prop, pk = d.pack, op = r.op, n = d.nMotors;
-  const Kt = 60 / (2 * Math.PI * m.Kv);
-  const etaEff = p.eta * d.drive.eff;
-  const { J0, KT0, KQ0 } = propCurves({ ...p, eta: etaEff });
-  const Dm = p.D * 0.0254, rps = op.rpm / 60, vms = r.top.mph * 0.44704;
-  const KT = KT0 * Math.max(1 - op.J / J0, 0), KQ = KQ0 * Math.max(1 - op.J / (1.1 * J0), 0.02);
-  const Vcap = Math.min(pk.V, m.Vmax || pk.V);
-  const raceH = d.race.miles / Math.max(r.top.mph, 1);
-  const hullNeed = r.need - r.appendage;
-  const f = (x, k = 2) => Number(x).toFixed(k);
-  return {
-    "top speed": `top speed = the speed where thrust made = thrust required\n${f(op.thrustLbf, 1)} lbf made = ${f(r.need, 1)} lbf required at ${f(r.top.mph, 1)} mph\n(bisection on speed, 5 to 50 mph; thrust made is the most the drive can give at ${f(r.steadyA, 0)} A)`,
-    "limited by": `at this speed the ESC voltage is raised until one limit is hit:\npack ${f(op.use.pack * 100, 0)}%  motor amps ${f(op.use.motor * 100, 0)}%  rpm ${f(op.use.rpm * 100, 0)}%  volts ${f(op.use.volts * 100, 0)}%`,
-    "ESC volts": `highest V ≤ ${f(Vcap, 0)} V with pack A ≤ ${f(r.steadyA, 0)} and rpm ≤ ${m.maxRpm}\n→ V = ${f(op.V, 1)} V (bisection on V)`,
-    "amps per motor": `I = (V − rpm/Kv) / R\n  = (${f(op.V, 1)} − ${f(op.rpm, 0)}/${m.Kv}) / ${m.R}\n  = ${f(op.I, 1)} A   (limit ${m.Imax} A)`,
-    "rpm": `rpm where motor torque = prop torque\nmotor: Q = Kt (I − I0), Kt = 60/(2π·Kv) = 60/(2π·${m.Kv}) = ${f(Kt, 4)} N·m/A\nprop:  Q = K_Q ρ n² D⁵, K_Q(J) = K_Q0 (1 − J/(1.1·J0)) = ${f(KQ0, 4)}×(1 − ${f(op.J)}/(1.1×${f(J0)})) = ${f(KQ, 4)}\n       = ${f(KQ, 4)} × 999 × ${f(rps, 1)}² × ${f(Dm, 4)}⁵ = ${f(op.torque)} N·m\n→ n = ${f(rps, 1)} rev/s = ${f(op.rpm, 0)} rpm (bisection on n)`,
-    "knee at pack volts": (() => { const c = motorCurve(m, pk, n, r.steadyA, r.burstA); return `at full ${f(c.V, 0)} V the current is I = (V − rpm/Kv)/R until it hits Imax = ${m.Imax} A:\nknee rpm = Kv (V − Imax R) = ${m.Kv} × (${f(c.V, 0)} − ${m.Imax} × ${m.R}) = ${f(c.kneeRpm, 0)} rpm\ntorque there = Kt (Imax − I0) = ${f(Kt, 4)} × (${m.Imax} − ${m.I0}) = ${f(c.kneeNm)} N·m\npower = ${f(c.kneeNm)} × 2π × ${f(c.kneeRpm, 0)}/60 = ${f(c.kneeW / 1000)} kW per motor, needs ${m.Imax} × ${n} = ${m.Imax * n} A from the pack\nno-load rpm = Kv V = ${f(c.noLoadRpm, 0)}`; })(),
-    "torque": `Q = Kt (I − I0) = ${f(Kt, 4)} × (${f(op.I, 1)} − ${m.I0}) = ${f(op.torque)} N·m`,
-    "shaft power": `P = Q × 2π × rpm/60 × ${n}\n  = ${f(op.torque)} × 2π × ${f(op.rpm, 0)}/60 × ${n} = ${f(r.shaftKw * 1000, 0)} W`,
-    "motor efficiency": `η = shaft W / (V × I) = ${f(op.shaftW, 0)} / (${f(op.V, 1)} × ${f(op.I, 1)}) = ${f(op.eff)}`,
-    "advance ratio J": `J = v / (n × D) = ${f(vms)} m/s / (${f(rps, 1)} rev/s × ${f(Dm, 4)} m) = ${f(op.J)}\nJ0 = pitch / D = ${p.pitch} / ${p.D} = ${f(J0)}  (thrust is zero there)`,
-    "steady limit": `${pk.rating} C × ${pk.Ah} Ah × ${pk.derate} = ${f(r.steadyA, 1)} A`,
-    "draw at top speed": `pack A = ${n} × V × I / (η_esc × V_pack)\n       = ${n} × ${f(op.V, 1)} × ${f(op.I, 1)} / (${pk.escEff} × ${pk.V}) = ${f(op.packAmps, 1)} A\nkW = ${f(op.packAmps, 1)} × ${pk.V} / 1000 = ${f(r.packKw)}`,
-    "burst limit": `${pk.burst} C × ${pk.Ah} Ah = ${f(r.burstA, 0)} A`,
-    "race uses": `hours = ${d.race.miles} mi / ${f(r.top.mph, 1)} mph = ${f(raceH, 3)} h\nAh = pack A × hours × reserve / usable\n   = ${f(op.packAmps, 1)} × ${f(raceH, 3)} × ${d.race.reserve} / 0.8 = ${f(r.ahRace, 1)} Ah`,
-    "full pack at this speed": `min = 60 × 0.8 usable × ${pk.Ah} Ah / ${f(op.packAmps, 1)} A = ${f(r.runtimeMin, 0)} min`,
-    "thrust made": `K_T(J) = K_T0 (1 − J/J0) = ${f(KT0, 4)} × (1 − ${f(op.J)}/${f(J0)}) = ${f(KT, 4)}\n  K_T0 = K_T at design / (1 − 0.8) = ${p.KT} / 0.2 = ${f(KT0, 4)}\nT = K_T ρ n² D⁴ = ${f(KT, 4)} × 999 × ${f(rps, 1)}² × ${f(Dm, 4)}⁴ = ${f(op.thrustN, 1)} N per prop\n× ${n} props / 4.448 = ${f(op.thrustLbf, 1)} lbf`,
-    "thrust required at speed": `hull table (${d.hull}, Savitsky, ${d.boat.lb} lb, ${f(r.top.mph, 1)} mph): ${f(hullNeed, 1)} lbf along the shaft line\n+ appendages ${d.drive.appendageLbf} × (${f(r.top.mph, 1)}/30)² = ${f(r.appendage, 1)} lbf\n= ${f(r.need, 1)} lbf   (resistance row: same with the hull's resistance column)`,
-    "drive loss": `prop η used = η × drive = ${p.eta} × ${d.drive.eff} = ${f(etaEff, 3)}\nK_Q is set from η, so lower η means more torque per lbf of thrust`,
-    "hump: required": `max over 5–15 mph of the hull's required thrust (+ appendages) = ${f(r.humpNeed, 1)} lbf`,
-    "hump margin, steady": `min over 5–15 mph of (thrust at ${f(r.steadyA, 0)} A − required) = ${f(r.humpMarginSteady, 1)} lbf`,
-    "hump margin, burst": `min over 5–15 mph of (thrust at ${f(r.burstA, 0)} A − required) = ${f(r.humpMarginBurst, 1)} lbf`,
-    "pitch the speed implies": `pitch = mph × 1056 / (rpm × 0.8)\n      = ${f(r.top.mph, 1)} × 1056 / (${f(op.rpm, 0)} × 0.8) = ${f(r.pitchFromSpeed)} in   (1056 in/min per mph, 20% slip)`,
-  };
-}
-
 export default function Page() { const loaded = useLoaded(); return <MotorPage key={loaded} />; }
 
 function MotorPage() {
@@ -324,25 +265,24 @@ function MotorPage() {
   const [motorIdx, setMotorIdx] = useState(() => saved?.motorIdx ?? String(DEFAULT_MOTOR));
   useEffect(() => { setPage("motor", { v, motorIdx }); }, [v, motorIdx]);
   const [rank, setRank] = useState(null);
-  const [ranking, setRanking] = useState(false);
+  const [ranking, setRanking] = useState(null);   // null, or the fraction done
 
   const set = (id, val) => { setV((s) => ({ ...s, [id]: val })); if (MOTOR_FIELDS.includes(id)) setMotorIdx("custom"); };
-  const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...pick(DATA.motors[idx]) })); };
-
+  const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...pickMotor(MOTORS[idx]) })); };
   const hullKey = HULL.versions[v.hull] ? v.hull : "v6";
-  const design = useMemo(() => ({ ...toDesign(v, motorIdx === "custom" ? { name: "custom", flag: "" } : { ...DATA.motors[motorIdx] }), hull: hullKey, hullTable: HULL.versions[hullKey].weights }), [v, motorIdx, hullKey]);
-  const data = useMemo(() => ({ ...DATA, hull: design.hullTable }), [design.hullTable]);
 
-  const valid = design.motor.Kv > 0 && design.motor.R > 0 && design.prop.D > 0 && design.prop.pitch > 0 && design.pack.V > 0 && design.pack.Ah > 0;
-  const r = useMemo(() => (valid ? evaluate(design, data) : null), [design, data, valid]);
-  const d = design;
-  const calc = r ? motorCalcs(d, r) : null;
+  const inputs = { v, motorIdx };
+  const { r: page, busy, error } = usePy("motor.page", inputs);
+  const { r: slow, busy: busySlow } = usePy("motor.sweeps", inputs);
+  const ok = page?.valid;
+  const r = ok ? page.r : null, d = ok ? page.design : null, calc = ok ? page.calc : null;
+  const slowOk = ok && slow?.valid;
 
   const runRank = () => {
-    setRanking(true);
-    setTimeout(() => { setRank(rankCatalog(design, data, null)); setRanking(false); }, 30);
+    setRanking(0);
+    callPy("motor.rank", inputs, (frac) => setRanking(frac)).then((out) => { setRank(out.valid ? out.rows : null); setRanking(null); }).catch(() => setRanking(null));
   };
-  const applyRanked = (row) => { chooseMotor(String(DATA.motors.indexOf(row.motor))); setV((s) => ({ ...s, ...pick(row.motor), D: row.prop.D, pitch: Number(row.prop.pitch.toFixed(2)) })); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const applyRanked = (row) => { chooseMotor(String(row.idx)); setV((s) => ({ ...s, ...pickMotor(MOTORS[row.idx]), D: row.prop.D, pitch: Number(row.prop.pitch.toFixed(2)) })); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   return (
     <>
@@ -367,7 +307,7 @@ function MotorPage() {
           <fieldset>
             <legend>Motor</legend>
             <div className="row wide">
-              <Pick id="motor" wide value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} />
+              <Pick id="motor" wide value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...MOTORS.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} />
             </div>
             <div className="row"><label htmlFor="nMotors">Motors</label><Pick id="nMotors" value={v.nMotors} onChange={(x) => set("nMotors", Number(x))} options={[{ value: "2", label: "2 (twins)" }, { value: "1", label: "1" }]} /></div>
             <Field id="Kv" label="Kv" sub="rpm per volt" v={v} set={set} step={5} slider={[100, 1500]} />
@@ -389,11 +329,11 @@ function MotorPage() {
             <Field id="driveEff" label="Drive efficiency" sub="flex cable, stuffing tube, strut bushings; 1 = none" v={v} set={set} step={0.01} slider={[0.8, 1]} />
             <Field id="appendage" label="Appendage drag" sub="lbf at 30 mph: strut, stub shaft, rudder; scales with v²" v={v} set={set} step={0.5} slider={[0, 12]} />
           </fieldset>
-          <p className="note">Hull: Savitsky sweeps of the v4 (15° shaft) and v6 (11° shaft) hulls from hull/hydrodynamics-savitsky, 5–50 mph, interpolated between the 80/100/125/153.6/160/200 lb tables at each hull&apos;s baseline CG. 0–5 mph is a ramp from zero, not a model. Prop: linear K_T(J) to zero at pitch speed; K_Q set so the design point hits the chosen efficiency. Motor sheet: SSS catalog.</p>
+          <p className="note">Hull: Savitsky sweeps of the v4 (15° shaft) and v6 (11° shaft) hulls from hull/hydrodynamics-savitsky, 5–50 mph, interpolated between the 80/100/125/153.6/160/180/200 lb tables at each hull&apos;s baseline CG. 0–5 mph is a ramp from zero, not a model. Prop: linear K_T(J) to zero at pitch speed; K_Q set so the design point hits the chosen efficiency. Motor sheet: SSS catalog. The model is <code>haav/motor.py</code>, run in your browser; <code>notebooks/motor.ipynb</code> runs the same code.</p>
         </aside>
 
-        <section className="out">
-          {!r ? <p className="note">Fill in every input to see a result.</p> : (
+        <section className={`out${busy ? " stale" : ""}`}>
+          {!page ? <Waiting error={error} /> : !ok ? <p className="note">Fill in every input to see a result.</p> : (
             <>
               <div className="hero">
                 <Calc tip={calc["top speed"]} below><div className="big calc-host">{r.top.mph > 0 ? `${fmt(r.top.mph)} mph` : "won't plane"}</div></Calc>
@@ -401,7 +341,7 @@ function MotorPage() {
               </div>
               <ul className="warn">{r.warnings.map((w) => <li key={w} className={/can't|over its|won't/.test(w) ? "bad" : ""}>{w}</li>)}</ul>
               <div className="cols">
-                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["knee at pack volts", `${fmt(motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA).kneeRpm, 0)} rpm (${fmt(motorCurve(d.motor, d.pack, d.nMotors, r.steadyA, r.burstA).kneeW / 1000, 1)} kW, needs ${d.motor.Imax} A)`], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} calcs={calc} />
+                <Table rows={[["Motor", ""], ["limited by", `${LIMITS[r.op.limit].label}${Object.keys(LIMITS).filter((k) => k !== r.op.limit && r.op.use[k] >= CLOSE).map((k) => `; ${LIMITS[k].short} close at ${fmt(r.op.use[k] * 100, 0)}%`).join("")}`], ["ESC volts", `${fmt(r.op.V)} V`], ["amps per motor", `${fmt(r.op.I, 0)} A of ${d.motor.Imax}`], ["rpm", fmt(r.op.rpm, 0)], ["knee at pack volts", `${fmt(page.motorCurve.kneeRpm, 0)} rpm (${fmt(page.motorCurve.kneeW / 1000, 1)} kW, needs ${d.motor.Imax} A)`], ["torque", `${fmt(r.op.torque, 2)} N·m`], ["shaft power", `${fmt(r.shaftKw, 2)} kW total`], ["motor efficiency", fmt(r.op.eff, 2)], ["advance ratio J", `${fmt(r.op.J, 2)} (zero thrust at ${fmt(d.prop.pitch / d.prop.D, 2)})`]]} calcs={calc} />
                 <Table rows={[["Pack", ""], ["steady limit", `${fmt(r.steadyA, 0)} A (${d.pack.rating}C × ${d.pack.Ah} Ah × ${d.pack.derate})`], ["draw at top speed", `${fmt(r.op.packAmps)} A = ${fmt(r.packKw, 2)} kW`], ["burst limit", `${fmt(r.burstA, 0)} A (${d.pack.burst}C)`], ["race uses", `${fmt(r.ahRace, 0)} Ah of ${d.pack.Ah} (with ${d.race.reserve}× reserve, 80% usable)`], ["full pack at this speed", `${fmt(r.runtimeMin, 0)} min`]]} calcs={calc} />
                 <Table rows={[["Hull & prop", ""], ["thrust made", `${fmt(r.op.thrustLbf)} lbf`], ["thrust required at speed", `${fmt(r.need)} lbf (resistance ${fmt(r.resistance)}, of which appendages ${fmt(r.appendage)})`], ["drive loss", `${fmt((1 - r.drive.eff) * 100, 0)}% of shaft power`], ["hump: required", `${fmt(r.humpNeed)} lbf (peak, 5–15 mph)`], ["hump margin, steady", `${signed(r.humpMarginSteady)} lbf`], ["hump margin, burst", `${signed(r.humpMarginBurst)} lbf`], ["pitch the speed implies", `${fmt(r.pitchFromSpeed)} in at 80% slip`]]} calcs={calc} />
               </div>
@@ -411,23 +351,23 @@ function MotorPage() {
               <HeadroomChart r={r} />
               <p className="note">Pack amps, motor amps, rpm and ESC volts as a share of their limits at every speed. The thick line is the one binding at top speed; anything in the shaded band is within {fmt((1 - CLOSE) * 100, 0)}% of its own wall and would take over if the binding one were raised.</p>
               <h2>The motor&apos;s power curve at pack volts</h2>
-              <MotorCurveChart d={d} r={r} />
+              <MotorCurveChart c={page.motorCurve} d={d} r={r} />
               <p className="note">Drawn from the catalog constants: Kv, winding resistance, no-load current and the current limit. Black is the winding at full volts, current-limited: torque is constant up to the knee, then back-EMF takes the current away and power falls to zero at no-load rpm. Blue is what this pack lets through at its steady and burst amps; the ESC lowers the voltage to hold the pack there, so power is nearly flat and the slower the prop turns, the more torque it gets for the same power. The ring is the prop at top speed.</p>
-              <h2>Moving one prop dimension</h2>
-              <PropSweeps d={d} />
+              <h2>Moving one prop dimension <span className="progress">{busySlow ? "computing…" : ""}</span></h2>
+              {slowOk ? <PropSweeps s={slow.sweeps} d={d} /> : <p className="note">computing the sweeps…</p>}
               <p className="note">Left: pitch swept with the diameter held. Right: diameter swept with the pitch-to-diameter ratio held, so the prop keeps its shape. Where the speed line goes flat the pack has capped the power, and the only thing left to trade is hump margin.</p>
               <h2>Top speed across prop sizes</h2>
-              <PropMap d={d} />
+              {slowOk ? <PropMap m={slow.map} d={d} /> : <p className="note">computing the grid…</p>}
               <p className="note">Every pitch-to-diameter ratio against every diameter, same motor and pack. Hatched cells plane but can&apos;t get over the hump at steady amps; grey cells never plane. The dashed cell is the fastest prop that still clears the hump.</p>
               <h2>The prop&apos;s own curves</h2>
-              <PropCurveChart d={d} r={r} />
+              <PropCurveChart pc={page.propChart} d={d} />
               <p className="note">Thrust falls to zero at pitch speed (J = pitch ÷ diameter). The operating point should sit near the design point; far to the left means too much pitch for the speed, far to the right means the prop is unwinding.</p>
               <h2>What the pack&apos;s rating buys</h2>
-              <RatingChart d={d} />
+              <RatingChart pts={page.rating} d={d} />
             </>
           )}
-          <h2>Every SSS winding, best coarse-grid prop <Button size="sm" className="rounded-full" onClick={runRank} disabled={ranking || !valid}>Rank the catalog</Button>
-            <span className="progress">{ranking ? "running…" : rank ? `${rank.length} of ${DATA.motors.length} windings can plane the boat at ${fmt(r?.steadyA, 0)} A steady` : ""}</span></h2>
+          <h2>Every SSS winding, best coarse-grid prop <Button size="sm" className="rounded-full" onClick={runRank} disabled={ranking !== null || !ok}>Rank the catalog</Button>
+            <span className="progress">{ranking !== null ? `running… ${fmt(ranking * 100, 0)}%` : rank ? `${rank.length} of ${MOTORS.length} windings can plane the boat at ${fmt(r?.steadyA, 0)} A steady` : ""}</span></h2>
           <p className="note">Same pack, boat and prop coefficients as above; the prop diameter and pitch are searched (3–5 in, P/D 1.3–1.9) for each winding. Click <em>use</em> to load one into the inputs.</p>
           {rank && (
             <div className="rankwrap">
@@ -435,10 +375,10 @@ function MotorPage() {
                 <thead><tr><th>#</th><th>winding</th><th className="n">Kv</th><th className="n">mph</th><th className="n">prop</th><th className="n">V / A</th><th className="n">rpm</th><th className="n">eff</th><th className="n">lb</th><th>note</th><th></th></tr></thead>
                 <tbody>
                   {rank.slice(0, 40).map((row, i) => (
-                    <tr key={row.motor.name + i}>
-                      <td>{i + 1}</td><td>{row.motor.name}</td><td className="n">{row.motor.Kv}</td><td className="n">{fmt(row.mph)}</td><td className="n">{row.prop.D} × {row.prop.pitch.toFixed(1)}</td>
-                      <td className="n">{fmt(row.op.V, 0)} / {fmt(row.op.I, 0)}</td><td className="n">{fmt(row.op.rpm, 0)}</td><td className="n">{fmt(row.op.eff, 2)}</td><td className="n">{(row.motor.g / 453.6).toFixed(1)}</td>
-                      <td className="note">{row.motor.flag}</td><td><Button variant="outline" size="xs" className="rounded-full" onClick={() => applyRanked(row)}>use</Button></td>
+                    <tr key={row.name + i}>
+                      <td>{i + 1}</td><td>{row.name}</td><td className="n">{row.Kv}</td><td className="n">{fmt(row.mph)}</td><td className="n">{row.prop.D} × {row.prop.pitch.toFixed(1)}</td>
+                      <td className="n">{fmt(row.op.V, 0)} / {fmt(row.op.I, 0)}</td><td className="n">{fmt(row.op.rpm, 0)}</td><td className="n">{fmt(row.op.eff, 2)}</td><td className="n">{(row.g / 453.6).toFixed(1)}</td>
+                      <td className="note">{MOTORS[row.idx].flag}</td><td><Button variant="outline" size="xs" className="rounded-full" onClick={() => applyRanked(row)}>use</Button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -450,4 +390,3 @@ function MotorPage() {
     </>
   );
 }
-

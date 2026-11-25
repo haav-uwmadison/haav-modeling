@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { thrustRequiredLbf, resistanceLbf } from "@/lib/model";
-import { HULL } from "@/lib/defaults";
-import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+// The hull page. The tables, study, CFD and hydrostatics are data from haav/data/hull.json (built by build_hull.py);
+// the curves and numbers at the chosen weight come from haav/hull.py (page) through lib/py.js.
+import { useEffect, useState } from "react";
+import { HULL, HULL_DEFAULTS } from "@/lib/data";
+import { usePy } from "@/lib/py";
+import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Waiting } from "@/app/ui";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
@@ -20,8 +22,6 @@ const PARAMS = {
 const BLUES = ["#cfe2fb", "#9ec5f5", "#5ea5ee", "#0071e3", "#0a66d6", "#0a4fb3", "#062f6e"];
 const XT = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45];
 
-const HULL_DEFAULTS = { version: "v6", lb: 160, param: "mass_kg", cfd: true };
-
 // push label y-positions apart so none overlap (keeps order, min gap in px)
 function spread(ys, gap = 13) {
   const order = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
@@ -31,22 +31,7 @@ function spread(ys, gap = 13) {
   return out;
 }
 
-// resistance / required thrust / trim at a weight, interpolated between the engine's tables
-function curves(table, lb) {
-  const out = [];
-  for (let v = 0; v <= 45; v += 0.5) out.push({ v, res: resistanceLbf(table, lb, v), need: thrustRequiredLbf(table, lb, v) });
-  return out;
-}
-function trimAt(table, lb, v) {
-  const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
-  const one = (w) => { const t = table[String(w)]; const i = t.findIndex((r) => r[0] >= v); if (i <= 0) return t[0][3]; const [a, b] = [t[i - 1], t[i]]; return a[3] + (b[3] - a[3]) * (v - a[0]) / (b[0] - a[0]); };
-  if (lb <= keys[0]) return one(keys[0]); if (lb >= keys[keys.length - 1]) return one(keys[keys.length - 1]);
-  const hi = keys.find((k) => k >= lb), lo = keys[keys.indexOf(hi) - 1];
-  return one(lo) + (one(hi) - one(lo)) * (lb - lo) / (hi - lo);
-}
-
-function DragChart({ table, lb, cfd, showCfd }) {
-  const c = curves(table, lb);
+function DragChart({ c, lb, cfd, showCfd }) {
   const yMax = Math.max(60, ...c.map((p) => p.need)) * 1.1;
   const yt = []; for (let y = 0; y <= yMax; y += 10) yt.push(y);
   return (
@@ -67,8 +52,7 @@ function DragChart({ table, lb, cfd, showCfd }) {
   );
 }
 
-function TrimChart({ table, lb, cfd, showCfd, study }) {
-  const pts = []; for (let v = 5; v <= 45; v += 0.5) pts.push([v, trimAt(table, lb, v)]);
+function TrimChart({ pts, lb, cfd, showCfd, study }) {
   const limit = study.baseline.filter((r) => r[3] != null && r[4] != null).map((r) => [r[0], r[3] + r[4]]);
   return (
     <Frame W={980} H={240} pad={{ l: 46, r: 150, t: 12, b: 36 }} xr={[0, 45]} yr={[0, 16]} xt={XT} yt={[0, 4, 8, 12, 16]} xl="boat speed (mph)" yl="degrees, bow up">
@@ -118,33 +102,13 @@ function HullPage() {
   useEffect(() => { setPage("hull", { v }); }, [v]);
   const set = (id, val) => setV((s) => ({ ...s, [id]: val }));
   const ver = HULL.versions[v.version] || HULL.versions.v6;
-  const lb = Number(v.lb) || 160;
   const study = HULL.study, cfd = HULL.cfd.rows, hy = HULL.hydrostatics;
   const showCfd = v.cfd && v.version === "v6";
-  const at = useMemo(() => ({ res25: resistanceLbf(ver.weights, lb, 25), need25: thrustRequiredLbf(ver.weights, lb, 25), trim25: trimAt(ver.weights, lb, 25), hump: Math.max(...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((s) => thrustRequiredLbf(ver.weights, lb, s))) }), [ver, lb]);
   const dims = ver.dims;
-  const calc = (() => {
-    const keys = Object.keys(ver.weights).map(Number).sort((a, b) => a - b);
-    const hi = keys.find((k) => k >= lb) ?? keys[keys.length - 1], lo = keys[keys.indexOf(hi) - 1] ?? hi;
-    const row = (w, mph) => ver.weights[String(w)].find((q) => q[0] === mph);
-    const t = hi === lo ? 0 : (lb - lo) / (hi - lo);
-    const a = row(lo, 25), b = row(hi, 25);
-    const interp = (col, name) => `${name} = table(${lo} lb) + (table(${hi} lb) − table(${lo} lb)) × (${lb} − ${lo}) / (${hi} − ${lo})\n   = ${a[col]} + (${b[col]} − ${a[col]}) × ${t.toFixed(3)} = ${(a[col] + (b[col] - a[col]) * t).toFixed(2)}`;
-    const src = `tables: ${ver.inputs} run through hull/hydrodynamics-savitsky at ${keys.join("/")} lb, 5–50 mph, CG held at the baseline`;
-    const hyd = `read from ${hy.folder}/hydrostatics.csv (NavalToolbox 0.9.3), not computed here`;
-    const geo = `measured from the v6 STEP by measure_geometry.py (geometry-review.json); user-confirmed`;
-    return {
-      "thrust at 25": `${interp(2, "thrust N")} N / 4.448 = ${fmt(at.need25, 1)} lbf\n${src}`,
-      "resistance at 25 mph": `${interp(1, "resistance N")} N / 4.448 = ${fmt(at.res25, 1)} lbf\n${src}`,
-      "thrust required at 25 mph": `${interp(2, "thrust N")} N / 4.448 = ${fmt(at.need25, 1)} lbf\nthrust_n is the engine's thrust along the ${dims.thrust_angle_deg}° shaft line that balances resistance and trim`,
-      "running trim at 25 mph": `${interp(3, "trim °")}°`,
-      "hump, peak thrust 5–15 mph": `max of the interpolated thrust column at 5, 6 … 15 mph = ${fmt(at.hump, 1)} lbf`,
-      "baseline CG": `mass-weighted from the loading table; the weight slider scales mass only`,
-      "length": geo, "chine beam at transom": geo, "deadrise": geo, "thrust line": `v4's thrust-line point reused; angle user-confirmed`, "overall width": geo, "height": geo, "reverse chines": geo,
-      "loading": `sum of the component table = ${hy.mass_lb.toFixed(3)} lb`, "draft, midship": hyd, "static trim": hyd, "minimum freeboard": hyd, "waterline length": hyd, "transverse GM": hyd,
-      "CG": `Σ(m × position) / Σm over the component table`,
-    };
-  })();
+
+  const { r: page, busy, error } = usePy("hull.page", { v: { version: v.version, lb: v.lb } });
+  const ok = page?.valid;
+  const at = ok ? page.at : null, calc = ok ? page.calc : null, lb = ok ? page.lb : null;
   return (
     <main>
       <aside>
@@ -158,24 +122,28 @@ function HullPage() {
           <legend>Sensitivity</legend>
           <div className="row sel"><label htmlFor="param">Parameter<small>from the saved v6 study</small></label><Pick id="param" value={v.param} onChange={(x) => set("param", x)} options={Object.keys(study.parameters).map((k) => ({ value: k, label: PARAMS[k]?.name || k }))} /></div>
         </fieldset>
-        <p className="note">Savitsky equivalent-V estimates from hull/hydrodynamics-savitsky: constant deadrise, no reverse-chine or rocker modelling, no displacement resistance below planing, no appendages. This page only runs the saved engine at other weights and plots what it produced.</p>
+        <p className="note">Savitsky equivalent-V estimates from hull/hydrodynamics-savitsky: constant deadrise, no reverse-chine or rocker modelling, no displacement resistance below planing, no appendages. This page only runs the saved engine at other weights and plots what it produced. The interpolation is <code>haav/hull.py</code>, run in your browser; <code>notebooks/hull.ipynb</code> runs the same code.</p>
       </aside>
-      <section className="out">
-        <div className="hero">
-          <Calc tip={calc["thrust at 25"]} below><div className="big">{fmt(at.need25, 0)} lbf</div></Calc>
-          <div className="sub">thrust to hold 25 mph at {lb} lb · {ver.label} · {dims.length_in}&quot; × {dims.beam_in}&quot; chine beam · {dims.deadrise_deg}° deadrise · {dims.thrust_angle_deg}° shaft · <ModelVersion model="hull" below /></div>
-        </div>
-        <div className="cols">
-          <Table rows={[["At this weight", ""], ["resistance at 25 mph", `${fmt(at.res25)} lbf (${fmt(at.res25 * N_PER_LBF, 0)} N)`], ["thrust required at 25 mph", `${fmt(at.need25)} lbf along the shaft`], ["running trim at 25 mph", `${fmt(at.trim25)}°`], ["hump, peak thrust 5–15 mph", `${fmt(at.hump)} lbf`], ["baseline CG", `${ver.baseline.lcg_in} in forward, ${ver.baseline.vcg_in} in up (held as weight changes)`]]} calcs={calc} />
-          <Table rows={[["Hull geometry", ""], ["length", `${dims.length_in} in`], ["chine beam at transom", `${dims.beam_in} in`], ["deadrise", `${dims.deadrise_deg}° main panel${dims.outer_chine_chord_deg ? ` (${dims.outer_chine_chord_deg}° keel-to-outer-chine chord)` : ""}`], ["thrust line", `${dims.thrust_angle_deg}°, point 4.82 in aft and 1.29 in below the keel`], ...(dims.overall_width_in ? [["overall width", `${dims.overall_width_in} in`], ["height", `${dims.height_in} in`], ["reverse chines", `${dims.reverse_chine_in} in each side at ${dims.reverse_chine_deg}°`]] : [])]} calcs={calc} />
-          <Table rows={[["Hydrostatics, v6 at rest", ""], ["loading", `${hy.mass_lb.toFixed(1)} lb, ${hy.components.length} components with weights`], ["draft, midship", `${fmt(hy.draft_mid_in, 2)} in (aft ${fmt(hy.draft_aft_in, 2)}, forward ${fmt(hy.draft_fwd_in, 2)})`], ["static trim", `${fmt(-hy.trim_deg, 2)}° bow up`], ["minimum freeboard", `${fmt(hy.freeboard_min_in, 2)} in`], ["waterline length", `${fmt(hy.waterline_in, 1)} in`], ["transverse GM", `${fmt(hy.gm_in, 2)} in`], ["CG", `${fmt(hy.cg_in[1], 1)} in forward, ${fmt(hy.cg_in[2], 1)} in up`]]} calcs={calc} />
-        </div>
-        <h2>Resistance and required thrust</h2>
-        <DragChart table={ver.weights} lb={lb} cfd={cfd} showCfd={showCfd} />
-        <p className="note">Required thrust is resistance carried along the shaft line, so it sits above resistance by the shaft angle. {showCfd ? "Orange points are the CFD ramp run (free heave and pitch) at " + hy.mass_lb.toFixed(0) + " lb, medians over half-mph bins; the boat is still accelerating at every point, so they read high of steady drag." : ""}</p>
-        <h2>Running trim</h2>
-        <TrimChart table={ver.weights} lb={lb} cfd={cfd} showCfd={showCfd} study={study} />
-        <p className="note">Bow-up trim solved by the engine at each speed. The dashed line is the Savitsky 1964 Figure 18 porpoising boundary read for the baseline&apos;s deadrise; running trim above it risks porpoising. Only where the study assessed it.</p>
+      <section className={`out${busy ? " stale" : ""}`}>
+        {!page ? <Waiting error={error} /> : !ok ? <p className="note">Type a weight to see a result.</p> : (
+          <>
+            <div className="hero">
+              <Calc tip={calc["thrust at 25"]} below><div className="big">{fmt(at.need25, 0)} lbf</div></Calc>
+              <div className="sub">thrust to hold 25 mph at {lb} lb · {ver.label} · {dims.length_in}&quot; × {dims.beam_in}&quot; chine beam · {dims.deadrise_deg}° deadrise · {dims.thrust_angle_deg}° shaft · <ModelVersion model="hull" below /></div>
+            </div>
+            <div className="cols">
+              <Table rows={[["At this weight", ""], ["resistance at 25 mph", `${fmt(at.res25)} lbf (${fmt(at.res25 * N_PER_LBF, 0)} N)`], ["thrust required at 25 mph", `${fmt(at.need25)} lbf along the shaft`], ["running trim at 25 mph", `${fmt(at.trim25)}°`], ["hump, peak thrust 5–15 mph", `${fmt(at.hump)} lbf`], ["baseline CG", `${ver.baseline.lcg_in} in forward, ${ver.baseline.vcg_in} in up (held as weight changes)`]]} calcs={calc} />
+              <Table rows={[["Hull geometry", ""], ["length", `${dims.length_in} in`], ["chine beam at transom", `${dims.beam_in} in`], ["deadrise", `${dims.deadrise_deg}° main panel${dims.outer_chine_chord_deg ? ` (${dims.outer_chine_chord_deg}° keel-to-outer-chine chord)` : ""}`], ["thrust line", `${dims.thrust_angle_deg}°, point 4.82 in aft and 1.29 in below the keel`], ...(dims.overall_width_in ? [["overall width", `${dims.overall_width_in} in`], ["height", `${dims.height_in} in`], ["reverse chines", `${dims.reverse_chine_in} in each side at ${dims.reverse_chine_deg}°`]] : [])]} calcs={calc} />
+              <Table rows={[["Hydrostatics, v6 at rest", ""], ["loading", `${hy.mass_lb.toFixed(1)} lb, ${hy.components.length} components with weights`], ["draft, midship", `${fmt(hy.draft_mid_in, 2)} in (aft ${fmt(hy.draft_aft_in, 2)}, forward ${fmt(hy.draft_fwd_in, 2)})`], ["static trim", `${fmt(-hy.trim_deg, 2)}° bow up`], ["minimum freeboard", `${fmt(hy.freeboard_min_in, 2)} in`], ["waterline length", `${fmt(hy.waterline_in, 1)} in`], ["transverse GM", `${fmt(hy.gm_in, 2)} in`], ["CG", `${fmt(hy.cg_in[1], 1)} in forward, ${fmt(hy.cg_in[2], 1)} in up`]]} calcs={calc} />
+            </div>
+            <h2>Resistance and required thrust</h2>
+            <DragChart c={page.curve} lb={lb} cfd={cfd} showCfd={showCfd} />
+            <p className="note">Required thrust is resistance carried along the shaft line, so it sits above resistance by the shaft angle. {showCfd ? "Orange points are the CFD ramp run (free heave and pitch) at " + hy.mass_lb.toFixed(0) + " lb, medians over half-mph bins; the boat is still accelerating at every point, so they read high of steady drag." : ""}</p>
+            <h2>Running trim</h2>
+            <TrimChart pts={page.trim} lb={lb} cfd={cfd} showCfd={showCfd} study={study} />
+            <p className="note">Bow-up trim solved by the engine at each speed. The dashed line is the Savitsky 1964 Figure 18 porpoising boundary read for the baseline&apos;s deadrise; running trim above it risks porpoising. Only where the study assessed it.</p>
+          </>
+        )}
         <h2>What moves resistance: {PARAMS[v.param]?.name || v.param}</h2>
         <SensitivityChart study={study} param={v.param} />
         <p className="note">From the saved v6 sensitivity study ({study.cases} cases, 0–30 mph, {study.folder.split("/").pop()}): one input moved at a time with everything else at the baseline. Lighter lines are lower values of the parameter.</p>
@@ -187,7 +155,7 @@ function HullPage() {
             <tr><th>total</th><td className="n"><b>{hy.mass_lb.toFixed(1)}</b></td><td className="n">{fmt(hy.cg_in[1], 2)}</td><td className="n">{fmt(hy.cg_in[2], 2)}</td><td className="n">{fmt(hy.cg_in[0], 2)}</td></tr>
           </tbody>
         </table>
-        <p className="note">Not yet weighed, so not in the total: {hy.excluded.join(", ").toLowerCase()}. Those will land on top of {hy.mass_lb.toFixed(0)} lb, which is why the motor page defaults to 160.</p>
+        <p className="note">Not yet weighed, so not in the total: {hy.excluded.join(", ").toLowerCase()}. Those will land on top of {hy.mass_lb.toFixed(0)} lb, which is why the motor page defaults to 180.</p>
       </section>
     </main>
   );

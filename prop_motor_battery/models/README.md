@@ -5,8 +5,8 @@ Live: **https://sim.haav.build** (also https://haav-motor-model.vercel.app)
 Four pages behind a homepage:
 
 - **`/motor`** — the propulsion model: pick a pack, boat weight, SSS motor (or custom numbers) and prop;
-  read top speed, operating point, pack draw and hump margin; rank the whole catalog. Same physics as
-  `../willmarley.ipynb` §8.8 and `../hump.ipynb`.
+  read top speed, operating point, pack draw and hump margin; rank the whole catalog. The model is
+  `../haav/motor.py`, the one `../hump.ipynb` uses.
 - **`/shaft`** — prop-shaft sizing for that drive: rigid shaft or flex cable, material, torsional stress and
   fatigue safety factor at steady / hump / motor-limit torque, whirl (critical speed) vs span between
   bushings, twist, and the shaft angle the motor position forces. Loads default to the motor page's
@@ -21,25 +21,40 @@ Four pages behind a homepage:
 
 ```sh
 npm install
-npm run dev     # http://localhost:3000
-npm test        # lib/model.js against the notebooks; lib/shaft.js and lib/cooling.js against hand calcs
+npm run dev     # http://localhost:3000 (first copies the haav package in: scripts/sync-python.mjs)
+npm test        # the browser copy of haav matches ../haav; defaults and versions agree
 npm run build   # production build
 ```
 
-- `lib/model.js` — the model: pack → ESC → motor → prop (advance ratio) → v4 hull Savitsky drag. Pure functions.
-- `lib/data.json` — the SSS catalog (and the v4 hull tables the tests pin). Generated from `../sss_motors.csv`.
-- `lib/hull.json` — both hulls' Savitsky tables at 80/100/125/153.6/160/200 lb, the saved v6 sensitivity
-  study, the CFD ramp summary, v6 hydrostatics and sections. Built by `scripts/build_hull.py`, which calls
-  the engine in `../../hull/hydrodynamics-savitsky` and reads the result folders; re-run it after any hull change:
-  `.venv/bin/python prop_motor_battery/models/scripts/build_hull.py` from the repo root.
-- `lib/shaft.js` — torsion, torque capacity, twist, critical speed (simply supported + Dunkerley for the prop),
-  max span, shaft-line geometry. Pure functions.
-- `lib/cooling.js` — motor and ESC losses, tube loss (Darcy–Weisbach), scoop and pump flow, lumped temperatures in
-  flow order, steady state and the race run. Pure functions.
-- `lib/defaults.js` — the default design both pages start from, and the input-state → design mapping.
-- `components/ui/` — shadcn/ui components (JavaScript; add more with `npx shadcn@latest add <name>`); Tailwind v4 via `postcss.config.mjs`, theme in `app/globals.css`.
-- `app/page.js` — the homepage; `app/motor/page.js`, `app/shaft/page.js`, `app/hull/page.js` and `app/cooling/page.js` the client pages;
-  `app/ui.js` the shared inputs, tables and SVG chart frame.
+## How it computes
+
+Nothing is calculated in JavaScript. The model is the Python package `../haav/` (motor, shaft, cooling,
+hull, defaults; tests in `../tests`, `make test` at the repo root). The site runs it in the browser:
+
+- `public/py/worker.js` — a web worker that loads Pyodide (CPython in WebAssembly, from the jsDelivr CDN),
+  writes the package into its file system and answers `{ fn, args }` with `haav.api.call_json(fn, args)`.
+- `public/py/haav/` — a copy of `../haav/`, made by `scripts/sync-python.mjs` before `dev`, `build` and
+  `test` (Vercel builds only this folder, so the copy is committed; `npm test` fails if it drifts).
+  `public/py/manifest.json` lists the files.
+- `lib/py.js` — `callPy(fn, args)` and the `usePy` hook: one worker per tab, one call in flight, the latest
+  inputs win; the previous result stays on screen (dimmed) while the next computes. `app/py-status.js`
+  starts the worker on page load and shows "Python 3.14 · haav x.y.z" in the header.
+- `lib/model-data.json` — the static data the input panels need before Python has run (defaults, the
+  SSS catalog, ESCs, shaft materials), exported by `python -m haav.api site-data` in the same sync script.
+  `lib/hull.json` is the package's hull tables, copied for the hull page's static tables.
+- `lib/data.js` — those two files as imports.
+- `app/motor/page.js`, `app/shaft/page.js`, `app/hull/page.js`, `app/cooling/page.js` — inputs, the
+  `usePy("motor.page", inputs)` call, and SVG charts drawn from what comes back; `app/ui.js` the shared
+  inputs, tables, tooltips and chart frame; `app/page.js` the homepage.
+- `components/ui/` — shadcn/ui components (JavaScript; add more with `npx shadcn@latest add <name>`);
+  Tailwind v4 via `postcss.config.mjs`, theme in `app/globals.css`.
+
+Timings in the browser: Pyodide loads in 1–5 s on first visit (about 10 MB, cached after), the motor
+page's headline answers in about 50 ms after an input change, its prop sweeps in 0.3 s, the catalog
+ranking in a few seconds. The package must stay pure Python with no dependencies for this to work.
+
+The notebooks behind the pages are in `../notebooks/`: `motor.ipynb` calls `haav.motor.page` with the
+same defaults the site starts from, and so on for shaft, cooling and hull.
 
 ## Versions
 

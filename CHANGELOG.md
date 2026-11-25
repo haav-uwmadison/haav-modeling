@@ -4,6 +4,30 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.20.0 — 2026-11-25
+
+The model is now a Python package, `prop_motor_battery/haav/`, and it is the only place anything is
+computed. `motor.py`, `shaft.py`, `cooling.py` and `hull.py` are ports of the site's JavaScript models,
+checked against them to four decimals on the old test cases and on the new defaults; the motor–prop
+balance is now solved in closed form (both sides are quadratics in rev/s) instead of by bisection, and
+the catalog ranking runs the same code. The site loads the package in the browser (Pyodide, a web worker)
+and every page calls one function of it (`haav/api.py`); the JavaScript keeps the inputs and draws the
+charts. The header shows the Python version and package version it is running. `lib/model.js`,
+`lib/shaft.js`, `lib/cooling.js` and their tests are gone; the physics tests are Python
+(`prop_motor_battery/tests`, `make test`), and `npm test` checks the browser copy of the package matches
+the source.
+
+Each page has a notebook behind it in `prop_motor_battery/notebooks/` (`motor`, `shaft`, `cooling`,
+`hull`) that calls the same function, prints the same numbers, draws the same charts and plays with the
+inputs. `willmarley.ipynb` and `hump.ipynb` read the catalog and hull tables from the package, and
+`hump.ipynb` uses its motor functions.
+
+The default all-up weight is **180 lb** everywhere: the site's defaults, the shaft and cooling loads
+derived from them, `willmarley.ipynb` 8.8 (now on the v6 table) and `hump.ipynb`. The hull tables gained
+a 180 lb row (`build_hull.py`, moved to `prop_motor_battery/`). The SSS sheet moved to
+`haav/data/sss_motors.csv` and the hull tables to `haav/data/hull.json`. Motor model 2.0.0, shaft 1.4.0,
+hull 1.1.0, cooling 1.2.0.
+
 ## 0.19.0 — 2026-11-20
 
 Cooling page picks parts: a motor dropdown over the SSS catalog and an ESC dropdown with the Hobbywing

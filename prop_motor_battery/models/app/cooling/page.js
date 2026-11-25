@@ -1,118 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { evaluate, maxThrust } from "@/lib/model";
-import { DATA, DEFAULTS, DEFAULT_MOTOR, MOTOR_DATA, toDesign } from "@/lib/defaults";
-import { ESCS, motorLoss, escLoss, loopLoss, scoopFlow, scoopHead, pumpPoint, flowForRise, branchSteady, runRace, RHO_W, CP_W } from "@/lib/cooling";
-import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion } from "@/app/ui";
+// The cooling page. Every number comes from haav/cooling.py (page) through lib/py.js; this file holds the inputs and the drawing.
+import { useEffect, useState } from "react";
+import { MOTORS, COOLING } from "@/lib/data";
+import { usePy } from "@/lib/py";
+import { fmt, Field, Pick, Frame, pathD, Label, Table, Calc, ModelVersion, Waiting } from "@/app/ui";
 import { getPage, setPage, useLoaded } from "@/lib/store";
 
-// ---- loads from the motor page's default design: top speed at the steady pack limit, the hump at burst ----
-
-const MOTOR_DESIGN = toDesign(DEFAULTS, DATA.motors[DEFAULT_MOTOR]);
-const MOTOR_RESULT = evaluate(MOTOR_DESIGN, MOTOR_DATA);
-const LOADS = (() => {
-  const { motor: m, prop, nMotors, pack, drive } = MOTOR_DESIGN;
-  const propD = { ...prop, eta: prop.eta * drive.eff };
-  const hump = maxThrust(m, propD, nMotors, 10, pack.burst * pack.Ah, pack);
-  const op = MOTOR_RESULT.op;
-  return {
-    iSteady: +op.I.toFixed(1), vSteady: +op.V.toFixed(1), rpmSteady: Math.round(op.rpm),
-    iHump: +hump.I.toFixed(1), vHump: +hump.V.toFixed(1), rpmHump: Math.round(hump.rpm),
-    mphTop: +MOTOR_RESULT.top.mph.toFixed(1), raceMin: +MOTOR_RESULT.raceMin.toFixed(1),
-    Kv: m.Kv, R: m.R, I0: m.I0, Imax: m.Imax, motorG: m.g,
-  };
-})();
-
-const ESC_CHAN_K = 2;  // entry and exit of each ESC's water passage
-function motorPick(m) { return { Kv: m.Kv, R: m.R, I0: m.I0, Imax: m.Imax, motorG: m.g }; }
-function escPick(e) { return { escEff: e.eff, escG: e.g, rEsc: e.rTh, tEscMax: e.tMax, escChanMm: e.chanMm, escChanM: e.chanM }; }
-const MOTOR_KEYS = Object.keys(motorPick(DATA.motors[0])), ESC_KEYS = Object.keys(escPick(ESCS[0]));
-const MPS = 0.44704, LPM = 60000;
-const COOL_DEFAULTS = {
-  ...LOADS,
-  rHot: 1.25, motorC: 460, rMotor: 0.2, tMotorMax: 100,
-  ...escPick(ESCS[0]), escC: 900,
-  loop: "series", tIn: 20, dT: 10, tubeMm: 6, tubeM: 2.5, K: 10, liftCm: 10,
-  scoopCp: 0.7, pumpQ: 4, pumpH: 3, humpS: 15,
-};
-
+const { defaults: COOL_DEFAULTS, escs: ESCS, motorPick: MOTOR_PICK, escPick: ESC_PICK, lpm: LPM } = COOLING;
+const DEFAULT_MOTOR = MOTORS.findIndex((m) => m.Kv === COOL_DEFAULTS.Kv && m.R === COOL_DEFAULTS.R && m.g === COOL_DEFAULTS.motorG);
+const pickFrom = (map, src) => Object.fromEntries(Object.entries(map).map(([k, f]) => [k, src[f]]));
+const MOTOR_KEYS = Object.keys(MOTOR_PICK), ESC_KEYS = Object.keys(ESC_PICK);
 
 function Verdict({ ok, warn, children }) { return <span className={`verdict ${ok ? "" : warn ? "warn" : "bad"}`}>{children}</span>; }
-
-// ---- the model, from the inputs ----
-
-function solve(v) {
-  const n = (k) => Number(v[k]);
-  const m = { Kv: n("Kv"), R: n("R"), I0: n("I0") };
-  const steady = motorLoss(m, n("iSteady"), n("rpmSteady"), n("rHot"));
-  const hump = motorLoss(m, n("iHump"), n("rpmHump"), n("rHot"));
-  const limit = motorLoss(m, n("Imax"), n("rpmSteady"), n("rHot"));
-  const escS = escLoss(n("vSteady"), n("iSteady"), n("escEff"));
-  const escH = escLoss(n("vHump"), n("iHump"), n("escEff"));
-  const totalS = 2 * steady.P + 2 * escS, totalH = 2 * hump.P + 2 * escH;
-  const series = v.loop === "series";
-  const branch = series ? 1 : 0.5;  // parallel: each side's branch sees half the flow
-  const chan = { name: "ESC passage", dM: n("escChanMm") / 1000, lenM: n("escChanM"), K: ESC_CHAN_K };
-  const segs = [{ name: "tube", dM: n("tubeMm") / 1000, lenM: n("tubeM"), K: n("K") }, chan, ...(series ? [{ ...chan, name: "ESC passage 2" }] : [])];
-  const tube = (Q) => loopLoss(Q * branch, segs).hM;  // head the whole loop costs at total flow Q
-  const lossAt = (Q) => loopLoss(Q * branch, segs);
-  const lift = n("liftCm") / 100;
-  const Qreq = flowForRise(totalS, n("dT"));
-  const reqLoss = lossAt(Qreq);
-  const pump = pumpPoint(n("pumpQ") / LPM, n("pumpH"), tube);
-  const uHump = 10 * MPS, uTop = n("mphTop") * MPS;
-  const scoopHump = scoopFlow(uHump, n("scoopCp"), lift, tube), scoopTop = scoopFlow(uTop, n("scoopCp"), lift, tube);
-  const Qhump = Math.max(pump.Q, scoopHump), Qrun = Math.max(pump.Q, scoopTop);
-  const esc = { name: "ESC", P: escS, Phump: escH, C: n("escG") / 1000 * n("escC"), R: n("rEsc") };
-  const motor = { name: "motor", P: steady.P, Phump: hump.P, C: n("motorG") / 1000 * n("motorC"), R: n("rMotor") };
-  const parts = series ? [esc, { ...esc, name: "ESC 2" }, motor, { ...motor, name: "motor 2" }] : [esc, motor];
-  const ss = branchSteady(parts, Qrun * branch, n("tIn"));
-  const race = runRace({ parts, Qhump: Qhump * branch, Qrun: Qrun * branch, tIn: n("tIn"), humpS: n("humpS"), raceS: n("raceMin") * 60 });
-  const iEsc = series ? 1 : 0, iMotor = series ? 3 : 1;  // the hottest of each kind: last in the line
-  const scoopCurve = []; for (let mph = 0; mph <= 45; mph += 1) scoopCurve.push([mph, scoopFlow(mph * MPS, n("scoopCp"), lift, tube) * LPM]);
-  return { m, steady, hump, limit, escS, escH, totalS, totalH, segs, lossAt, lift, Qreq, reqLoss, pump, uHump, uTop, scoopHump, scoopTop, Qhump, Qrun, parts, branch, ss, race, iEsc, iMotor, scoopCurve, series };
-}
-
-// ---- the arithmetic behind each number, on hover ----
-
-function coolingCalcs(v, r) {
-  const n = (k) => Number(v[k]);
-  const f = (x, k = 1) => Number(x).toFixed(k);
-  const mcp = (Q) => RHO_W * Q * CP_W;
-  const loss = (name, l, I, rpm) => `${name}: E = rpm / Kv = ${rpm} / ${v.Kv} = ${f(l.E)} V back-EMF\ncopper = I² R × hot = ${I}² × ${v.R} × ${v.rHot} = ${f(l.Pcu, 0)} W\niron etc = E × I0 = ${f(l.E)} × ${v.I0} = ${f(l.Pfe, 0)} W\ntotal ${f(l.P, 0)} W per motor`;
-  const escCalc = (V, I, P) => `ESC draws V I / η and passes V I: heat = V I (1/η − 1)\n= ${V} × ${I} × (1/${v.escEff} − 1) = ${f(P, 0)} W per ESC`;
-  const head = (l, Q) => [`${r.series ? "" : "each branch carries half: "}${f(Q * r.branch * 1e6, 1)} mL/s through, in order:`, ...l.parts.map((t) => `${t.name}: v = Q/A = ${f(t.v, 2)} m/s, Re = v d/ν = ${f(t.Re, 0)} → f = ${t.Re < 2300 ? "64/Re" : "0.316/Re^0.25"} = ${f(t.f, 4)}\n  h = (f L/d + K) v²/2g = (${f(t.f, 4)} × ${t.lenM}/${t.dM} + ${t.K}) × ${f(t.v, 2)}²/19.62 = ${f(t.hM, 2)} m`), `total ${f(l.hM, 2)} m = ${f(l.dpPa / 1000, 1)} kPa`].join("\n");
-  const scoop = (mph, u, Q) => `head = cp u²/2g − lift = ${v.scoopCp} × ${f(u, 2)}²/19.62 − ${f(r.lift, 2)} = ${f(scoopHead(u, n("scoopCp"), r.lift), 2)} m at ${mph} mph\nflow where the loop's loss equals that head (bisection) = ${f(Q * LPM, 2)} L/min`;
-  const part = (i) => { const s = r.ss[i], p = r.parts[i]; return `${p.name}: water enters at ${f(s.tEnter)} °C (inlet ${v.tIn} + heat upstream / ṁ cp)\nR_eff = R + 1/(2 ṁ cp) = ${p.R} + 1/(2 × ${f(mcp(r.Qrun * r.branch), 1)}) = ${f(s.Reff, 3)} K/W\nT = ${f(s.tEnter)} + ${f(p.P, 0)} W × ${f(s.Reff, 3)} = ${f(s.T)} °C\nτ = C R_eff = ${f(p.C, 0)} J/K × ${f(s.Reff, 3)} = ${f(s.tau, 0)} s`; };
-  const run = `Euler, 0.5 s steps, parts start at ${v.tIn} °C\nfirst ${v.humpS} s: hump heat, flow ${f(r.Qhump * LPM, 2)} L/min (pump ${f(r.pump.Q * LPM, 2)} or scoop at 10 mph ${f(r.scoopHump * LPM, 2)}, whichever is more)\nthen ${f(n("raceMin") * 60 - n("humpS"), 0)} s: steady heat, flow ${f(r.Qrun * LPM, 2)} L/min (pump or scoop at ${v.mphTop} mph ${f(r.scoopTop * LPM, 2)})\n${r.series ? "series: water passes ESC, ESC, motor, motor" : "parallel: each side's ESC then motor on half the flow"}\ndT/dt = (P − (T − T_water_in)/R_eff) / C`;
-  const adia = (i) => `no water: C dT/dt = P\nΔT = (${f(r.parts[i].Phump, 0)} × ${v.humpS} + ${f(r.parts[i].P, 0)} × ${f(n("raceMin") * 60 - n("humpS"), 0)}) / ${f(r.parts[i].C, 0)} = ${f(r.race.end.Ta[i] - n("tIn"))} K`;
-  return {
-    "steady heat": `2 motors × ${f(r.steady.P, 0)} + 2 ESCs × ${f(r.escS, 0)} = ${f(r.totalS, 0)} W at ${v.iSteady} A, ${v.vSteady} V, ${v.rpmSteady} rpm per motor`,
-    "copper, per motor": loss("steady", r.steady, v.iSteady, v.rpmSteady),
-    "iron and no-load, per motor": loss("steady", r.steady, v.iSteady, v.rpmSteady),
-    "per ESC": escCalc(v.vSteady, v.iSteady, r.escS),
-    "total, steady": `2 × ${f(r.steady.P, 0)} + 2 × ${f(r.escS, 0)} = ${f(r.totalS, 0)} W`,
-    "total, hump": `${loss("hump", r.hump, v.iHump, v.rpmHump)}\n${escCalc(v.vHump, v.iHump, r.escH)}\n2 × ${f(r.hump.P, 0)} + 2 × ${f(r.escH, 0)} = ${f(r.totalH, 0)} W`,
-    "if the ESC let I_max through": loss("motor limit", r.limit, v.Imax, v.rpmSteady),
-    "flow for the rise": `Q = P / (ρ cp ΔT) = ${f(r.totalS, 0)} / (${RHO_W} × ${CP_W} × ${v.dT}) = ${f(r.Qreq * 1e6, 1)} mL/s = ${f(r.Qreq * LPM, 2)} L/min`,
-    "loop loss at that flow": head(r.reqLoss, r.Qreq),
-    "scoop at the hump, 10 mph": scoop(10, r.uHump, r.scoopHump),
-    "scoop at top speed": scoop(v.mphTop, r.uTop, r.scoopTop),
-    "pump, where its line meets the loop": `pump line h = H0 (1 − Q/Q0) = ${v.pumpH} × (1 − Q/${v.pumpQ} L/min)\nloop loss at ${f(r.pump.Q * LPM, 2)} L/min:\n${head(r.lossAt(r.pump.Q), r.pump.Q)}\nboth ${f(r.pump.hM, 2)} m there`,
-    "used in the race run": run,
-    "water rise, steady": `ΔT = P / (ṁ cp) = ${f(r.totalS, 0)} / (${f(mcp(r.Qrun), 1)}) = ${f(r.totalS / mcp(r.Qrun))} K at ${f(r.Qrun * LPM, 2)} L/min`,
-    "ESC, steady state": part(r.iEsc),
-    "motor, steady state": part(r.iMotor),
-    "ESC time constant": part(r.iEsc),
-    "motor time constant": part(r.iMotor),
-    "ESC, peak in the race": run,
-    "motor, peak in the race": run,
-    "ESC with no water": adia(r.iEsc),
-    "motor with no water": adia(r.iMotor),
-    "pump the loop needs": `the flow for a ${v.dT} K rise, ${f(r.Qreq * LPM, 2)} L/min, at the head the loop costs there, ${f(r.reqLoss.hM, 2)} m\n(pumps are sold by free flow and shutoff head; this is the point the curve has to pass above)`,
-  };
-}
 
 // ---- charts ----
 
@@ -194,14 +94,14 @@ function CoolingPage() {
   const [escIdx, setEscIdx] = useState(() => saved?.escIdx ?? "0");
   useEffect(() => { setPage("cooling", { v, motorIdx, escIdx }); }, [v, motorIdx, escIdx]);
   const set = (id, val) => { setV((s) => ({ ...s, [id]: val })); if (MOTOR_KEYS.includes(id)) setMotorIdx("custom"); if (ESC_KEYS.includes(id)) setEscIdx("custom"); };
-  const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...motorPick(DATA.motors[idx]) })); };
-  const chooseEsc = (idx) => { setEscIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...escPick(ESCS[idx]) })); };
+  const chooseMotor = (idx) => { setMotorIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...pickFrom(MOTOR_PICK, MOTORS[idx]) })); };
+  const chooseEsc = (idx) => { setEscIdx(idx); if (idx !== "custom") setV((s) => ({ ...s, ...pickFrom(ESC_PICK, ESCS[idx]) })); };
   const escNote = escIdx !== "custom" && ESCS[escIdx] ? ESCS[escIdx].note : "typed numbers";
   const n = (k) => Number(v[k]);
-  const valid = ["iSteady", "vSteady", "rpmSteady", "iHump", "vHump", "rpmHump", "Kv", "R", "motorG", "motorC", "rMotor", "escG", "escC", "rEsc", "escChanMm", "escChanM", "dT", "tubeMm", "tubeM", "raceMin", "mphTop"].every((k) => n(k) > 0) && n("escEff") > 0 && n("escEff") <= 1 && n("K") >= 0 && n("humpS") >= 0 && n("pumpQ") >= 0 && n("pumpH") >= 0;
-  const r = useMemo(() => (valid ? solve(v) : null), [v, valid]);
-  const calc = r ? coolingCalcs(v, r) : null;
-  const motorPeak = r && r.race.peak[r.iMotor], escPeak = r && r.race.peak[r.iEsc];
+
+  const { r: page, busy, error } = usePy("cooling.page", { v });
+  const ok = page?.valid;
+  const r = ok ? page.r : null, calc = ok ? page.calc : null;
   return (
     <main>
       <aside>
@@ -219,7 +119,7 @@ function CoolingPage() {
         </fieldset>
         <fieldset>
           <legend>Motor</legend>
-          <div className="row wide"><Pick id="motorPick" value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...DATA.motors.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} /></div>
+          <div className="row wide"><Pick id="motorPick" value={motorIdx} onChange={chooseMotor} options={[{ value: "custom", label: "custom (type the numbers below)" }, ...MOTORS.map((m, i) => ({ value: String(i), label: `${m.name} · Kv ${m.Kv} · ${m.Imax} A` }))]} /></div>
           <Field id="R" label="Resistance" sub="ohm at 20 °C, sheet" v={v} set={set} step={0.001} />
           <Field id="I0" label="No-load current" sub="A" v={v} set={set} step={0.1} />
           <Field id="Kv" label="Kv" sub="rpm per volt" v={v} set={set} step={1} />
@@ -257,24 +157,24 @@ function CoolingPage() {
           <Field id="pumpQ" label="Pump free flow" sub="L/min at no head; 0 for no pump" v={v} set={set} step={0.5} slider={[0, 15, 0.5]} />
           <Field id="pumpH" label="Pump shutoff head" sub="m" v={v} set={set} step={0.5} slider={[0, 10, 0.5]} />
         </fieldset>
-        <p className="note">Loads are the motor page&apos;s default design at its steady and burst pack limits. Heat is I²R with the winding hot plus the sheet&apos;s no-load current times back-EMF; the ESC&apos;s is its efficiency gap. Water is one lumped node per part, in flow order. The two thermal resistances are the guesses that matter most: put a thermocouple on a jacket and replace them.</p>
+        <p className="note">Loads are the motor page&apos;s default design at its steady and burst pack limits. Heat is I²R with the winding hot plus the sheet&apos;s no-load current times back-EMF; the ESC&apos;s is its efficiency gap. Water is one lumped node per part, in flow order. The two thermal resistances are the guesses that matter most: put a thermocouple on a jacket and replace them. The model is <code>haav/cooling.py</code>, run in your browser; <code>notebooks/cooling.ipynb</code> runs the same code.</p>
       </aside>
-      <section className="out">
-        {!r ? <p className="note">Fill in every input to see a result.</p> : (
+      <section className={`out${busy ? " stale" : ""}`}>
+        {!page ? <Waiting error={error} /> : !ok ? <p className="note">Fill in every input to see a result.</p> : (
           <>
             <div className="hero">
               <Calc tip={calc["steady heat"]} below><div className="big">{fmt(r.totalS, 0)} W</div></Calc>
               <div className="sub">of heat at the steady limit · {fmt(r.totalH, 0)} W at the hump · 2 × {fmt(r.steady.P, 0)} W motors, 2 × {fmt(r.escS, 0)} W ESCs · <ModelVersion model="cooling" below /></div>
             </div>
             <p>
-              <Verdict ok={motorPeak <= n("tMotorMax") - 10} warn={motorPeak <= n("tMotorMax")}>motor peaks at {fmt(motorPeak, 0)} °C of {v.tMotorMax}</Verdict>{" "}
-              <Verdict ok={escPeak <= n("tEscMax") - 10} warn={escPeak <= n("tEscMax")}>ESC peaks at {fmt(escPeak, 0)} °C of {v.tEscMax}</Verdict>{" "}
+              <Verdict ok={r.motorPeak <= n("tMotorMax") - 10} warn={r.motorPeak <= n("tMotorMax")}>motor peaks at {fmt(r.motorPeak, 0)} °C of {v.tMotorMax}</Verdict>{" "}
+              <Verdict ok={r.escPeak <= n("tEscMax") - 10} warn={r.escPeak <= n("tEscMax")}>ESC peaks at {fmt(r.escPeak, 0)} °C of {v.tEscMax}</Verdict>{" "}
               <Verdict ok={r.Qhump >= r.Qreq} warn={r.Qhump >= r.Qreq * 0.7}>{fmt(r.Qhump * LPM, 2)} L/min at the hump, {fmt(r.Qreq * LPM, 2)} asked for</Verdict>
             </p>
             <div className="cols">
               <Table rows={[["Heat", ""], ["copper, per motor", `${fmt(r.steady.Pcu, 0)} W`], ["iron and no-load, per motor", `${fmt(r.steady.Pfe, 0)} W`], ["per ESC", `${fmt(r.escS, 0)} W`], ["total, steady", `${fmt(r.totalS, 0)} W`], ["total, hump", `${fmt(r.totalH, 0)} W (${fmt(r.hump.P, 0)} per motor)`], ["if the ESC let I_max through", `${fmt(r.limit.P, 0)} W per motor`]]} calcs={calc} />
-              <Table rows={[["Water", ""], ["flow for the rise", `${fmt(r.Qreq * LPM, 2)} L/min for ${v.dT} K`], ["loop loss at that flow", `${fmt(r.reqLoss.hM, 2)} m, ${fmt(r.reqLoss.dpPa / 1000, 1)} kPa`], ["scoop at the hump, 10 mph", `${fmt(r.scoopHump * LPM, 2)} L/min`], ["scoop at top speed", `${fmt(r.scoopTop * LPM, 2)} L/min at ${v.mphTop} mph`], ["pump, where its line meets the loop", n("pumpQ") > 0 ? `${fmt(r.pump.Q * LPM, 2)} L/min at ${fmt(r.pump.hM, 2)} m` : "no pump"], ["used in the race run", `${fmt(r.Qhump * LPM, 2)} then ${fmt(r.Qrun * LPM, 2)} L/min`], ["water rise, steady", `${fmt(r.totalS / (RHO_W * r.Qrun * CP_W))} K`], ["pump the loop needs", `≥ ${fmt(r.Qreq * LPM, 2)} L/min at ≥ ${fmt(r.reqLoss.hM, 2)} m (${fmt(r.reqLoss.dpPa / 1000, 1)} kPa)`]]} calcs={calc} />
-              <Table rows={[["Temperatures", ""], ["ESC, steady state", `${fmt(r.ss[r.iEsc].T, 0)} °C`], ["motor, steady state", `${fmt(r.ss[r.iMotor].T, 0)} °C`], ["ESC time constant", `${fmt(r.ss[r.iEsc].tau, 0)} s`], ["motor time constant", `${fmt(r.ss[r.iMotor].tau, 0)} s`], ["ESC, peak in the race", `${fmt(escPeak, 0)} °C`], ["motor, peak in the race", `${fmt(motorPeak, 0)} °C`], ["ESC with no water", `${fmt(r.race.end.Ta[r.iEsc], 0)} °C at the end`], ["motor with no water", `${fmt(r.race.end.Ta[r.iMotor], 0)} °C at the end`]]} calcs={calc} />
+              <Table rows={[["Water", ""], ["flow for the rise", `${fmt(r.Qreq * LPM, 2)} L/min for ${v.dT} K`], ["loop loss at that flow", `${fmt(r.reqLoss.hM, 2)} m, ${fmt(r.reqLoss.dpPa / 1000, 1)} kPa`], ["scoop at the hump, 10 mph", `${fmt(r.scoopHump * LPM, 2)} L/min`], ["scoop at top speed", `${fmt(r.scoopTop * LPM, 2)} L/min at ${v.mphTop} mph`], ["pump, where its line meets the loop", n("pumpQ") > 0 ? `${fmt(r.pump.Q * LPM, 2)} L/min at ${fmt(r.pump.hM, 2)} m` : "no pump"], ["used in the race run", `${fmt(r.Qhump * LPM, 2)} then ${fmt(r.Qrun * LPM, 2)} L/min`], ["water rise, steady", `${fmt(r.waterRise)} K`], ["pump the loop needs", `≥ ${fmt(r.Qreq * LPM, 2)} L/min at ≥ ${fmt(r.reqLoss.hM, 2)} m (${fmt(r.reqLoss.dpPa / 1000, 1)} kPa)`]]} calcs={calc} />
+              <Table rows={[["Temperatures", ""], ["ESC, steady state", `${fmt(r.ss[r.iEsc].T, 0)} °C`], ["motor, steady state", `${fmt(r.ss[r.iMotor].T, 0)} °C`], ["ESC time constant", `${fmt(r.ss[r.iEsc].tau, 0)} s`], ["motor time constant", `${fmt(r.ss[r.iMotor].tau, 0)} s`], ["ESC, peak in the race", `${fmt(r.escPeak, 0)} °C`], ["motor, peak in the race", `${fmt(r.motorPeak, 0)} °C`], ["ESC with no water", `${fmt(r.race.end.Ta[r.iEsc], 0)} °C at the end`], ["motor with no water", `${fmt(r.race.end.Ta[r.iMotor], 0)} °C at the end`]]} calcs={calc} />
             </div>
             <h2>Temperatures through the race</h2>
             <TempChart v={v} r={r} />

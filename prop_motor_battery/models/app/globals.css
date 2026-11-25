@@ -68,11 +68,18 @@ svg text { font-family: inherit; }
 .verdict.warn { background: #fff8e6; color: #b25e00; }
 .units { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 12px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .ver { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 400; }
+.py { margin-left: auto; color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; cursor: help; white-space: nowrap; }
+.py.loading { color: #b25e00; }
+.py.error { color: var(--red); }
+section.out.stale { opacity: .6; transition: opacity .25s ease .35s; }
+section.out { transition: opacity .15s ease; }
+.note.bad { color: var(--red); }
 .calc { border-bottom: 1px dotted #c7c7cc; cursor: help; }
 .hero .calc { display: inline-block; border-bottom-width: 2px; }
 .tip { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.45; white-space: pre; max-width: min(640px, 90vw); overflow-x: auto; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 main.home { display: block; max-width: 980px; padding: 64px 24px 60px; min-height: auto; }
+.home-note { max-width: 640px; margin: 28px auto 0; text-align: center; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
 
 /* plain tables (rank list, rigid vs flex, loading) */

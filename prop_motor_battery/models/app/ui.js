@@ -4,6 +4,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Star, X, ChevronDown } from "lucide-react";
 import VERSIONS from "@/lib/versions.json";
+import { usePyStatus } from "@/lib/py";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -174,4 +175,12 @@ function ModelVersion({ model, below }) {
   return <Calc tip={tip} below={below}><span className="ver">{model} model v{m.version}</span></Calc>;
 }
 
-export { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion, VERSIONS, Button };
+// what a page shows before its first result: the Python model is still loading, or it failed
+function Waiting({ error }) {
+  const s = usePyStatus();
+  if (error || s.state === "error") return <p className="note bad">The Python model could not run: {error || s.error}. Reload the page; if it keeps failing, the browser may be blocking web workers or the Pyodide download.</p>;
+  if (s.state === "ready") return <p className="note">computing…</p>;
+  return <p className="note">Loading the Python model into your browser (Pyodide, about 10 MB the first time, cached after)…</p>;
+}
+
+export { fmt, signed, Field, Pick, Frame, pathD, Label, Table, Calc, SavedSims, ModelVersion, VERSIONS, Button, Waiting };

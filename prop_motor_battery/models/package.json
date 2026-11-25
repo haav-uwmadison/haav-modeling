@@ -1,12 +1,13 @@
 {
   "name": "haav-motor-model",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/sync-python.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/sync-version.mjs",
+    "prebuild": "node scripts/sync-version.mjs && node scripts/sync-python.mjs",
     "build": "next build",
-    "pretest": "node scripts/sync-version.mjs",
+    "pretest": "node scripts/sync-version.mjs && node scripts/sync-python.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "node --test lib/"

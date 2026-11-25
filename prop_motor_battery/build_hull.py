@@ -1,20 +1,21 @@
-"""Build prop_motor_battery/models/lib/hull.json from the hull/ tree.
+"""Build prop_motor_battery/haav/data/hull.json from the hull/ tree.
 
-Runs Patrick's Savitsky engine (hull/hydrodynamics-savitsky) for the v4 and v6 hulls at a grid of
-weights, and collects his saved v6 sensitivity study, the v6 CFD ramp run and the v6 hydrostatics.
-Nothing here re-derives physics: it calls his code and reads his result files.
+Runs the Savitsky engine (hull/hydrodynamics-savitsky) for the v4 and v6 hulls at a grid of weights,
+and collects the saved v6 sensitivity study, the v6 CFD ramp run and the v6 hydrostatics. Nothing here
+re-derives physics: it calls the engine and reads its result files. The haav package and the site read
+the file it writes; re-run it after any hull change:
 
-    .venv/bin/python prop_motor_battery/models/scripts/build_hull.py
+    .venv/bin/python prop_motor_battery/build_hull.py
 """
 import csv, json, pathlib, statistics, sys, datetime
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
-OUT = ROOT / "prop_motor_battery/models/lib/hull.json"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "prop_motor_battery/haav/data/hull.json"
 sys.path.insert(0, str(ROOT / "hull/hydrodynamics-savitsky"))
 import savitsky_sensitivity as ss  # noqa: E402
 
 LB = 0.45359237
-WEIGHTS_LB = [80, 100, 125, 153.595, 160, 200]
+WEIGHTS_LB = [80, 100, 125, 153.595, 160, 180, 200]
 SPEEDS = list(range(5, 51))
 
 VERSIONS = {

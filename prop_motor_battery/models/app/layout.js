@@ -1,13 +1,14 @@
 import Link from "next/link";
 import VERSIONS from "@/lib/versions.json";
 import HeaderSaved from "./header-saved";
+import PyStatus from "./py-status";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
 export const metadata = {
   title: "Haav Simulation",
-  description: "Haav propulsion models: pack, ESC, motor, prop and the hull; prop shaft sizing and geometry.",
+  description: "Haav propulsion models, computed in Python in your browser: pack, ESC, motor, prop and the hull; prop shaft sizing; cooling.",
 };
 
 export default function RootLayout({ children }) {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
             <nav>
               {[["/motor", "Motor"], ["/shaft", "Shaft"], ["/hull", "Hull"], ["/cooling", "Cooling"]].map(([href, t]) => <Button key={href} asChild variant="ghost" size="sm"><Link href={href}>{t}</Link></Button>)}
             </nav>
+            <PyStatus />
             <HeaderSaved />
           </header>
           {children}

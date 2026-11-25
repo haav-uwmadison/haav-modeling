@@ -25,6 +25,7 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <p className="note home-note">Every number on these pages is computed by the <code>haav</code> Python package, loaded into your browser. The same package runs in the notebooks beside it (<code>prop_motor_battery/notebooks/</code>), one per page, so what you read here you can re-run and change there.</p>
     </main>
   );
 }
