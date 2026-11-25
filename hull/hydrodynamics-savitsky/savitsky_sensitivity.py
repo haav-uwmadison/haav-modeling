@@ -97,7 +97,7 @@ def plot_porpoising(rows, *, labels=None, colors=None, baseline_deadrise_deg=15)
                        textcoords='offset points', fontsize=9, color='0.4')
     limits = [porpoising_limit(x, baseline_deadrise_deg, ref) for x in grid]
     if all(v is not None for v in limits):
-        chart.plot(grid, limits, '--', color='#b05a00', linewidth=2,
+        chart.plot(grid, limits, color='0.5', linewidth=1.2,
                    label=f'{baseline_deadrise_deg:g}° boundary (interpolated)')
     groups = {}
     for row in rows:
@@ -130,7 +130,7 @@ def plot_porpoising(rows, *, labels=None, colors=None, baseline_deadrise_deg=15)
     chart.text(.105, .35, 'Below your deadrise boundary: stable side of empirical limit', fontsize=8)
     margins.axhline(0, color='0.4', linewidth=1)
     margins.axhspan(-ref['reading_tolerance_deg'], ref['reading_tolerance_deg'],
-                    color='#b05a00', alpha=.1)
+                    color='0.5', alpha=.1)
     margins.set(xlabel='Speed (mph)', ylabel='Limiting trim − running trim (deg)',
                 title='Trim margin · positive is below boundary')
     margins.margins(y=.18)
@@ -169,6 +169,54 @@ def load_engine():
         exec(compile(ast.Module(body=[definitions[name]], type_ignores=[]),
                      str(NOTEBOOK), 'exec'), namespace)
     return namespace, hashlib.sha256('\n'.join(sources).encode()).hexdigest()
+
+
+def refresh_component_loading(config):
+    """Return current mass/CG from the referenced CSV; never change saved studies implicitly.
+
+    CAD axes: X transverse, Y forward of transom, Z above aft keel; CSV uses
+    pounds and inches. Blank masses retain the existing partial-loading policy.
+    Geometry and the separately reviewed shaft/thrust line are unchanged.
+    """
+    updated = copy.deepcopy(config)
+    source = ROOT / updated['loading_source']['path']
+    included, excluded = [], []
+    with source.open(newline='') as stream:
+        for line, row in enumerate(csv.DictReader(stream), 2):
+            fields = ['mass_lbs', 'cg_x_in', 'cg_y_in', 'cg_z_in']
+            if not (row.get('mass_lbs') or '').strip():
+                if any((row.get(k) or '').strip() for k in fields[1:]):
+                    raise ValueError(f'{source.name}:{line}: CG supplied without mass.')
+                excluded.append(dict(csv_line=line, **row))
+                continue
+            try:
+                values = [float(row[k]) for k in fields]
+            except (ValueError, TypeError, KeyError) as exc:
+                raise ValueError(f'{source.name}:{line}: supply mass and all three CG coordinates.') from exc
+            if values[0] <= 0 or not all(math.isfinite(v) for v in values):
+                raise ValueError(f'{source.name}:{line}: mass must be positive and coordinates finite.')
+            included.append((row['component_id'], values))
+    total = sum(values[0] for _, values in included)
+    if total <= 0:
+        raise ValueError('Component loading must contain at least one positive mass.')
+    cg = [sum(v[0] * v[i] for _, v in included) / total for i in (1, 2, 3)]
+    updated['inputs'].update(mass_kg=total * .45359237,
+                             lcg_m=cg[1] * .0254, vcg_m=cg[2] * .0254)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    updated['loading_source'].update(sha256=digest,
+        excluded_blank_rows=[r['component_id'] for r in excluded])
+    updated['component_loading'] = dict(total_mass_lb=total, total_mass_kg=total * .45359237,
+        cg_xyz_in=cg, included_components=[name for name, _ in included],
+        blank_mass_rows_excluded=excluded, source_sha256=digest)
+    notes = updated.get('input_notes', {})
+    for key, meaning in {
+        'mass_kg': f'{total:.6f} lb from the current component-masses.csv; blank masses excluded.',
+        'lcg_m': f'{cg[1]:.8f} in forward of transom, mass-weighted from current component loading.',
+        'vcg_m': f'{cg[2]:.8f} in above aft keel, mass-weighted from current component loading.',
+    }.items():
+        if key in notes:
+            notes[key]['meaning'] = meaning
+    return updated
 
 
 def load_baseline(path=DEFAULT_INPUTS, *, uniform_aft_length_m=None, propeller_count=None):

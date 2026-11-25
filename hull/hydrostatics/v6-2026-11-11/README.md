@@ -2,9 +2,9 @@
 
 [Notebook](navaltoolbox.ipynb) · [Loading table](component-masses.csv) · [Geometry intake](../../geometry/v6-2026-11-11/README.md)
 
-[Completed v6 partial-loading run](results/navaltoolbox-20261112T004048182860Z/REPORT.md): **153.595 lb**, midship draft **5.19 in**, minimum rim freeboard **5.56 in** and initial transverse GM **3.74 in**. The analytical-box, loading-CG and buoyancy-balance checks passed.
+[Current v6 partial-loading run](results/navaltoolbox-20261120T030552687610Z/REPORT.md): **160.577 lb**, trim **-1.27°** (positive bow up), midship draft **5.61 in**, minimum rim freeboard **5.59 in** and initial transverse GM **2.60 in**. The analytical-box, loading-CG and buoyancy-balance checks passed.
 
-Seven filled rows are included: the 25 lb shell, three 30.865 lb batteries, two 3 lb motor assemblies and 30 lb front payload. The thirteen blank-weight rows are excluded as authorized by the user; the result is a partial-loading case. Each run saves the original CSV and the included/excluded rows. The supplied v6 geometry is used; no v5 loading is substituted.
+Seven filled rows are included from the current CSV: shell, three batteries, two motor assemblies and front payload. The thirteen blank-weight rows are excluded as authorized by the user; the result is a partial-loading case. Each run saves the original CSV and the included/excluded rows. The supplied v6 geometry is used; no v5 loading is substituted.
 
 ## Run
 
@@ -28,7 +28,7 @@ The study rejects invalid filled masses or CGs. Blank weights are excluded for t
 
 ## Level-water drawing
 
-The notebook includes a simple side view with horizontal water and the v6 hull rotated to its calculated trim (1.81° bow up for the saved loading). It uses equal length/height scales and omits heel so the trim is clear. Each notebook run saves `level-water-side-view.png` alongside its other results and embeds the drawing in the notebook.
+The notebook includes a simple side view with horizontal water and the v6 hull rotated to its calculated trim. Trim is positive bow up and negative bow down, matching the planing-model convention. Saved data also retain the native `trim_bow_down_deg` field for compatibility. The notebook compares the current longitudinal CG with the level-hull center of buoyancy at the same weight to explain trim direction. It uses equal length/height scales and omits heel so the trim is clear. Each notebook run saves `level-water-side-view.png` alongside its other results and embeds the drawing in the notebook.
 
 ## Reuse and outputs
 

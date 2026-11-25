@@ -10,8 +10,8 @@ for d in wl[::max(1, len(wl) // 5)] + wl[-1:]:
     t = float(d.rsplit('/', 1)[1])
     print(f'  t={t:6.2f} s  {p.speed_at(case, t):5.2f} mph  upstream {p.surface_height(d + "/upstream.xy"):.4f}'
           f'  downstream {p.surface_height(d + "/downstream.xy"):.4f}')
-body = p.rows(glob.glob(str(case / 'postProcessing/rigidBodyState/*/hull.dat'))[0])
-forces = {r[0]: r for r in p.rows(glob.glob(str(case / 'postProcessing/forces/*/forces.dat'))[0])}
+body = p.stitched(case, 'rigidBodyState/*/hull.dat')
+forces = {r[0]: r for r in p.stitched(case, 'forces/*/forces.dat')}
 print('boat (whole-boat forces):')
 for r in body[::max(1, len(body) // 8)] + body[-1:]:
     f = forces.get(r[0])

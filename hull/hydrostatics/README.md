@@ -1,5 +1,7 @@
 # Hydrostatics
 
+[November 24 v7 hydrostatics setup](v7-2026-11-24/README.md): uploaded STEP connected and checked; rerunnable notebooks with carried-forward loading and controls.
+
 - [v6 setup](v6-2026-11-11/README.md): reuses the v5 loading, solve and report workflow; completed 153.595 lb partial-loading run with the supplied v6 geometry; blank weights excluded as authorized.
 
 - [v5 NavalToolbox notebook](v5-2026-11-05/navaltoolbox.ipynb): new STEP and supplied component loading; blank weights intentionally excluded as requested. [Results and assumptions](v5-2026-11-05/README.md).

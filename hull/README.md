@@ -1,5 +1,7 @@
 # Hull work
 
+November 24 experiment setup: [hydrostatics](hydrostatics/v7-2026-11-24/README.md) · [Savitsky hydrodynamics](hydrodynamics-savitsky/v7-2026-11-24/README.md). Uploaded STEP connected and checked; current loading and thrust assumptions carried forward.
+
 [November 11 v6 Savitsky sensitivity notebook](hydrodynamics-savitsky/v6-2026-11-11/README.md) reuses hydrostatics geometry and loading; confirmed dimensions and 11° shaft angle; first sensitivity study complete.
 
 [v6 hydrostatics setup](hydrostatics/v6-2026-11-11/README.md) reuses the v5 workflow with the supplied v6 geometry and a completed 153.595 lb partial-loading run.

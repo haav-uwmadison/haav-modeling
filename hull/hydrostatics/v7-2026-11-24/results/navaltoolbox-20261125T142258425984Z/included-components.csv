@@ -1,0 +1,14 @@
+csv_line,component_id,label,mass_lbs,cg_x_in,cg_y_in,cg_z_in,source,notes
+2,printed_shell,Printed hull shell (CSV line 2),30.0,0.0,31.197,4.693,cad,Include integral printed hardpoints
+4,battery_1,Battery 1 (CSV line 4),30.865,0.0,6.651,6.1,cad,Confirm battery count and v6 component CG
+5,battery_2,Battery 2 (CSV line 5),30.865,0.0,19.296,6.098,cad,Confirm battery count and v6 component CG
+6,battery_3,Battery 3 (CSV line 6),30.865,0.0,41.55,9.1,cad,Confirm battery count and v6 component CG
+7,motor_port,Port motor assembly (CSV line 7),3.991,-3.91,40.198,4.364,cad,Include propeller strut and mounts unless listed separately
+8,motor_starboard,Starboard motor assembly (CSV line 8),3.991,3.909,40.189,4.364,cad,Include propeller strut and mounts unless listed separately
+9,motor_mount_port,Motor Mount Port (CSV line 9),1.0,-3.91,40.198,4.364,cad,notes
+10,motor_mount_starboard,Motor Mount Starboard (CSV line 10),1.0,3.909,40.189,4.364,cad,notes
+11,electronics_box,Electronics Box (CSV line 11),5.0,0.112,51.088,4.051,cad,Empty enclosure; list contents separately
+12,HV_harness,High Voltage Harness (CSV line 12),7.0,0.0,19.301,8.325,cad,Exclude components counted in other rows
+14,payload_front_port,Front payload (CSV line 14),15.0,-3.262,49.984,2.243,cad,Exclude equipment already listed
+15,payload_front_starboard,Front payload (CSV line 15),15.0,3.262,49.984,2.243,cad,Exclude equipment already listed
+16,water_pump,Water Pump (CSV line 16),1.0,0.0,40.198,4.364,cad,notes

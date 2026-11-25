@@ -34,7 +34,7 @@ All solved points therefore retain the existing equivalent-hull geometry flag. T
 
 ## Loading and thrust setup
 
-Reuse the [v6 hydrostatics mass table](../../hydrostatics/v6-2026-11-11/component-masses.csv): seven supplied rows totaling **153.595 lb / 69.669520 kg**. Thirteen missing weights are excluded as authorized. The mass-weighted CG is **X 0.065822 in, Y 27.308361 in, Z 5.540674 in**, with Y forward from transom and Z above aft keel. The symmetric Savitsky model uses longitudinal and vertical CG; it omits the small transverse offset.
+Reuse the [v6 hydrostatics mass table](../../hydrostatics/v6-2026-11-11/component-masses.csv): seven supplied rows totaling **153.595 lb / 69.669520 kg**. Thirteen missing weights are excluded as authorized. The mass-weighted CG is **X 0.065822 in, Y 30.104668 in, Z 5.540674 in**, with Y forward from transom and Z above aft keel. The symmetric Savitsky model uses longitudinal and vertical CG; it omits the small transverse offset.
 
 Confirmed thrust setup: reuse v4's two propellers and thrust-line reference point, with the user-specified **11° shaft/thrust angle**, with a point on the thrust line 4.824 in aft of transom and 1.292 in below aft keel. Motor component CGs do not establish a shaft line; the changed motor positions in v6 are not substituted for thrust coordinates.
 
@@ -65,3 +65,5 @@ points remain unassessed; they are not classified as stable or unstable.
 Exports include `porpoising_x`, `porpoising_limit_deg`, `porpoising_margin_deg`,
 `porpoising_status`, and reference metadata. This screen does not resolve the
 v6 reverse chines/rocker or simulate oscillations.
+
+The current-hull notebook refreshes total mass and CG from `component-masses.csv` before each run, then applies `BASELINE_OVERRIDES`. Saved study JSON baselines keep their recorded loading. Geometry hashes and the reviewed thrust setup remain checked independently. The historical results linked above retain their original loading; the notebook shows the current baseline.

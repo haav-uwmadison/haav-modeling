@@ -4,6 +4,16 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.7.16 — 2026-11-25
+
+Connected the November 24 hull STEP to v7 hydrostatics and Savitsky notebooks,
+with checked flotation geometry and exact CAD dimensions. Preserved sensitivity
+controls, refreshed component loading from CSV on each run, and displayed static
+trim positive bow up while retaining the native sign in saved data. Saved updated
+v6/v7 studies and loading edits. Added CFD restart support for the 20–30 mph ramp,
+combined results and visualization updates; heavy animation fields and solver logs
+remain local under the renamed results folder.
+
 ## 0.7.15 — 2026-11-20
 
 Filled the cooling model with explicit trial assumptions for the selected SSS
