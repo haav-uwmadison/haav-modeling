@@ -1,5 +1,5 @@
 {
-  "site": "0.20.0",
+  "site": "0.20.1",
   "models": {
     "motor": {
       "version": "2.0.0",
@@ -7,7 +7,7 @@
         {
           "v": "2.0.0",
           "date": "2026-11-25",
-          "note": "runs in Python (haav/motor.py) in the browser; default boat 180 lb; motor\u2013prop balance solved in closed form"
+          "note": "runs in Python (haav/motor.py) in the browser; default boat 180 lb; motor–prop balance solved in closed form"
         },
         {
           "v": "1.6.0",
@@ -22,7 +22,7 @@
         {
           "v": "1.5.0",
           "date": "2026-11-18",
-          "note": "hull selector: v6 (11\u00b0 shaft) default, v4 (15\u00b0) kept"
+          "note": "hull selector: v6 (11° shaft) default, v4 (15°) kept"
         },
         {
           "v": "1.4.0",
@@ -47,7 +47,7 @@
         {
           "v": "1.0.0",
           "date": "2026-11-11",
-          "note": "pack \u2192 ESC \u2192 motor \u2192 prop \u2192 v4 hull, catalog ranking"
+          "note": "pack → ESC → motor → prop → v4 hull, catalog ranking"
         }
       ]
     },

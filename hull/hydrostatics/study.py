@@ -129,6 +129,7 @@ def run_study(study_dir, *, density_kg_m3=998.2, allow_blank_masses=False):
                   draft_aft_in=float(state.draft_ap)/IN_TO_M,
                   draft_midship_in=float(state.draft)/IN_TO_M,
                   draft_forward_in=float(state.draft_fp)/IN_TO_M,
+                  trim_bow_up_deg=-float(state.trim),
                   trim_bow_down_deg=float(state.trim), heel_deg=float(state.heel),
                   freeboard_min_in=float(state.freeboard)/IN_TO_M,
                   waterline_length_in=float(state.lwl)/IN_TO_M,
@@ -143,7 +144,9 @@ def run_study(study_dir, *, density_kg_m3=998.2, allow_blank_masses=False):
     # Check that the native component loading actually preserved the supplied CG.
     native_cg = np.array([state.lcg, state.tcg, state.vcg], dtype=float)
     assert np.allclose(native_cg, cg_naval_m, atol=1e-7), (native_cg, cg_naval_m)
-    display(pd.DataFrame([result]).T.rename(columns={0:'Baseline'}))
+    # Retain the native sign in saved data for existing consumers; display bow-up trim.
+    display(pd.DataFrame([result]).drop(columns='trim_bow_down_deg').T.rename(
+        index={'trim_bow_up_deg': 'Trim (deg; positive bow up)'}, columns={0:'Baseline'}))
     print('Analytical box maximum relative error:', max(benchmark.values()))
     print(f'Mass balance error: {balance_error:.5%}')
     if not result['dry_hull_assumption_ok']:
@@ -209,7 +212,7 @@ def run_study(study_dir, *, density_kg_m3=998.2, allow_blank_masses=False):
     plt.close(fig)
     summary = '\n'.join(f'- {label}: {result[key]:.3f} {unit}' for label,key,unit in [
         ('Total mass','mass_lb','lb'),('Aft draft','draft_aft_in','in'),('Midship draft','draft_midship_in','in'),
-        ('Forward draft','draft_forward_in','in'),('Trim (positive bow down)','trim_bow_down_deg','deg'),
+        ('Forward draft','draft_forward_in','in'),('Trim (positive bow up)','trim_bow_up_deg','deg'),
         ('Heel','heel_deg','deg'),('Minimum rim freeboard','freeboard_min_in','in'),
         ('Waterline length','waterline_length_in','in'),('Wetted area','wetted_area_in2','in²')])
     gm_text = 'unavailable' if result['gm_transverse_in'] is None else f"{result['gm_transverse_in']:.3f} in"

@@ -7,12 +7,43 @@ import tempfile
 import unittest
 
 from savitsky_sensitivity import (ROOT, load_engine, load_baseline, study, export_study,
-                                  porpoising_limit, porpoising_point)
+                                  porpoising_limit, porpoising_point, refresh_component_loading)
 
 
 class SensitivityTests(unittest.TestCase):
     def setUp(self):
         self.config, _ = load_baseline()
+
+    def test_component_loading_refresh_and_frozen_study_reload(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'masses.csv'
+            source.write_text('component_id,mass_lbs,cg_x_in,cg_y_in,cg_z_in\n'
+                              'hull,20,0,10,2\nbattery,40,0,40,5\nmissing,,,,\n')
+            self.config['loading_source'] = {'path': str(source), 'sha256': 'old'}
+            before = dict(self.config['inputs'])
+            current = refresh_component_loading(self.config)
+            self.assertEqual(self.config['inputs'], before)
+            self.assertAlmostEqual(current['inputs']['mass_kg'], 60 * .45359237)
+            self.assertAlmostEqual(current['inputs']['lcg_m'], 30 * .0254)
+            self.assertAlmostEqual(current['inputs']['vcg_m'], 4 * .0254)
+            self.assertEqual(current['loading_source']['excluded_blank_rows'], ['missing'])
+            self.assertEqual(current['inputs']['thrust_x_m'], before['thrust_x_m'])
+            run = study(current, [20], {})
+            folder = export_study(run, Path(temp) / 'saved')
+            source.write_text(source.read_text().replace('battery,40', 'battery,80'))
+            self.assertNotEqual(refresh_component_loading(current)['inputs']['mass_kg'],
+                                current['inputs']['mass_kg'])
+            restored, _ = load_baseline(folder / 'study.json')
+            self.assertEqual(restored['inputs'], current['inputs'])
+
+    def test_component_loading_rejects_incomplete_or_invalid_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'masses.csv'
+            self.config['loading_source'] = {'path': str(source)}
+            for row in ['item,10,0,,2', 'item,-1,0,10,2', 'item,nan,0,10,2', 'item,,0,10,2']:
+                source.write_text('component_id,mass_lbs,cg_x_in,cg_y_in,cg_z_in\n' + row + '\n')
+                with self.subTest(row=row), self.assertRaises(ValueError):
+                    refresh_component_loading(self.config)
 
     def test_porpoising_chart_interpolation_and_no_extrapolation(self):
         # Independent visual checks against the original Figure 18 grid lines.

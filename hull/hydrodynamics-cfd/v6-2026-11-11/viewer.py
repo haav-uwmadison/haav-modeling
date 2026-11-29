@@ -28,7 +28,7 @@ def get(i):
     return cache[i]
 
 
-p = pv.Plotter(window_size=(1400, 820), title='v6 hull — CFD ramp to 20 mph', off_screen='--test' in sys.argv)
+p = pv.Plotter(window_size=(1400, 820), title='v6 hull — CFD ramp to 20, then 30 mph', off_screen='--test' in sys.argv)
 
 
 def show(i):

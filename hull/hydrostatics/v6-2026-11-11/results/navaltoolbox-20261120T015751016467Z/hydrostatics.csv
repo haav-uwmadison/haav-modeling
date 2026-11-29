@@ -1,0 +1,2 @@
+mass_lb,mass_kg,draft_aft_in,draft_midship_in,draft_forward_in,trim_bow_down_deg,heel_deg,freeboard_min_in,waterline_length_in,submerged_length_in,wetted_area_in2,waterplane_area_in2,displacement_volume_l,gm_transverse_in,mass_balance_relative_error,dry_hull_assumption_ok
+153.59499999999997,69.66952007014999,5.3168499793404775,5.344482487927289,5.372114996514101,0.04397849556919449,0.6052421275471523,6.536367966315039,68.7647410133239,68.76882183618018,1574.6757771564373,1105.7203175979373,69.79404929734783,3.9588653371378046,1.5789710281932656e-05,True

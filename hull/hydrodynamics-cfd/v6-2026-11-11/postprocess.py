@@ -25,11 +25,35 @@ def rows(path):
     return out
 
 
+def stitched(case, pattern):
+    """Rows of one output across restart segments, joined end to end.
+
+    OpenFOAM writes a restarted run's function-object data under its start time
+    (e.g. rigidBodyState/0/hull.dat, then rigidBodyState/16/hull.dat). Segments are
+    joined oldest first; a later segment replaces earlier rows from its start time on."""
+    out = []
+    for f in sorted((pathlib.Path(case) / 'postProcessing').glob(pattern), key=lambda p: float(p.parent.name)):
+        start = float(f.parent.name)
+        out = [r for r in out if r[0] < start] + rows(f)
+    return out
+
+
+def solver_log(case):
+    """Log of the newest run segment: log.foamRun, then log.foamRun-<segment> for continuations."""
+    logs = sorted(pathlib.Path(case).glob('log.foamRun*'))
+    return logs[-1] if logs else None
+
+
+def restart_times(case):
+    """Start times of the continuation segments (empty for a single run)."""
+    starts = {float(d.name) for d in (pathlib.Path(case) / 'postProcessing').glob('rigidBodyState/*')}
+    return sorted(s for s in starts if s > 0)
+
+
 def load(case):
     case = pathlib.Path(case)
-    pp = case / 'postProcessing'
-    body = rows(next(pp.glob('rigidBodyState/*/hull.dat')))
-    force = rows(next(pp.glob('forces/*/forces.dat')))
+    body = stitched(case, 'rigidBodyState/*/hull.dat')
+    force = stitched(case, 'forces/*/forces.dat')
     return case, body, force
 
 
@@ -96,8 +120,11 @@ def summary(case):
                                  ['Speed (mph)', 'Trim, bow up (deg)', 'CG rise from rest (mm)', 'Drag, whole boat (N)']):
             a.plot(t, [o[key] for o in out], lw=1)
             a.set_ylabel(label); a.grid(alpha=.3)
+            for s in restart_times(case):
+                a.axvline(s, color='k', ls=':', lw=.8)
         ax[-1].set_xlabel('Simulated time (s)')
-        fig.suptitle('v6 hull, towed ramp to 20 mph (OpenFOAM 14, half model)')
+        top_speed = max(o['speed_mph'] for o in out)
+        fig.suptitle(f'v6 hull, towed ramp to {top_speed:g} mph (OpenFOAM 14, half model)')
         fig.tight_layout(); fig.savefig(case / 'results.png', dpi=130)
     except Exception as e:  # plots are optional; CSV is the record
         print('plotting skipped:', e)
@@ -141,13 +168,13 @@ def watch(case):
                     problems.append(f'{name} water level {h:.3f} m at t={latest.name} '
                                     f'(start {WATERLINE}, limit +/-{LEVEL_TOL})')
     try:
-        body = rows(next((case / 'postProcessing').glob('rigidBodyState/*/hull.dat')))
+        body = stitched(case, 'rigidBodyState/*/hull.dat')
         t, z, trim = body[-1][0], body[-1][3], body[-1][5]
         if not Z_BAND[0] < z < Z_BAND[1]:
             problems.append(f'CG height {z:.3f} m at t={t:.3f} outside {Z_BAND}')
         if not TRIM_BAND[0] < trim < TRIM_BAND[1]:
             problems.append(f'trim {trim:.2f} deg at t={t:.3f} outside {TRIM_BAND}')
-    except (StopIteration, IndexError):
+    except IndexError:
         pass
     log = case / 'log.foamRun'
     if log.exists():

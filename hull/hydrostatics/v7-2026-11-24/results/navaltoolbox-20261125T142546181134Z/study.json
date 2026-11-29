@@ -1,0 +1,7690 @@
+{
+  "created_utc": "2026-11-25T14:25:46.183026+00:00",
+  "navaltoolbox_version": "0.9.3",
+  "input_file": "hull/hydrostatics/v7-2026-11-24/component-masses.csv",
+  "input_sha256": "34a6361a04806924c1128c7fd262d56263dd017fcbc2d20c8a8530c5fec8e2d6",
+  "density_kg_m3": 998.2,
+  "cg_cad_in": [
+    0.003161057541705339,
+    30.211154775397695,
+    5.649363060081901
+  ],
+  "cg_naval_m": [
+    0.7673633312951014,
+    -8.029086155931561e-05,
+    0.1434938217260803
+  ],
+  "loading_scope": "Filled component rows; blank masses excluded only by explicit opt-in",
+  "included_components": [
+    {
+      "csv_line": 2,
+      "component_id": "printed_shell",
+      "label": "Printed hull shell (CSV line 2)",
+      "mass_lbs": 30.0,
+      "cg_x_in": 0.0,
+      "cg_y_in": 31.197,
+      "cg_z_in": 4.693,
+      "source": "cad",
+      "notes": "Include integral printed hardpoints"
+    },
+    {
+      "csv_line": 4,
+      "component_id": "battery_1",
+      "label": "Battery 1 (CSV line 4)",
+      "mass_lbs": 30.865,
+      "cg_x_in": 0.0,
+      "cg_y_in": 6.651,
+      "cg_z_in": 6.1,
+      "source": "cad",
+      "notes": "Confirm battery count and v6 component CG"
+    },
+    {
+      "csv_line": 5,
+      "component_id": "battery_2",
+      "label": "Battery 2 (CSV line 5)",
+      "mass_lbs": 30.865,
+      "cg_x_in": 0.0,
+      "cg_y_in": 19.296,
+      "cg_z_in": 6.098,
+      "source": "cad",
+      "notes": "Confirm battery count and v6 component CG"
+    },
+    {
+      "csv_line": 6,
+      "component_id": "battery_3",
+      "label": "Battery 3 (CSV line 6)",
+      "mass_lbs": 30.865,
+      "cg_x_in": 0.0,
+      "cg_y_in": 40.05,
+      "cg_z_in": 9.1,
+      "source": "cad",
+      "notes": "Confirm battery count and v6 component CG"
+    },
+    {
+      "csv_line": 7,
+      "component_id": "motor_port",
+      "label": "Port motor assembly (CSV line 7)",
+      "mass_lbs": 3.991,
+      "cg_x_in": -3.91,
+      "cg_y_in": 40.198,
+      "cg_z_in": 4.364,
+      "source": "cad",
+      "notes": "Include propeller strut and mounts unless listed separately"
+    },
+    {
+      "csv_line": 8,
+      "component_id": "motor_starboard",
+      "label": "Starboard motor assembly (CSV line 8)",
+      "mass_lbs": 3.991,
+      "cg_x_in": 3.909,
+      "cg_y_in": 40.189,
+      "cg_z_in": 4.364,
+      "source": "cad",
+      "notes": "Include propeller strut and mounts unless listed separately"
+    },
+    {
+      "csv_line": 9,
+      "component_id": "motor_mount_port",
+      "label": "Motor Mount Port (CSV line 9)",
+      "mass_lbs": 1.0,
+      "cg_x_in": -3.91,
+      "cg_y_in": 40.198,
+      "cg_z_in": 4.364,
+      "source": "cad",
+      "notes": "notes"
+    },
+    {
+      "csv_line": 10,
+      "component_id": "motor_mount_starboard",
+      "label": "Motor Mount Starboard (CSV line 10)",
+      "mass_lbs": 1.0,
+      "cg_x_in": 3.909,
+      "cg_y_in": 40.189,
+      "cg_z_in": 4.364,
+      "source": "cad",
+      "notes": "notes"
+    },
+    {
+      "csv_line": 11,
+      "component_id": "electronics_box",
+      "label": "Electronics Box (CSV line 11)",
+      "mass_lbs": 5.0,
+      "cg_x_in": 0.112,
+      "cg_y_in": 51.088,
+      "cg_z_in": 4.051,
+      "source": "cad",
+      "notes": "Empty enclosure; list contents separately"
+    },
+    {
+      "csv_line": 12,
+      "component_id": "HV_harness",
+      "label": "High Voltage Harness (CSV line 12)",
+      "mass_lbs": 7.0,
+      "cg_x_in": 0.0,
+      "cg_y_in": 19.301,
+      "cg_z_in": 8.325,
+      "source": "cad",
+      "notes": "Exclude components counted in other rows"
+    },
+    {
+      "csv_line": 14,
+      "component_id": "payload_front_port",
+      "label": "Front payload (CSV line 14)",
+      "mass_lbs": 15.0,
+      "cg_x_in": -3.262,
+      "cg_y_in": 49.984,
+      "cg_z_in": 2.243,
+      "source": "cad",
+      "notes": "Exclude equipment already listed"
+    },
+    {
+      "csv_line": 15,
+      "component_id": "payload_front_starboard",
+      "label": "Front payload (CSV line 15)",
+      "mass_lbs": 15.0,
+      "cg_x_in": 3.262,
+      "cg_y_in": 49.984,
+      "cg_z_in": 2.243,
+      "source": "cad",
+      "notes": "Exclude equipment already listed"
+    },
+    {
+      "csv_line": 16,
+      "component_id": "water_pump",
+      "label": "Water Pump (CSV line 16)",
+      "mass_lbs": 1.0,
+      "cg_x_in": 0.0,
+      "cg_y_in": 40.198,
+      "cg_z_in": 4.364,
+      "source": "cad",
+      "notes": "notes"
+    }
+  ],
+  "excluded_blank_components": [
+    {
+      "csv_line": 3,
+      "component_id": "hull_cover",
+      "component": "Cover for the Hull",
+      "mass_lbs": "",
+      "cg_x_in": "",
+      "cg_y_in": "",
+      "cg_z_in": "",
+      "source": "",
+      "notes": "platic top"
+    },
+    {
+      "csv_line": 13,
+      "component_id": "sensor_tower",
+      "component": "Sensor tower and sensors",
+      "mass_lbs": "",
+      "cg_x_in": "",
+      "cg_y_in": "",
+      "cg_z_in": "",
+      "source": "",
+      "notes": ""
+    }
+  ],
+  "duplicate_ids": [],
+  "assumptions": [
+    "Water density 998.2 kg/m\u00b3.",
+    "Loading CSV: X transverse; Y forward from transom; Z above aft keel. Naval X = CAD Y; naval Y = -CAD X; Z unchanged. Confirm against the reviewed geometry.",
+    "Dry interior; artificial cap at 12-inch rim. No additional tube or appendage buoyancy. Invalid when rim immersed.",
+    "Every filled CSV row is included independently; repeated component IDs are separate rows.",
+    "Blank component rows excluded by explicit partial-loading opt-in.",
+    "Static equilibrium and initial GM only; no speed, planing, waves or large-angle stability calculation."
+  ],
+  "geometry": {
+    "source": "hull/geometry/v7-2026-11-24/V5 MAIN - hull.step",
+    "source_sha256": "dd6885bf6a2e19567c4e6396b2b4a6bcbbc6f7e9ce57bdb7ac0461ccf487f543",
+    "stl_sha256": "0a175a0d9307a8151c324294b85f93cab0d19f0d5bc82cb3e29014b3d12794e1",
+    "axes": "Naval X = CAD Y; naval Y = -CAD X; Z up; metres, full scale.",
+    "source_valid": true,
+    "exterior_face_indices": [
+      8,
+      9,
+      10,
+      53,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "cap": "Outer wire of planar rim face 22, at CAD Z=12 inches",
+    "face_audit": [
+      {
+        "index": 0,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 67422.55824951934,
+        "centroid_mm": [
+          228.84296203344894,
+          484.1841795421255,
+          196.9084287161298
+        ],
+        "bounds_mm": [
+          [
+            203.6207492709897,
+            331.46999989953633,
+            76.51782918007048
+          ],
+          [
+            251.81429494864597,
+            637.540000100134,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 1,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 2881.0525120952875,
+        "centroid_mm": [
+          190.4985949734615,
+          475.26088910931344,
+          78.43470106041987
+        ],
+        "bounds_mm": [
+          [
+            180.3642543907751,
+            331.46999989460903,
+            77.3234674261683
+          ],
+          [
+            203.956770500898,
+            637.5400000999999,
+            79.34229496775978
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 70396.20091284276,
+        "centroid_mm": [
+          228.8165501375316,
+          164.68204067753683,
+          196.6255324369535
+        ],
+        "bounds_mm": [
+          [
+            203.16156427899085,
+            6.349711479265954,
+            77.3010566469844
+          ],
+          [
+            251.83350914738898,
+            325.1200001,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 3,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 3329.4104099744454,
+        "centroid_mm": [
+          189.96418455151633,
+          139.07943626127152,
+          78.48119681957752
+        ],
+        "bounds_mm": [
+          [
+            179.56784811263898,
+            6.34348519466354,
+            77.301079750486
+          ],
+          [
+            203.79584086030505,
+            325.1200001000006,
+            79.39304774890829
+          ]
+        ]
+      },
+      {
+        "index": 4,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 67422.56466847257,
+        "centroid_mm": [
+          -228.84296192113155,
+          484.18416444339414,
+          196.90842817293765
+        ],
+        "bounds_mm": [
+          [
+            -251.814294954007,
+            331.46997175281746,
+            76.51782906939938
+          ],
+          [
+            -203.62074922540648,
+            637.540000102734,
+            304.800000123646
+          ]
+        ]
+      },
+      {
+        "index": 5,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 2881.052512142335,
+        "centroid_mm": [
+          -190.49859497330198,
+          475.2608891119738,
+          78.43470106043411
+        ],
+        "bounds_mm": [
+          [
+            -203.95677050089853,
+            331.46999989460903,
+            77.3234674261683
+          ],
+          [
+            -180.364254390776,
+            637.5400001000005,
+            79.3422949677598
+          ]
+        ]
+      },
+      {
+        "index": 6,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 70396.20091783223,
+        "centroid_mm": [
+          -228.81655005784134,
+          164.68203965621737,
+          196.62553206154217
+        ],
+        "bounds_mm": [
+          [
+            -251.83350914738898,
+            6.349859350325837,
+            77.30087395266831
+          ],
+          [
+            -203.1615642789919,
+            325.120000104133,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 7,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 3329.4068627862985,
+        "centroid_mm": [
+          -189.96418288346126,
+          139.07957767161042,
+          78.48119696388754
+        ],
+        "bounds_mm": [
+          [
+            -203.79584086030493,
+            6.34348519681573,
+            77.30107976352677
+          ],
+          [
+            -179.567847389251,
+            325.1200001,
+            79.3930477489093
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 213213.58489795186,
+        "centroid_mm": [
+          206.53022054079986,
+          823.2145087522246,
+          112.07297449404943
+        ],
+        "bounds_mm": [
+          [
+            7.79964757399963,
+            -1.0000000577489871e-07,
+            45.453508986341454
+          ],
+          [
+            230.28237274106527,
+            1814.17516848903,
+            172.72000010010925
+          ]
+        ]
+      },
+      {
+        "index": 9,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 62800.02147812539,
+        "centroid_mm": [
+          1.5009953822139482e-15,
+          0.0,
+          100.65093597520759
+        ],
+        "bounds_mm": [
+          [
+            -230.251327723889,
+            0.0,
+            2.4559744845572514e-14
+          ],
+          [
+            230.251327723889,
+            0.0,
+            172.72000000000003
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 213215.50285606243,
+        "centroid_mm": [
+          -206.53036420175567,
+          823.2190875156582,
+          112.07291934729288
+        ],
+        "bounds_mm": [
+          [
+            -230.28237272791932,
+            -1.0000005551115123e-07,
+            45.45350898634147
+          ],
+          [
+            -7.79964757399963,
+            1814.17516848903,
+            172.720000100013
+          ]
+        ]
+      },
+      {
+        "index": 11,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 15166.71250829723,
+        "centroid_mm": [
+          12.7,
+          1503.4263736372436,
+          91.54034121391896
+        ],
+        "bounds_mm": [
+          [
+            12.699999899999645,
+            1117.5999998999998,
+            13.1396965072758
+          ],
+          [
+            12.7000001000021,
+            1796.48949070368,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 12,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 15159.795554252647,
+        "centroid_mm": [
+          -12.700000000000275,
+          1503.3008471784683,
+          91.46968781280735
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000012,
+            1117.5999998999998,
+            13.139696507275902
+          ],
+          [
+            -12.699999900000016,
+            1796.48949070368,
+            304.80000021554685
+          ]
+        ]
+      },
+      {
+        "index": 13,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 127224.54091942825,
+        "centroid_mm": [
+          -96.77702360632681,
+          1027.6517526624132,
+          34.90158775938578
+        ],
+        "bounds_mm": [
+          [
+            -177.54867277357636,
+            643.8899999,
+            9.69228386814086
+          ],
+          [
+            -7.135657372710702,
+            1416.0500001,
+            61.3441282312695
+          ]
+        ]
+      },
+      {
+        "index": 14,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 127224.53963097588,
+        "centroid_mm": [
+          96.77702465136002,
+          1027.6517479827862,
+          34.90158779021528
+        ],
+        "bounds_mm": [
+          [
+            7.13565816257736,
+            643.8899998999993,
+            9.692283868136316
+          ],
+          [
+            177.54867277344545,
+            1416.0500001,
+            61.343848317963705
+          ]
+        ]
+      },
+      {
+        "index": 15,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 7597.611007046728,
+        "centroid_mm": [
+          -9.471289275158192e-14,
+          1266.9901590295206,
+          38.4874567098538
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000002,
+            1117.5999998999998,
+            32.01826741349696
+          ],
+          [
+            12.700000099999999,
+            1416.0500001,
+            49.92575558420039
+          ]
+        ]
+      },
+      {
+        "index": 16,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 22658.202653561377,
+        "centroid_mm": [
+          -1.6720506407837352e-11,
+          1422.4,
+          279.55986658577393
+        ],
+        "bounds_mm": [
+          [
+            -227.19899358060098,
+            1422.3999999,
+            253.99999989971502
+          ],
+          [
+            227.19899358060098,
+            1422.4000001000002,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 17,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 21.362883209995314,
+        "centroid_mm": [
+          -1.002981598837468e-13,
+          1416.05,
+          50.346284681247354
+        ],
+        "bounds_mm": [
+          [
+            -12.7000000000002,
+            1416.05,
+            49.9257554842002
+          ],
+          [
+            12.7,
+            1416.05,
+            50.7668138782946
+          ]
+        ]
+      },
+      {
+        "index": 18,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 24998.13086898184,
+        "centroid_mm": [
+          4.289372143946148e-08,
+          637.54,
+          279.59540696326263
+        ],
+        "bounds_mm": [
+          [
+            -251.80478144419098,
+            637.5399999,
+            253.99968989201838
+          ],
+          [
+            251.80479935202996,
+            637.5400000999999,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 19,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 24998.032158659273,
+        "centroid_mm": [
+          3.833573325095812e-08,
+          643.89,
+          279.59543263941947
+        ],
+        "bounds_mm": [
+          [
+            -251.80472627987697,
+            643.8899999,
+            253.99999989999995
+          ],
+          [
+            251.80472415121304,
+            643.8900001,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 20,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 119732.45064413472,
+        "centroid_mm": [
+          -1.778177048127485e-05,
+          331.46999999999997,
+          175.8135240436331
+        ],
+        "bounds_mm": [
+          [
+            -251.81448987890502,
+            331.46999989999927,
+            9.7707964935654
+          ],
+          [
+            251.81448738139795,
+            331.47000010000056,
+            304.800000123646
+          ]
+        ]
+      },
+      {
+        "index": 21,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 119732.26845091168,
+        "centroid_mm": [
+          -1.0265600566989183e-05,
+          325.12,
+          175.81502045635386
+        ],
+        "bounds_mm": [
+          [
+            -251.814637833403,
+            325.1199998999994,
+            9.773905566312239
+          ],
+          [
+            251.81478752310394,
+            325.12000010000065,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 22,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 37648.44051709297,
+        "centroid_mm": [
+          0.04581097310437787,
+          831.241502093927,
+          304.8
+        ],
+        "bounds_mm": [
+          [
+            -258.32579848926605,
+            -1e-07,
+            304.7999998999993
+          ],
+          [
+            258.3257984892661,
+            1828.8000001,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 23,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 52245.10501017489,
+        "centroid_mm": [
+          -95.06509344303724,
+          484.5196662168273,
+          32.06369018561396
+        ],
+        "bounds_mm": [
+          [
+            -177.53962393525802,
+            331.46999989999995,
+            9.680664643478632
+          ],
+          [
+            -12.6999999,
+            637.540000162919,
+            54.112239637704405
+          ]
+        ]
+      },
+      {
+        "index": 24,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 52245.10502115098,
+        "centroid_mm": [
+          95.06509342047802,
+          484.51966624668125,
+          32.063690183522716
+        ],
+        "bounds_mm": [
+          [
+            12.69999989999997,
+            331.469999899618,
+            9.680664644190674
+          ],
+          [
+            177.5391970881287,
+            637.5400000999999,
+            54.11213706463053
+          ]
+        ]
+      },
+      {
+        "index": 25,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 7774.178437204559,
+        "centroid_mm": [
+          -7.462854608481858e-14,
+          484.50499690905065,
+          28.56023901738444
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000002,
+            331.46999989999995,
+            28.537468316492745
+          ],
+          [
+            12.700000099999999,
+            637.5400005550571,
+            28.6154587211257
+          ]
+        ]
+      },
+      {
+        "index": 26,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 11471.834226491816,
+        "centroid_mm": [
+          12.699999999999998,
+          635.6749378250986,
+          19.270862977346578
+        ],
+        "bounds_mm": [
+          [
+            12.699999899982101,
+            331.46999989999995,
+            9.680664644190674
+          ],
+          [
+            12.700000099999999,
+            939.8000001000004,
+            29.4971999706325
+          ]
+        ]
+      },
+      {
+        "index": 27,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 11471.768974769384,
+        "centroid_mm": [
+          -12.700000000000168,
+          635.6740678308415,
+          19.269676843334388
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000002,
+            331.46999989999995,
+            9.680664643478632
+          ],
+          [
+            -12.6999999,
+            939.800000100012,
+            29.497199970569117
+          ]
+        ]
+      },
+      {
+        "index": 28,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 7774.172368350614,
+        "centroid_mm": [
+          -179.04008959782166,
+          484.5048412611964,
+          66.7181314628783
+        ],
+        "bounds_mm": [
+          [
+            -180.70341903827497,
+            331.46999989460903,
+            54.1074601710836
+          ],
+          [
+            -177.472347437627,
+            637.540000162919,
+            79.34229927987221
+          ]
+        ]
+      },
+      {
+        "index": 29,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 7774.172371275519,
+        "centroid_mm": [
+          179.0400895978517,
+          484.50484131872804,
+          66.71813146287089
+        ],
+        "bounds_mm": [
+          [
+            177.472347437541,
+            331.46999989460903,
+            54.1074601710749
+          ],
+          [
+            180.703419038276,
+            637.5400000999999,
+            79.34229927987231
+          ]
+        ]
+      },
+      {
+        "index": 30,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 166367.5682770027,
+        "centroid_mm": [
+          -227.16357718502817,
+          1031.039066789367,
+          193.93596923346934
+        ],
+        "bounds_mm": [
+          [
+            -251.8361613037238,
+            643.8899999,
+            74.21895220333
+          ],
+          [
+            -190.713566503204,
+            1422.4000001000002,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 31,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 166334.32476857997,
+        "centroid_mm": [
+          227.1633916862101,
+          1030.9434724973878,
+          193.9046093456183
+        ],
+        "bounds_mm": [
+          [
+            190.713566503204,
+            643.8899998995149,
+            77.29897729537436
+          ],
+          [
+            251.83473360453638,
+            1416.0500001,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 32,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 7516.170043728719,
+        "centroid_mm": [
+          -7.64623232442495e-14,
+          791.845649519448,
+          28.842888829613663
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000002,
+            643.8899999,
+            28.548462317023997
+          ],
+          [
+            12.700000099999999,
+            939.8000001000004,
+            29.49719997056912
+          ]
+        ]
+      },
+      {
+        "index": 33,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 19637.28565807619,
+        "centroid_mm": [
+          -178.17549065168856,
+          1030.415306064343,
+          67.1326710721636
+        ],
+        "bounds_mm": [
+          [
+            -180.71782795459,
+            643.889856720648,
+            54.07919578495063
+          ],
+          [
+            -166.834360265392,
+            1416.0500001,
+            86.96590694826268
+          ]
+        ]
+      },
+      {
+        "index": 34,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 18252.091462996752,
+        "centroid_mm": [
+          -191.2040975202903,
+          1032.7236558709697,
+          78.74459657054896
+        ],
+        "bounds_mm": [
+          [
+            -203.9613891715991,
+            643.0302949608165,
+            77.27933090500153
+          ],
+          [
+            -167.11380688653023,
+            1416.0500001,
+            86.97384439772536
+          ]
+        ]
+      },
+      {
+        "index": 35,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 19637.29698156555,
+        "centroid_mm": [
+          178.17549089359028,
+          1030.4150831803995,
+          67.13266840813868
+        ],
+        "bounds_mm": [
+          [
+            166.834356636391,
+            643.889251459782,
+            54.079353944284286
+          ],
+          [
+            180.71776475455312,
+            1416.0500001,
+            86.96590694826268
+          ]
+        ]
+      },
+      {
+        "index": 36,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 18252.091464093905,
+        "centroid_mm": [
+          191.20409751960068,
+          1032.7236558939376,
+          78.74459657099693
+        ],
+        "bounds_mm": [
+          [
+            167.1138068865302,
+            643.030294960817,
+            77.2793309050015
+          ],
+          [
+            203.9613891715991,
+            1416.0500001,
+            86.97384439772532
+          ]
+        ]
+      },
+      {
+        "index": 37,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 45.333134949546874,
+        "centroid_mm": [
+          -227.19899344103,
+          1418.182820813191,
+          300.07649533728704
+        ],
+        "bounds_mm": [
+          [
+            -227.19899354103,
+            1416.0499998999999,
+            290.739607683358
+          ],
+          [
+            -227.19899334103002,
+            1422.4000001000002,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 38,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 23916.239019608634,
+        "centroid_mm": [
+          0.15479010545749006,
+          1416.0499999999997,
+          272.9589432203942
+        ],
+        "bounds_mm": [
+          [
+            -227.19899354103,
+            1416.0499998999999,
+            30.858069150145898
+          ],
+          [
+            229.53587402139797,
+            1416.0500001,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 39,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 70842.93964066263,
+        "centroid_mm": [
+          -128.1826600821377,
+          1589.3092028504698,
+          218.68131741020196
+        ],
+        "bounds_mm": [
+          [
+            -227.19899358060098,
+            1422.3999999,
+            86.0164838545961
+          ],
+          [
+            -12.699997167751501,
+            1796.48948899692,
+            304.80000021554685
+          ]
+        ]
+      },
+      {
+        "index": 40,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 33470.34972991287,
+        "centroid_mm": [
+          -66.30194576230423,
+          1550.4049784149854,
+          79.31636666500079
+        ],
+        "bounds_mm": [
+          [
+            -165.555409929983,
+            1422.39964008877,
+            31.6858906593938
+          ],
+          [
+            -12.6999998999924,
+            1782.40092696406,
+            170.00995561338
+          ]
+        ]
+      },
+      {
+        "index": 41,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 33470.41746622542,
+        "centroid_mm": [
+          66.30196900634456,
+          1550.4051998166663,
+          79.31649179773717
+        ],
+        "bounds_mm": [
+          [
+            12.69999989999963,
+            1422.399993539709,
+            31.685890659393802
+          ],
+          [
+            165.555373800489,
+            1782.40092696404,
+            170.00995561337
+          ]
+        ]
+      },
+      {
+        "index": 42,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 70842.93964140984,
+        "centroid_mm": [
+          128.1826600821584,
+          1589.3092028504427,
+          218.68131741064437
+        ],
+        "bounds_mm": [
+          [
+            12.699997167751501,
+            1422.3999999,
+            86.0164838545961
+          ],
+          [
+            227.19899358060098,
+            1796.48948899692,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 43,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 9775.244192345488,
+        "centroid_mm": [
+          2.59935424614751e-14,
+          1605.1212486510178,
+          106.41514884048775
+        ],
+        "bounds_mm": [
+          [
+            -12.700000100000299,
+            1422.3999999,
+            50.7668137782945
+          ],
+          [
+            12.700000100000045,
+            1778.0000001,
+            188.881193043422
+          ]
+        ]
+      },
+      {
+        "index": 44,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 10236.231662694736,
+        "centroid_mm": [
+          -95.44314339918022,
+          1603.9063146625983,
+          124.62123387300451
+        ],
+        "bounds_mm": [
+          [
+            -165.74076268085454,
+            1422.39964008877,
+            62.234747634140604
+          ],
+          [
+            -12.6999998999921,
+            1782.40092696406,
+            194.26645425840798
+          ]
+        ]
+      },
+      {
+        "index": 45,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 5859.095216111085,
+        "centroid_mm": [
+          -120.28886048406859,
+          1567.1153764077737,
+          125.55531153703747
+        ],
+        "bounds_mm": [
+          [
+            -189.235484247323,
+            1422.3999999,
+            86.0164838545961
+          ],
+          [
+            -16.1184679930611,
+            1786.5163717836601,
+            197.21832541358498
+          ]
+        ]
+      },
+      {
+        "index": 46,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 10236.231662597631,
+        "centroid_mm": [
+          95.44314339891018,
+          1603.9063146632163,
+          124.62123387331545
+        ],
+        "bounds_mm": [
+          [
+            12.6999998999921,
+            1422.399993539709,
+            62.23479911314779
+          ],
+          [
+            165.74076268177356,
+            1782.40092696406,
+            194.26645425840798
+          ]
+        ]
+      },
+      {
+        "index": 47,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 5859.095218468089,
+        "centroid_mm": [
+          120.28886050153358,
+          1567.1153763489588,
+          125.55531152185355
+        ],
+        "bounds_mm": [
+          [
+            16.1184679930611,
+            1422.3999999,
+            86.0164838545961
+          ],
+          [
+            189.235484247323,
+            1786.5163717836592,
+            197.21832541358458
+          ]
+        ]
+      },
+      {
+        "index": 48,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 119716.87181043328,
+        "centroid_mm": [
+          -5.346212734686586e-06,
+          6.35,
+          175.90927509832312
+        ],
+        "bounds_mm": [
+          [
+            -251.83350914738898,
+            6.34348519466354,
+            9.972585117614852
+          ],
+          [
+            251.83350914738898,
+            6.3554727962138875,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 49,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4.351578783532236,
+        "centroid_mm": [
+          -6.35,
+          1806.4190807175821,
+          297.01686939769235
+        ],
+        "bounds_mm": [
+          [
+            -6.350000100000121,
+            1806.29474520184,
+            282.187552248883
+          ],
+          [
+            -6.34999989999982,
+            1806.6539345394299,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 50,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 126.69799141289735,
+        "centroid_mm": [
+          -8.39756885657069,
+          1803.2610926276725,
+          297.5300788573035
+        ],
+        "bounds_mm": [
+          [
+            -12.699892900764299,
+            1796.48965603372,
+            282.187552248883
+          ],
+          [
+            -6.34999989999069,
+            1806.6539345394299,
+            304.82195714471175
+          ]
+        ]
+      },
+      {
+        "index": 51,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4.3515787835362785,
+        "centroid_mm": [
+          6.35,
+          1806.4190807175821,
+          297.0168693976851
+        ],
+        "bounds_mm": [
+          [
+            6.34999989999993,
+            1806.29474520184,
+            282.187552248862
+          ],
+          [
+            6.350000100000121,
+            1806.6539345394299,
+            304.80000010000003
+          ]
+        ]
+      },
+      {
+        "index": 52,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 126.69799141339415,
+        "centroid_mm": [
+          8.39756885658669,
+          1803.2610926276448,
+          297.5300788572815
+        ],
+        "bounds_mm": [
+          [
+            6.3499998999862,
+            1796.48965603371,
+            282.187552248862
+          ],
+          [
+            12.699892900776,
+            1806.6539345394299,
+            304.82195714471175
+          ]
+        ]
+      },
+      {
+        "index": 53,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 64531.26681702546,
+        "centroid_mm": [
+          -9.020071011237349e-16,
+          0.0,
+          240.02492348471242
+        ],
+        "bounds_mm": [
+          [
+            -258.325798389266,
+            0.0,
+            172.72
+          ],
+          [
+            258.3257983892661,
+            0.0,
+            304.8000000000001
+          ]
+        ]
+      },
+      {
+        "index": 54,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 54365.15148555099,
+        "centroid_mm": [
+          -95.03882829468448,
+          165.76446209231858,
+          32.0433422245528
+        ],
+        "bounds_mm": [
+          [
+            -177.47118188095,
+            6.349999899999999,
+            9.510990354384269
+          ],
+          [
+            -10.975804003635727,
+            325.120000100024,
+            54.14262354843547
+          ]
+        ]
+      },
+      {
+        "index": 55,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 54365.15148681645,
+        "centroid_mm": [
+          95.03882829664933,
+          165.76446209603125,
+          32.04334222507834
+        ],
+        "bounds_mm": [
+          [
+            10.975804003635727,
+            6.34999989999986,
+            9.510990354384276
+          ],
+          [
+            177.470480301908,
+            325.1200001,
+            54.142623548435196
+          ]
+        ]
+      },
+      {
+        "index": 56,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2944.337699237193,
+        "centroid_mm": [
+          -5.898059818320892e-16,
+          1777.9999999999998,
+          246.84059647170952
+        ],
+        "bounds_mm": [
+          [
+            -12.7000000000003,
+            1777.9999999999998,
+            188.88119294341902
+          ],
+          [
+            12.700000000000045,
+            1778.0,
+            304.8
+          ]
+        ]
+      },
+      {
+        "index": 57,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 8096.759313159142,
+        "centroid_mm": [
+          2.028817112210197e-15,
+          165.7349972704,
+          28.703694096258086
+        ],
+        "bounds_mm": [
+          [
+            -12.700000100000045,
+            6.34999990000008,
+            28.61826206281308
+          ],
+          [
+            12.700000100000045,
+            325.1200001096241,
+            28.798961792209703
+          ]
+        ]
+      },
+      {
+        "index": 58,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 6004.176423878624,
+        "centroid_mm": [
+          12.699999999999998,
+          165.76059253939462,
+          19.285736114666104
+        ],
+        "bounds_mm": [
+          [
+            12.6999998999999,
+            6.34999989999986,
+            9.773905566312239
+          ],
+          [
+            12.700000099999999,
+            325.1200001096241,
+            28.798961792209703
+          ]
+        ]
+      },
+      {
+        "index": 59,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 6004.176422339063,
+        "centroid_mm": [
+          -12.70000000000011,
+          165.7605925233285,
+          19.285736112226573
+        ],
+        "bounds_mm": [
+          [
+            -12.7000001000001,
+            6.34999990000008,
+            9.773905566312282
+          ],
+          [
+            -12.6999999,
+            325.1200001096241,
+            28.798961792209703
+          ]
+        ]
+      },
+      {
+        "index": 60,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 123.01706906641844,
+        "centroid_mm": [
+          8.399894645539712,
+          1803.1294320571285,
+          297.545472978416
+        ],
+        "bounds_mm": [
+          [
+            6.3499998999862,
+            1796.4896560337095,
+            282.187552248862
+          ],
+          [
+            12.699892900774891,
+            1806.2947454018602,
+            304.80000010002203
+          ]
+        ]
+      },
+      {
+        "index": 61,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 123.01706906633876,
+        "centroid_mm": [
+          -8.3998946455405,
+          1803.1294320571274,
+          297.5454740488418
+        ],
+        "bounds_mm": [
+          [
+            -12.699892900762663,
+            1796.4896560337284,
+            282.187552248883
+          ],
+          [
+            -6.34999989999069,
+            1806.2947454018502,
+            304.800000100011
+          ]
+        ]
+      },
+      {
+        "index": 62,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 8096.803215053883,
+        "centroid_mm": [
+          -178.7011339287452,
+          165.73425158206496,
+          66.73389775697085
+        ],
+        "bounds_mm": [
+          [
+            -180.35279188040698,
+            6.348570297824679,
+            54.09112399429289
+          ],
+          [
+            -177.33790093022301,
+            325.1200001,
+            79.39304797121399
+          ]
+        ]
+      },
+      {
+        "index": 63,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 261.3543504177197,
+        "centroid_mm": [
+          -14.529687865263396,
+          1784.013188267179,
+          183.78448235193454
+        ],
+        "bounds_mm": [
+          [
+            -16.4095296459609,
+            1775.8418365808598,
+            170.009955413377
+          ],
+          [
+            -12.6999998999996,
+            1791.68870980045,
+            197.21832538851098
+          ]
+        ]
+      },
+      {
+        "index": 64,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 8096.803214883505,
+        "centroid_mm": [
+          178.70113392875044,
+          165.73425158541997,
+          66.73389775697069
+        ],
+        "bounds_mm": [
+          [
+            177.33790093022301,
+            6.34857030453404,
+            54.09112399429289
+          ],
+          [
+            180.35279188040698,
+            325.1200001,
+            79.39304797121399
+          ]
+        ]
+      },
+      {
+        "index": 65,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 261.35435041772143,
+        "centroid_mm": [
+          14.529687865263377,
+          1784.013188267179,
+          183.7844823519344
+        ],
+        "bounds_mm": [
+          [
+            12.6999998999996,
+            1775.8418365808598,
+            170.009955413377
+          ],
+          [
+            16.4095296459609,
+            1791.68870980045,
+            197.21832538851098
+          ]
+        ]
+      },
+      {
+        "index": 66,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 43203.156225738305,
+        "centroid_mm": [
+          -176.97866053581595,
+          855.862740313797,
+          55.74013629818583
+        ],
+        "bounds_mm": [
+          [
+            -203.200000121962,
+            -1.0000000002775557e-07,
+            45.45350897452028
+          ],
+          [
+            9.999984711038738e-08,
+            1828.8000001,
+            177.80000009999986
+          ]
+        ]
+      },
+      {
+        "index": 67,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 43203.156225738945,
+        "centroid_mm": [
+          176.97866053581566,
+          855.8627403138009,
+          55.74013629818589
+        ],
+        "bounds_mm": [
+          [
+            -9.999984711038738e-08,
+            -1e-07,
+            45.45350897452028
+          ],
+          [
+            203.200000121962,
+            1828.8000001,
+            177.80000009999986
+          ]
+        ]
+      },
+      {
+        "index": 68,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 300137.1916830587,
+        "centroid_mm": [
+          84.79572100830885,
+          820.197816857235,
+          31.63737239568612
+        ],
+        "bounds_mm": [
+          [
+            -1.0000036948222259e-07,
+            -9.999997246646898e-08,
+            -1.0000010234868508e-07
+          ],
+          [
+            177.89665481198745,
+            1810.39911310919,
+            172.8694972907969
+          ]
+        ]
+      },
+      {
+        "index": 69,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 300137.19168305834,
+        "centroid_mm": [
+          -84.79572100830893,
+          820.1978168572356,
+          31.63737239568615
+        ],
+        "bounds_mm": [
+          [
+            -177.89665481198745,
+            -9.999997246646898e-08,
+            -1.0000010234868508e-07
+          ],
+          [
+            1.000000138777878e-07,
+            1810.39911310919,
+            172.8694972907969
+          ]
+        ]
+      },
+      {
+        "index": 70,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 253819.42793744124,
+        "centroid_mm": [
+          -212.64104073151634,
+          933.908443483173,
+          238.8672013057382
+        ],
+        "bounds_mm": [
+          [
+            -258.32579848926605,
+            -1.0000001998562736e-07,
+            172.71999026978264
+          ],
+          [
+            9.999980176463573e-08,
+            1828.8000000999996,
+            304.8000001000001
+          ]
+        ]
+      },
+      {
+        "index": 71,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 253820.97897081389,
+        "centroid_mm": [
+          212.64108964640627,
+          933.9110408915772,
+          238.8662918885141
+        ],
+        "bounds_mm": [
+          [
+            -9.999980176463573e-08,
+            -1.0000001998562736e-07,
+            172.71999026978264
+          ],
+          [
+            258.32579848926605,
+            1828.8000000999996,
+            304.8000001000001
+          ]
+        ]
+      },
+      {
+        "index": 72,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1145.602551495355,
+        "centroid_mm": [
+          -222.3218100172425,
+          640.7148198131396,
+          165.64020991406036
+        ],
+        "bounds_mm": [
+          [
+            -240.44486773558,
+            637.5396395262791,
+            77.3317471201673
+          ],
+          [
+            -203.95609100849,
+            643.890047753809,
+            254.00000541640597
+          ]
+        ]
+      },
+      {
+        "index": 73,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3053.631703048431,
+        "centroid_mm": [
+          -3.15430300915864e-13,
+          640.7150474105345,
+          254.0
+        ],
+        "bounds_mm": [
+          [
+            -240.444892364632,
+            637.54,
+            253.99999999999994
+          ],
+          [
+            240.444892344865,
+            643.890047661434,
+            254.00000000000006
+          ]
+        ]
+      },
+      {
+        "index": 74,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1145.5376311377522,
+        "centroid_mm": [
+          222.32181003778754,
+          640.7150474105345,
+          165.64020991874347
+        ],
+        "bounds_mm": [
+          [
+            203.95609100849,
+            637.5396395262801,
+            77.3317471201673
+          ],
+          [
+            240.44486771334,
+            643.890047761434,
+            254.00000541725598
+          ]
+        ]
+      },
+      {
+        "index": 75,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 148.218737787118,
+        "centroid_mm": [
+          192.32701573584873,
+          640.7148198131403,
+          78.27969881321324
+        ],
+        "bounds_mm": [
+          [
+            180.7048228868251,
+            637.5396395262801,
+            77.3316273712854
+          ],
+          [
+            203.957065824355,
+            643.8900001000005,
+            79.31397415150309
+          ]
+        ]
+      },
+      {
+        "index": 76,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 161.31204689694485,
+        "centroid_mm": [
+          179.1227039367241,
+          640.7151832404448,
+          66.71318031176834
+        ],
+        "bounds_mm": [
+          [
+            177.53887154218,
+            637.53969835906,
+            54.1120262927312
+          ],
+          [
+            180.70575863984698,
+            643.8900173044666,
+            79.3141604314468
+          ]
+        ]
+      },
+      {
+        "index": 77,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1084.2043545120036,
+        "centroid_mm": [
+          95.07133400623736,
+          640.7148750000006,
+          32.08819299695023
+        ],
+        "bounds_mm": [
+          [
+            12.699999899981925,
+            637.539749900001,
+            9.690068699767098
+          ],
+          [
+            177.53958951088597,
+            643.8900001042989,
+            54.11213706463053
+          ]
+        ]
+      },
+      {
+        "index": 78,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 161.29000000000184,
+        "centroid_mm": [
+          -1.0016293350290084e-13,
+          640.715,
+          28.548462417024
+        ],
+        "bounds_mm": [
+          [
+            -12.7000000000002,
+            637.54,
+            28.5459656268757
+          ],
+          [
+            12.7,
+            643.89,
+            28.548462417028
+          ]
+        ]
+      },
+      {
+        "index": 79,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1084.1617527618466,
+        "centroid_mm": [
+          -95.07134052217181,
+          640.7149999619756,
+          32.088194733142075
+        ],
+        "bounds_mm": [
+          [
+            -177.540088331867,
+            637.5397499,
+            9.69006869976803
+          ],
+          [
+            -12.699999900000101,
+            643.8900001,
+            54.112239637704405
+          ]
+        ]
+      },
+      {
+        "index": 80,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 161.3003083834794,
+        "centroid_mm": [
+          -179.12267297515734,
+          640.7149010586845,
+          66.71293372924848
+        ],
+        "bounds_mm": [
+          [
+            -180.70575863984698,
+            637.5396982430161,
+            54.112039899744694
+          ],
+          [
+            -177.538902010374,
+            643.8900122979284,
+            79.3141604314468
+          ]
+        ]
+      },
+      {
+        "index": 81,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 148.2173673194304,
+        "centroid_mm": [
+          -192.32701573567024,
+          640.714849171508,
+          78.27969881192848
+        ],
+        "bounds_mm": [
+          [
+            -203.957065824356,
+            637.5396395262791,
+            77.33162737128545
+          ],
+          [
+            -180.70482543985153,
+            643.8900001,
+            79.31397383093383
+          ]
+        ]
+      },
+      {
+        "index": 82,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1083.0693500713624,
+        "centroid_mm": [
+          -204.1347585207236,
+          1419.2250000000001,
+          169.98579413679172
+        ],
+        "bounds_mm": [
+          [
+            -218.77716409795298,
+            1416.0499998999999,
+            86.0164838545961
+          ],
+          [
+            -189.235484047321,
+            1422.4000001000002,
+            254.0000001
+          ]
+        ]
+      },
+      {
+        "index": 83,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2778.4651021442323,
+        "centroid_mm": [
+          2.6645352591003753e-15,
+          1419.22499442283,
+          254.0
+        ],
+        "bounds_mm": [
+          [
+            -218.77716399795298,
+            1416.05,
+            254.0
+          ],
+          [
+            218.77716399795298,
+            1422.4,
+            254.0
+          ]
+        ]
+      },
+      {
+        "index": 84,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 1083.067447565199,
+        "centroid_mm": [
+          204.13475852741476,
+          1419.2249944228302,
+          169.98579413430394
+        ],
+        "bounds_mm": [
+          [
+            189.235484047322,
+            1416.0499998999999,
+            86.016483854596
+          ],
+          [
+            218.77716409795298,
+            1422.4000001000002,
+            254.0000001
+          ]
+        ]
+      },
+      {
+        "index": 85,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 149.6846109220539,
+        "centroid_mm": [
+          177.49264142425793,
+          1419.225,
+          87.02019431003775
+        ],
+        "bounds_mm": [
+          [
+            165.74076245521601,
+            1416.0499998999999,
+            86.0164838545961
+          ],
+          [
+            189.235484247323,
+            1422.4000001000002,
+            87.89556257333149
+          ]
+        ]
+      },
+      {
+        "index": 86,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 162.95656780526284,
+        "centroid_mm": [
+          165.65426758991012,
+          1419.22487502059,
+          75.06513630946833
+        ],
+        "bounds_mm": [
+          [
+            165.55530666785748,
+            1416.04974994134,
+            62.23479987938789
+          ],
+          [
+            165.74078985382144,
+            1422.40000010189,
+            87.89556257333149
+          ]
+        ]
+      },
+      {
+        "index": 87,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 989.9122591680962,
+        "centroid_mm": [
+          89.17673850054098,
+          1419.2248749999999,
+          46.723095589478795
+        ],
+        "bounds_mm": [
+          [
+            12.69999989999963,
+            1416.0497498999998,
+            31.6858906593937
+          ],
+          [
+            165.555373800489,
+            1422.40000010189,
+            62.2348091457421
+          ]
+        ]
+      },
+      {
+        "index": 88,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 161.29000000000474,
+        "centroid_mm": [
+          -9.912095306540268e-14,
+          1419.2250000000001,
+          50.7668138782945
+        ],
+        "bounds_mm": [
+          [
+            -12.7000000000002,
+            1416.05,
+            50.7668138782945
+          ],
+          [
+            12.7,
+            1422.4,
+            50.7668138782946
+          ]
+        ]
+      },
+      {
+        "index": 89,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 989.9122600727728,
+        "centroid_mm": [
+          -89.17673849781143,
+          1419.22487500291,
+          46.723095601088
+        ],
+        "bounds_mm": [
+          [
+            -165.55533403593398,
+            1416.0497498999998,
+            31.6858906593938
+          ],
+          [
+            -12.6999999000002,
+            1422.40000010582,
+            62.234800079387895
+          ]
+        ]
+      },
+      {
+        "index": 90,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 162.95656778034632,
+        "centroid_mm": [
+          -165.6542682830965,
+          1419.224875021485,
+          75.06513630581391
+        ],
+        "bounds_mm": [
+          [
+            -165.74078960588773,
+            1416.0497498999998,
+            62.23479987938789
+          ],
+          [
+            -165.55530647298914,
+            1422.40000010582,
+            87.8955625733349
+          ]
+        ]
+      },
+      {
+        "index": 91,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_BSplineSurface",
+        "area_mm2": 149.69050271155325,
+        "centroid_mm": [
+          -177.49264140483973,
+          1419.224875021485,
+          87.02019387579075
+        ],
+        "bounds_mm": [
+          [
+            -189.235484247323,
+            1416.04974994297,
+            86.016483854596
+          ],
+          [
+            -165.740762454769,
+            1422.4000001000002,
+            87.89556257333489
+          ]
+        ]
+      },
+      {
+        "index": 92,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 11290.299999999997,
+        "centroid_mm": [
+          1.0755285551056198e-15,
+          1028.7,
+          50.8
+        ],
+        "bounds_mm": [
+          [
+            -31.750000000000007,
+            939.8,
+            50.8
+          ],
+          [
+            31.750000000000007,
+            1117.6,
+            50.8
+          ]
+        ]
+      },
+      {
+        "index": 93,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 6121.865045420711,
+        "centroid_mm": [
+          31.75,
+          1027.7055072782236,
+          33.57782512015233
+        ],
+        "bounds_mm": [
+          [
+            31.74999989999999,
+            939.7999999,
+            15.3970391246633
+          ],
+          [
+            31.75000010000001,
+            1117.6000001,
+            50.8000001
+          ]
+        ]
+      },
+      {
+        "index": 94,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1981.5440659757405,
+        "centroid_mm": [
+          -1.0481593101852615e-13,
+          939.8,
+          34.13160629872064
+        ],
+        "bounds_mm": [
+          [
+            -31.7500001,
+            939.7999999,
+            10.6312544493874
+          ],
+          [
+            31.7500001,
+            939.8000000999999,
+            50.8000001
+          ]
+        ]
+      },
+      {
+        "index": 95,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 6121.865045420705,
+        "centroid_mm": [
+          -31.75,
+          1027.7055072782236,
+          33.57782512015235
+        ],
+        "bounds_mm": [
+          [
+            -31.75000010000001,
+            939.7999999,
+            15.3970391246633
+          ],
+          [
+            -31.74999989999999,
+            1117.6000001,
+            50.8000001
+          ]
+        ]
+      },
+      {
+        "index": 96,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1824.7001086898754,
+        "centroid_mm": [
+          -3.1133716844994e-13,
+          1117.6,
+          35.264551006969064
+        ],
+        "bounds_mm": [
+          [
+            -31.7500001,
+            1117.5999998999998,
+            13.1396965072758
+          ],
+          [
+            31.7500001,
+            1117.6000001,
+            50.8000001
+          ]
+        ]
+      },
+      {
+        "index": 97,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2460.1279294648243,
+        "centroid_mm": [
+          -195.11575081680516,
+          109.26409273920132,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            -207.49307686870802,
+            58.4199999,
+            95.2499999
+          ],
+          [
+            -182.8799999,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 98,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1642.335725089009,
+        "centroid_mm": [
+          -182.88,
+          109.22780842993944,
+          87.16763857503005
+        ],
+        "bounds_mm": [
+          [
+            -182.8800001,
+            58.4199999,
+            79.0780412549694
+          ],
+          [
+            -182.8799999,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 99,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 388.7733869786937,
+        "centroid_mm": [
+          -194.45903273335762,
+          160.01999999999998,
+          86.94096385976661
+        ],
+        "bounds_mm": [
+          [
+            -207.49307686870802,
+            160.0199999,
+            77.31334475757392
+          ],
+          [
+            -182.8799999,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 100,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 386.6475933813358,
+        "centroid_mm": [
+          -194.40440928203498,
+          58.419999999999995,
+          86.94315477122716
+        ],
+        "bounds_mm": [
+          [
+            -207.367068009242,
+            58.4199999,
+            77.30553603072721
+          ],
+          [
+            -182.8799999,
+            58.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 101,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2478.3085389413864,
+        "centroid_mm": [
+          -195.2067412706,
+          261.65839762264267,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            -207.663601331191,
+            210.8199999,
+            95.2499999
+          ],
+          [
+            -182.8799999,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 102,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1644.2924985121003,
+        "centroid_mm": [
+          -182.88,
+          261.62559217492526,
+          87.1580090631729
+        ],
+        "bounds_mm": [
+          [
+            -182.8800001,
+            210.8199999,
+            79.0609166131368
+          ],
+          [
+            -182.8799999,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 103,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 391.51936101232997,
+        "centroid_mm": [
+          -194.53293323562488,
+          312.41999999999996,
+          86.94061971444214
+        ],
+        "bounds_mm": [
+          [
+            -207.663601331191,
+            312.41999989999994,
+            77.32254087103081
+          ],
+          [
+            -182.8799999,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 104,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 389.78621673734074,
+        "centroid_mm": [
+          -194.48493738830322,
+          210.82,
+          86.93983629945774
+        ],
+        "bounds_mm": [
+          [
+            -207.553065722528,
+            210.8199999,
+            77.3167589349043
+          ],
+          [
+            -182.8799999,
+            210.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 105,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.4466888003175,
+        "centroid_mm": [
+          -201.9723195665854,
+          763.27,
+          159.03304775465756
+        ],
+        "bounds_mm": [
+          [
+            -223.552709633643,
+            763.2699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            763.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 106,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4098.186241103326,
+        "centroid_mm": [
+          -203.2071369186888,
+          712.4700417509349,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            -223.55339561913445,
+            661.6699999,
+            171.4499999
+          ],
+          [
+            -182.8799999,
+            763.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 107,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999998,
+        "centroid_mm": [
+          -182.88,
+          712.47,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            -182.88,
+            661.67,
+            146.05
+          ],
+          [
+            -182.88,
+            763.27,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 108,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3614.5022196256473,
+        "centroid_mm": [
+          -200.66790464087612,
+          712.4694986172427,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            -218.45690654771124,
+            661.6699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            763.2700001,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 109,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.4771593491944,
+        "centroid_mm": [
+          -201.9728975144674,
+          661.6699999999998,
+          159.03293435473606
+        ],
+        "bounds_mm": [
+          [
+            -223.553006158989,
+            661.6699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            661.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 110,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 783.2606309415493,
+        "centroid_mm": [
+          -198.33382975952358,
+          1372.8700000000003,
+          159.10090662818766
+        ],
+        "bounds_mm": [
+          [
+            -216.272191014404,
+            1372.8699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1372.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 111,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3848.116687979783,
+        "centroid_mm": [
+          -202.01775564637424,
+          1320.5887383843944,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            -223.301289709555,
+            1271.2699999,
+            171.4499999
+          ],
+          [
+            -182.8799999,
+            1372.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 112,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.6400000000012,
+        "centroid_mm": [
+          -182.88,
+          1322.07,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            -182.88,
+            1271.27,
+            146.05
+          ],
+          [
+            -182.88,
+            1372.8700000000001,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 113,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3336.2795305203217,
+        "centroid_mm": [
+          -199.35359497392616,
+          1320.4453796352198,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            -217.843416284791,
+            1271.2699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1372.8700001000002,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 114,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 957.3591497618719,
+        "centroid_mm": [
+          -201.75858596046507,
+          1271.27,
+          159.05651787697838
+        ],
+        "bounds_mm": [
+          [
+            -223.301289709556,
+            1271.2699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1271.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 115,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 962.8861948967457,
+        "centroid_mm": [
+          -201.86650924958832,
+          1220.47,
+          159.05154085299117
+        ],
+        "bounds_mm": [
+          [
+            -223.489182820544,
+            1220.4699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1220.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 116,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4092.942633683705,
+        "centroid_mm": [
+          -203.18110451699945,
+          1169.6650143169186,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            -223.512966536652,
+            1118.8699999,
+            171.4499999
+          ],
+          [
+            -182.8799999,
+            1220.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 117,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999995,
+        "centroid_mm": [
+          -182.88,
+          1169.67,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            -182.88,
+            1118.8700000000001,
+            146.05
+          ],
+          [
+            -182.88,
+            1220.47,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 118,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3584.3703204565636,
+        "centroid_mm": [
+          -200.51963943137966,
+          1169.637476313325,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            -218.22429273949,
+            1118.8699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1220.4700001,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 119,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 964.9578961592799,
+        "centroid_mm": [
+          -201.90590537003376,
+          1118.8700000000003,
+          159.04463615816948
+        ],
+        "bounds_mm": [
+          [
+            -223.512966536652,
+            1118.8699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1118.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 120,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 965.8104366924604,
+        "centroid_mm": [
+          -201.92212711187327,
+          1068.0700000000002,
+          159.04180240955995
+        ],
+        "bounds_mm": [
+          [
+            -223.52272449772,
+            1068.0699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1068.0700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 121,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4095.9129938310916,
+        "centroid_mm": [
+          -203.19585122135044,
+          1017.2667884543782,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            -223.538019926657,
+            966.4699999000001,
+            171.4499999
+          ],
+          [
+            -182.8799999,
+            1068.0700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 122,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.6400000000012,
+        "centroid_mm": [
+          -182.88,
+          1017.2700000000002,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            -182.88,
+            966.47,
+            146.05
+          ],
+          [
+            -182.88,
+            1068.0700000000002,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 123,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3601.368069697522,
+        "centroid_mm": [
+          -200.6032771112626,
+          1017.2490622991609,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            -218.367746290026,
+            966.4699999000001,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            1068.0700001000002,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 124,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 967.1506256369466,
+        "centroid_mm": [
+          -201.94763835683383,
+          966.47,
+          159.03735440888022
+        ],
+        "bounds_mm": [
+          [
+            -223.538019926657,
+            966.4699999000001,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            966.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 125,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 967.6421945766695,
+        "centroid_mm": [
+          -201.95699868238978,
+          915.67,
+          159.03572368235146
+        ],
+        "bounds_mm": [
+          [
+            -223.54361155365999,
+            915.6699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            915.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 126,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4097.623943778409,
+        "centroid_mm": [
+          -203.2043453589076,
+          864.8684717312257,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            -223.550899120358,
+            814.0699999,
+            171.4499999
+          ],
+          [
+            -182.8799999,
+            915.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 127,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999998,
+        "centroid_mm": [
+          -182.88,
+          864.8699999999999,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            -182.88,
+            814.0699999999999,
+            146.05
+          ],
+          [
+            -182.88,
+            915.67,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 128,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3611.209826271986,
+        "centroid_mm": [
+          -200.65170399749894,
+          864.8599652395885,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            -218.442088121095,
+            814.0699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            915.6700000999999,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 129,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.2854874758868,
+        "centroid_mm": [
+          -201.9692498060249,
+          814.0699999999999,
+          159.03358649041814
+        ],
+        "bounds_mm": [
+          [
+            -223.550899120358,
+            814.0699999,
+            146.04999990000002
+          ],
+          [
+            -182.8799999,
+            814.0700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 130,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2493.2059483513503,
+        "centroid_mm": [
+          -195.28127946834027,
+          414.04866451615135,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            -207.79580032594097,
+            363.21999989999995,
+            95.2499999
+          ],
+          [
+            -182.8799999,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 131,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1645.5956840440572,
+        "centroid_mm": [
+          -182.87999999999997,
+          414.0233888668728,
+          87.15159593467646
+        ],
+        "bounds_mm": [
+          [
+            -182.8800001,
+            363.21999989999995,
+            79.05016655113151
+          ],
+          [
+            -182.8799999,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 132,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 393.6741155290083,
+        "centroid_mm": [
+          -194.58893027707097,
+          464.81999999999994,
+          86.93956740874428
+        ],
+        "bounds_mm": [
+          [
+            -207.79580032594097,
+            464.81999989999997,
+            77.32857365328631
+          ],
+          [
+            -182.8799999,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 133,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 392.31157552337123,
+        "centroid_mm": [
+          -194.5541811061013,
+          363.21999999999997,
+          86.9404497766957
+        ],
+        "bounds_mm": [
+          [
+            -207.712806409141,
+            363.21999989999995,
+            77.3249012690383
+          ],
+          [
+            -182.8799999,
+            363.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 134,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2503.0141127573647,
+        "centroid_mm": [
+          -195.3303435441799,
+          566.4350861841339,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            -207.87211050864101,
+            515.6199999,
+            95.2499999
+          ],
+          [
+            -182.8799999,
+            617.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 135,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1646.3008839053985,
+        "centroid_mm": [
+          -182.88,
+          566.4214935554461,
+          87.14812555010415
+        ],
+        "bounds_mm": [
+          [
+            -182.8800001,
+            515.6199999,
+            79.0450085355914
+          ],
+          [
+            -182.8799999,
+            617.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 136,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 394.8910395491539,
+        "centroid_mm": [
+          -194.62141320180442,
+          617.22,
+          86.93941628255826
+        ],
+        "bounds_mm": [
+          [
+            -207.872110508642,
+            617.2199999000001,
+            77.331538134843
+          ],
+          [
+            -182.8799999,
+            617.2200001000009,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 137,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 394.1939571111427,
+        "centroid_mm": [
+          -194.60277375664344,
+          515.62,
+          86.93948129666168
+        ],
+        "bounds_mm": [
+          [
+            -207.828297288729,
+            515.6199999,
+            77.32989664548691
+          ],
+          [
+            -182.8799999,
+            515.6200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 138,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          852.1700000000001,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            850.5199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            853.8200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 139,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          852.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            850.5199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            853.8200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 140,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          877.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            875.9199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            879.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 141,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          877.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            875.9199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            879.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 142,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          902.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            901.3199999000001,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            904.6200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 143,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          902.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            901.3199999000001,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            904.6200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 144,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          826.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            825.1199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            828.4200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 145,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          826.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            825.1199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            828.4200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 146,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1055.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1053.7199998999997,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1057.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 147,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1055.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1053.7199998999997,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1057.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 148,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1029.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1028.3199998999999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1031.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 149,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1029.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1028.3199998999999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1031.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 150,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1004.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1002.9199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1006.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 151,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1004.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1002.9199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1006.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 152,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          979.1699999999998,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            977.5199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            980.8200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 153,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          979.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            977.5199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            980.8200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 154,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1207.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1206.1199998999998,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1209.4200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 155,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1207.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1206.1199998999998,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1209.4200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 156,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1182.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1180.7199998999997,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1184.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 157,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1182.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1180.7199998999997,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1184.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 158,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1156.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1155.3199998999999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1158.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 159,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1156.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1155.3199998999999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1158.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 160,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1131.57,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1129.9199998999998,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1133.2200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 161,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1131.57,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1129.9199998999998,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1133.2200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 162,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1334.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1333.1199998999998,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1336.4200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 163,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1334.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1333.1199998999998,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1336.4200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 164,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1283.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1282.3199998999999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1285.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 165,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1283.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1282.3199998999999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1285.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 166,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1309.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1307.7199998999997,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1311.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 167,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1309.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1307.7199998999997,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1311.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 168,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          1360.17,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1358.5199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            1361.8200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 169,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          1360.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            1358.5199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            1361.8200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 170,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          750.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            748.9199999,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            752.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 171,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          750.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            748.9199999,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            752.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 172,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          725.161867644999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            723.5118675449991,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            726.811867744999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 173,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          725.161867644999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            723.5118675449991,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            726.811867744999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 174,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          674.345602934997,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            672.6956028349971,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            675.995603034997,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 175,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          674.345602934997,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            672.6956028349971,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            675.995603034997,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 176,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          -204.350798389266,
+          699.753735289998,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            698.103735189998,
+            157.7585798786045
+          ],
+          [
+            -202.700798289266,
+            701.4037353899979,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 177,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          -204.350798389266,
+          699.753735289998,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            -206.000798489266,
+            698.103735189998,
+            158.7499999
+          ],
+          [
+            -202.700798289266,
+            701.4037353899979,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 178,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          528.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            526.6699999000001,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            529.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 179,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          528.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            526.6699999000001,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            529.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 180,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          553.72,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            552.0699999000001,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            555.3700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 181,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          553.72,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            552.0699999000001,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            555.3700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 182,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          579.12,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            577.4699999000001,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            580.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 183,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          579.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            577.4699999000001,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            580.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 184,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          604.52,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            602.8699999,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            606.1700000999999,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 185,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          604.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            602.8699999,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            606.1700000999999,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 186,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          375.91999999999996,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            374.26999989999996,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            377.57000009999996,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 187,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          375.91999999999996,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            374.26999989999996,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            377.57000009999996,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 188,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          401.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            399.6699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            402.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 189,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          401.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            399.6699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            402.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 190,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          426.72,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            425.06999989999997,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            428.37000009999997,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 191,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          426.71999999999997,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            425.06999989999997,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            428.37000009999997,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 192,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          452.11999999999995,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            450.4699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            453.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 193,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          452.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            450.4699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            453.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 194,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          223.52000000000004,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            221.8699999,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            225.1700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 195,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          223.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            221.8699999,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            225.1700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 196,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          248.92,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            247.26999990000002,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            250.57000010000002,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 197,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          248.92000000000002,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            247.26999990000002,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            250.57000010000002,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 198,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          274.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            272.6699999,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            275.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 199,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          274.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            272.6699999,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            275.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 200,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.00079838926598,
+          299.71999999999997,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            298.06999989999997,
+            81.55857987860455
+          ],
+          [
+            -196.35079828926598,
+            301.37000009999997,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 201,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.00079838926598,
+          299.71999999999997,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.65079848926598,
+            298.06999989999997,
+            82.5499999
+          ],
+          [
+            -196.35079828926598,
+            301.37000009999997,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 202,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          71.12,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            69.4699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            72.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 203,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          71.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            69.4699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            72.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 204,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          96.52,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            94.8699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            98.1700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 205,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          96.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            94.8699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            98.1700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 206,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          121.92,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            120.2699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            123.5700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 207,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          121.92,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            120.2699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            123.5700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 208,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          -198.000798389265,
+          147.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            145.6699999,
+            81.55857987860455
+          ],
+          [
+            -196.350798289265,
+            148.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 209,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          -198.000798389265,
+          147.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            -199.650798489265,
+            145.6699999,
+            82.5499999
+          ],
+          [
+            -196.350798289265,
+            148.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 210,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2460.1279294648243,
+        "centroid_mm": [
+          195.11575081680516,
+          109.26409273920132,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            58.4199999,
+            95.2499999
+          ],
+          [
+            207.49307686870802,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 211,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1642.335725089009,
+        "centroid_mm": [
+          182.88,
+          109.22780842993944,
+          87.16763857503005
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            58.4199999,
+            79.0780412549694
+          ],
+          [
+            182.8800001,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 212,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 386.6475933813359,
+        "centroid_mm": [
+          194.40440928203495,
+          58.42,
+          86.94315477122714
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            58.4199999,
+            77.30553603072711
+          ],
+          [
+            207.367068009242,
+            58.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 213,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 388.7733869787111,
+        "centroid_mm": [
+          194.45903273335804,
+          160.01999999999998,
+          86.94096385976658
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            160.0199999,
+            77.31334475757392
+          ],
+          [
+            207.49307686870802,
+            160.02000009999998,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 214,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2478.3085389413864,
+        "centroid_mm": [
+          195.2067412706,
+          261.65839762264267,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            210.8199999,
+            95.2499999
+          ],
+          [
+            207.663601331191,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 215,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1644.2924985121003,
+        "centroid_mm": [
+          182.88,
+          261.62559217492526,
+          87.1580090631729
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            210.8199999,
+            79.0609166131368
+          ],
+          [
+            182.8800001,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 216,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 389.7862167373405,
+        "centroid_mm": [
+          194.4849373883032,
+          210.82,
+          86.93983629945772
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            210.8199999,
+            77.3167589349043
+          ],
+          [
+            207.553065722528,
+            210.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 217,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 391.51936101232985,
+        "centroid_mm": [
+          194.53293331245908,
+          312.41999999999996,
+          86.94061971444215
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            312.41999989999994,
+            77.32254087103081
+          ],
+          [
+            207.663601331191,
+            312.4200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 218,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.4771593491944,
+        "centroid_mm": [
+          201.9728975144674,
+          661.6699999999998,
+          159.03293435473606
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            661.6699999,
+            146.04999990000002
+          ],
+          [
+            223.553006158989,
+            661.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 219,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4098.186241103326,
+        "centroid_mm": [
+          203.2071369186888,
+          712.4700417509349,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            661.6699999,
+            171.4499999
+          ],
+          [
+            223.55339561913445,
+            763.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 220,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999998,
+        "centroid_mm": [
+          182.88,
+          712.47,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            182.88,
+            661.67,
+            146.05
+          ],
+          [
+            182.88,
+            763.27,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 221,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3614.5022196256473,
+        "centroid_mm": [
+          200.66790464087612,
+          712.4694986172427,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            661.6699999,
+            146.04999990000002
+          ],
+          [
+            218.45690654771124,
+            763.2700001,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 222,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.4466888003174,
+        "centroid_mm": [
+          201.9723195665854,
+          763.27,
+          159.03304775465756
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            763.2699999,
+            146.04999990000002
+          ],
+          [
+            223.552709633643,
+            763.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 223,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 957.3591497618653,
+        "centroid_mm": [
+          201.75858596046493,
+          1271.27,
+          159.05651787697832
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1271.2699999,
+            146.04999990000002
+          ],
+          [
+            223.301289709555,
+            1271.2700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 224,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3848.116687979783,
+        "centroid_mm": [
+          202.01775564637424,
+          1320.5887383843944,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1271.2699999,
+            171.4499999
+          ],
+          [
+            223.301289709555,
+            1372.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 225,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.6400000000012,
+        "centroid_mm": [
+          182.88,
+          1322.07,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            182.88,
+            1271.27,
+            146.05
+          ],
+          [
+            182.88,
+            1372.8700000000001,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 226,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3336.2795305203217,
+        "centroid_mm": [
+          199.35359497392616,
+          1320.4453796352198,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1271.2699999,
+            146.04999990000002
+          ],
+          [
+            217.843416284791,
+            1372.8700001000002,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 227,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 783.260630941549,
+        "centroid_mm": [
+          198.3338297595236,
+          1372.8700000000001,
+          159.10090662818766
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1372.8699999,
+            146.04999990000002
+          ],
+          [
+            216.272191014404,
+            1372.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 228,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 964.9578961592797,
+        "centroid_mm": [
+          201.90590537003376,
+          1118.8700000000001,
+          159.04463615816948
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1118.8699999,
+            146.04999990000002
+          ],
+          [
+            223.512966536652,
+            1118.8700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 229,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4092.942633683705,
+        "centroid_mm": [
+          203.18110451699945,
+          1169.6650143169186,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1118.8699999,
+            171.4499999
+          ],
+          [
+            223.512966536652,
+            1220.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 230,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999995,
+        "centroid_mm": [
+          182.88,
+          1169.67,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            182.88,
+            1118.8700000000001,
+            146.05
+          ],
+          [
+            182.88,
+            1220.47,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 231,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3584.3703204565636,
+        "centroid_mm": [
+          200.51963943137966,
+          1169.637476313325,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1118.8699999,
+            146.04999990000002
+          ],
+          [
+            218.22429273949,
+            1220.4700001,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 232,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 962.8861948967453,
+        "centroid_mm": [
+          201.86650924958832,
+          1220.47,
+          159.05154085299117
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1220.4699999,
+            146.04999990000002
+          ],
+          [
+            223.489182820544,
+            1220.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 233,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 967.1506256369464,
+        "centroid_mm": [
+          201.94763835683383,
+          966.47,
+          159.03735440888022
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            966.4699999000001,
+            146.04999990000002
+          ],
+          [
+            223.538019926657,
+            966.4700001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 234,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4095.9129938310916,
+        "centroid_mm": [
+          203.1958512213504,
+          1017.2667884543782,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            966.4699999000001,
+            171.4499999
+          ],
+          [
+            223.538019926657,
+            1068.0700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 235,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.6400000000012,
+        "centroid_mm": [
+          182.88,
+          1017.2700000000002,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            182.88,
+            966.47,
+            146.05
+          ],
+          [
+            182.88,
+            1068.0700000000002,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 236,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3601.368069697522,
+        "centroid_mm": [
+          200.6032771112626,
+          1017.2490622991609,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            966.4699999000001,
+            146.04999990000002
+          ],
+          [
+            218.367746290026,
+            1068.0700001000002,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 237,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 965.8104366924614,
+        "centroid_mm": [
+          201.9221271118733,
+          1068.0700000000002,
+          159.04180240955995
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            1068.0699999,
+            146.04999990000002
+          ],
+          [
+            223.52272449772,
+            1068.0700001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 238,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 968.2854874758867,
+        "centroid_mm": [
+          201.9692498060249,
+          814.0699999999999,
+          159.03358649041817
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            814.0699999,
+            146.04999990000002
+          ],
+          [
+            223.550899120358,
+            814.0700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 239,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 4097.623943778409,
+        "centroid_mm": [
+          203.2043453589076,
+          864.8684717312257,
+          171.45
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            814.0699999,
+            171.4499999
+          ],
+          [
+            223.550899120358,
+            915.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 240,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2580.639999999998,
+        "centroid_mm": [
+          182.88,
+          864.8699999999999,
+          158.75
+        ],
+        "bounds_mm": [
+          [
+            182.88,
+            814.0699999999999,
+            146.05
+          ],
+          [
+            182.88,
+            915.67,
+            171.45
+          ]
+        ]
+      },
+      {
+        "index": 241,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 3611.209826271986,
+        "centroid_mm": [
+          200.65170399749894,
+          864.8599652395885,
+          146.05
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            814.0699999,
+            146.04999990000002
+          ],
+          [
+            218.442088121095,
+            915.6700000999999,
+            146.0500001
+          ]
+        ]
+      },
+      {
+        "index": 242,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 967.6421945766756,
+        "centroid_mm": [
+          201.9569986823899,
+          915.67,
+          159.03572368235143
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            915.6699999,
+            146.04999990000002
+          ],
+          [
+            223.54361155365999,
+            915.6700000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 243,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2493.2059483513503,
+        "centroid_mm": [
+          195.28127946834027,
+          414.04866451615135,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            363.21999989999995,
+            95.2499999
+          ],
+          [
+            207.79580032594097,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 244,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1645.5956840440572,
+        "centroid_mm": [
+          182.87999999999997,
+          414.0233888668728,
+          87.15159593467646
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            363.21999989999995,
+            79.05016655113151
+          ],
+          [
+            182.8800001,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 245,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 392.3115755233727,
+        "centroid_mm": [
+          194.55418120279657,
+          363.21999999999997,
+          86.9404497766957
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            363.21999989999995,
+            77.3249012690383
+          ],
+          [
+            207.712806409141,
+            363.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 246,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 393.6741239561691,
+        "centroid_mm": [
+          194.58893016442752,
+          464.82000000000005,
+          86.93956739482411
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            464.8199998999994,
+            77.32857365328631
+          ],
+          [
+            207.79580032594097,
+            464.8200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 247,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 2503.0141127573893,
+        "centroid_mm": [
+          195.33034354418004,
+          566.4350861841341,
+          95.25
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            515.6199999,
+            95.2499999
+          ],
+          [
+            207.872110508642,
+            617.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 248,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 1646.3008839053985,
+        "centroid_mm": [
+          182.88,
+          566.4214935554461,
+          87.14812555010415
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            515.6199999,
+            79.0450085355914
+          ],
+          [
+            182.8800001,
+            617.2200001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 249,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 394.1939668640514,
+        "centroid_mm": [
+          194.60277362528942,
+          515.62,
+          86.93948128059138
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            515.6199999,
+            77.32989664548691
+          ],
+          [
+            207.82829728873,
+            515.6200001000005,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 250,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Plane",
+        "area_mm2": 394.8910512505058,
+        "centroid_mm": [
+          194.6214130427102,
+          617.22,
+          86.93941626333768
+        ],
+        "bounds_mm": [
+          [
+            182.8799999,
+            617.2199999000001,
+            77.331538134843
+          ],
+          [
+            207.872110508642,
+            617.2200001000009,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 251,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          852.1700000000001,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            850.5199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            853.8200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 252,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          852.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            850.5199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            853.8200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 253,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          877.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            875.9199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            879.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 254,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          877.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            875.9199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            879.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 255,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          902.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            901.3199999000001,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            904.6200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 256,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          902.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            901.3199999000001,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            904.6200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 257,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          826.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            825.1199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            828.4200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 258,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          826.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            825.1199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            828.4200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 259,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1055.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1053.7199998999997,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1057.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 260,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1055.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1053.7199998999997,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1057.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 261,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1029.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1028.3199998999999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1031.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 262,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1029.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1028.3199998999999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1031.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 263,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1004.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1002.9199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1006.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 264,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1004.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1002.9199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1006.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 265,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          979.1699999999998,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            977.5199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            980.8200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 266,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          979.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            977.5199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            980.8200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 267,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1207.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1206.1199998999998,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1209.4200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 268,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1207.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1206.1199998999998,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1209.4200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 269,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1182.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1180.7199998999997,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1184.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 270,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1182.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1180.7199998999997,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1184.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 271,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1156.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1155.3199998999999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1158.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 272,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1156.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1155.3199998999999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1158.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 273,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1131.57,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1129.9199998999998,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1133.2200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 274,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1131.57,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1129.9199998999998,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1133.2200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 275,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1334.77,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1333.1199998999998,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1336.4200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 276,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1334.77,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1333.1199998999998,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1336.4200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 277,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1283.97,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1282.3199998999999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1285.6200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 278,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1283.97,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1282.3199998999999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1285.6200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 279,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1309.37,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1307.7199998999997,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1311.0200001,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 280,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1309.37,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1307.7199998999997,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1311.0200001,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 281,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          1360.17,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1358.5199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            1361.8200001000002,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 282,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          1360.17,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            1358.5199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            1361.8200001000002,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 283,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          750.5699999999999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            748.9199999,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            752.2200000999999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 284,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          750.5699999999999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            748.9199999,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            752.2200000999999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 285,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          725.161867644999,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            723.5118675449991,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            726.811867744999,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 286,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          725.161867644999,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            723.5118675449991,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            726.811867744999,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 287,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          674.345602934997,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            672.6956028349971,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            675.995603034997,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 288,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          674.345602934997,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            672.6956028349971,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            675.995603034997,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 289,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281317,
+        "centroid_mm": [
+          204.350798389266,
+          699.753735289998,
+          158.41952665953485
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            698.103735189998,
+            157.7585798786045
+          ],
+          [
+            206.000798489266,
+            701.4037353899979,
+            158.7500001
+          ]
+        ]
+      },
+      {
+        "index": 290,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194812,
+        "centroid_mm": [
+          204.350798389266,
+          699.753735289998,
+          165.1
+        ],
+        "bounds_mm": [
+          [
+            202.700798289266,
+            698.103735189998,
+            158.7499999
+          ],
+          [
+            206.000798489266,
+            701.4037353899979,
+            171.45000009999998
+          ]
+        ]
+      },
+      {
+        "index": 291,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          528.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            526.6699999000001,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            529.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 292,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          528.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            526.6699999000001,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            529.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 293,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          553.72,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            552.0699999000001,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            555.3700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 294,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          553.72,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            552.0699999000001,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            555.3700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 295,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          579.12,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            577.4699999000001,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            580.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 296,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          579.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            577.4699999000001,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            580.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 297,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          604.52,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            602.8699999,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            606.1700000999999,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 298,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          604.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            602.8699999,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            606.1700000999999,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 299,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          375.91999999999996,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            374.26999989999996,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            377.57000009999996,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 300,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          375.91999999999996,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            374.26999989999996,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            377.57000009999996,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 301,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          401.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            399.6699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            402.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 302,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          401.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            399.6699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            402.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 303,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          426.72,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            425.06999989999997,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            428.37000009999997,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 304,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          426.71999999999997,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            425.06999989999997,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            428.37000009999997,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 305,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          452.11999999999995,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            450.4699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            453.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 306,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          452.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            450.4699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            453.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 307,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          223.52000000000004,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            221.8699999,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            225.1700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 308,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          223.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            221.8699999,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            225.1700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 309,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          248.92,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            247.26999990000002,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            250.57000010000002,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 310,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          248.92000000000002,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            247.26999990000002,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            250.57000010000002,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 311,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          274.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            272.6699999,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            275.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 312,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          274.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            272.6699999,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            275.9700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 313,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.00079838926598,
+          299.71999999999997,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            298.06999989999997,
+            81.55857987860455
+          ],
+          [
+            199.65079848926598,
+            301.37000009999997,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 314,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.00079838926598,
+          299.71999999999997,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.35079828926598,
+            298.06999989999997,
+            82.5499999
+          ],
+          [
+            199.65079848926598,
+            301.37000009999997,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 315,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          71.12,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            69.4699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            72.7700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 316,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          71.12,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            69.4699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            72.7700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 317,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          96.52,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            94.8699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            98.1700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 318,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          96.52,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            94.8699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            98.1700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 319,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          121.92,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            120.2699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            123.5700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 320,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          121.92,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            120.2699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            123.5700001,
+            95.2500001
+          ]
+        ]
+      },
+      {
+        "index": 321,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cone",
+        "area_mm2": 9.97819911281311,
+        "centroid_mm": [
+          198.000798389265,
+          147.32,
+          82.21952665953485
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            145.6699999,
+            81.55857987860455
+          ],
+          [
+            199.650798489265,
+            148.9700001,
+            82.55000009999999
+          ]
+        ]
+      },
+      {
+        "index": 322,
+        "valid": true,
+        "surface": "GeomAbs_SurfaceType.GeomAbs_Cylinder",
+        "area_mm2": 131.66414811194826,
+        "centroid_mm": [
+          198.000798389265,
+          147.32,
+          88.89999999999999
+        ],
+        "bounds_mm": [
+          [
+            196.350798289265,
+            145.6699999,
+            82.5499999
+          ],
+          [
+            199.650798489265,
+            148.9700001,
+            95.2500001
+          ]
+        ]
+      }
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "triangles": 4276,
+    "bounds_m": [
+      [
+        0.0,
+        -0.2583258,
+        0.0
+      ],
+      [
+        1.8288,
+        0.2583258,
+        0.3048
+      ]
+    ],
+    "exact_envelope_volume_m3": 0.20089433779789517,
+    "mesh_volume_m3": 0.20087912338557593,
+    "relative_volume_error": 7.573340536137785e-05,
+    "assumption": "Dry interior; artificial cap at 12-inch rim. No additional tube or appendage buoyancy. Invalid when rim immersed."
+  },
+  "analytical_box_relative_errors": {
+    "volume": 6.103515624955591e-05,
+    "waterplane_area": 0.0,
+    "wetted_surface_area": 2.1010380809149964e-05
+  },
+  "result": {
+    "mass_lb": 175.577,
+    "mass_kg": 79.64038754749001,
+    "draft_aft_in": 5.9039210913356435,
+    "draft_midship_in": 5.8857422602417016,
+    "draft_forward_in": 5.86756342914776,
+    "trim_bow_up_deg": 0.02893250640854563,
+    "trim_bow_down_deg": -0.02893250640854563,
+    "heel_deg": 0.03253303056176389,
+    "freeboard_min_in": 6.090302360081943,
+    "waterline_length_in": 69.64723587065586,
+    "submerged_length_in": 69.64723587065586,
+    "wetted_area_in2": 1667.1557474655544,
+    "waterplane_area_in2": 1124.398208534848,
+    "displacement_volume_l": 79.7839016927688,
+    "gm_transverse_in": 3.572836489282256,
+    "mass_balance_relative_error": 1.2164401904657396e-06,
+    "dry_hull_assumption_ok": true
+  }
+}

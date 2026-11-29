@@ -3736,15 +3736,15 @@
     "outer_chine_chord": 12.608842432231205
   },
   "mass_file": "hull/hydrostatics/v6-2026-11-11/component-masses.csv",
-  "mass_file_sha256": "903077ddef0a66efec0fc58d44d6afa577c24eac3c1720bce535b750e9d6dcda",
+  "mass_file_sha256": "3bb824cef4a2b9b99cd7768347c32d6ef76388be2232876faae1e560e6171da2",
   "total_mass_lb": 153.595,
   "total_mass_kg": 69.66952007015,
   "cg_xyz_in": [
     0.06582245515804552,
-    27.308360786483934,
+    30.10466769751619,
     5.540673654741364
   ],
-  "cg_longitudinal_m": 0.6936323639766919,
+  "cg_longitudinal_m": 0.7646585595169112,
   "cg_vertical_m": 0.14073311083043064,
   "blank_mass_rows_excluded": [
     {

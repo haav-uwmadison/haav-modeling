@@ -1,5 +1,7 @@
 # Hull geometry
 
+- [v7 — November 24, 2026](v7-2026-11-24/README.md): uploaded valid STEP inspected; checked flotation envelope and Savitsky measurements prepared.
+
 - [v6 — November 11, 2026](v6-2026-11-11/README.md): supplied STEP inspected; valid capped flotation envelope prepared for the hydrostatics setup.
 
 - [v5 — November 5, 2026](v5-2026-11-05/README.md): valid STEP solid, 72 × 26.245 × 12 inches; reviewed flotation envelope prepared for the v5 notebook.

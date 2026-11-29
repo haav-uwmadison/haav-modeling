@@ -1,0 +1,16 @@
+component_id,component,mass_lbs,cg_x_in,cg_y_in,cg_z_in,source,notes
+printed_shell,Printed hull shell,30,0,31.197,4.693,cad,Include integral printed hardpoints
+hull_cover,Cover for the Hull,,,,,,platic top
+battery_1,Battery 1,30.865,0,6.651,6.1,cad,Confirm battery count and v6 component CG
+battery_2,Battery 2,30.865,0,19.296,6.098,cad,Confirm battery count and v6 component CG
+battery_3,Battery 3,30.865,0,41.05,9.1,cad,Confirm battery count and v6 component CG
+motor_port,Port motor assembly,3.991,-3.91,40.198,4.364,cad,Include propeller strut and mounts unless listed separately
+motor_starboard,Starboard motor assembly,3.991,3.909,40.189,4.364,cad,Include propeller strut and mounts unless listed separately
+motor_mount_port,Motor Mount Port,1,-3.91,40.198,4.364,cad,notes
+motor_mount_starboard,Motor Mount Starboard,1,3.909,40.189,4.364,cad,notes
+electronics_box,Electronics Box,5,.112,51.088,4.051,cad,Empty enclosure; list contents separately
+HV_harness,High Voltage Harness,7,0,19.301,8.325,cad,Exclude components counted in other rows
+sensor_tower,Sensor tower and sensors,,,,,,
+payload_front_port,Front payload,15,-3.262,49.984,2.243,cad,Exclude equipment already listed
+payload_front_starboard,Front payload,15,3.262,49.984,2.243,cad,Exclude equipment already listed
+water_pump,Water Pump,1,0,40.198,4.364,cad,notes

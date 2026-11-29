@@ -46,3 +46,10 @@ runs/
 /hull/hydrodynamics-cfd/v6-2026-11-11/results-ramp20/case/
 /hull/hydrodynamics-cfd/v6-2026-11-11/results-ramp20/log.foamRun
 /hull/hydrodynamics-cfd/v6-2026-11-11/results-ramp20/view-*.html
+
+# The current CFD sync uses results/ rather than results-ramp20/.
+/hull/hydrodynamics-cfd/v6-2026-11-11/results/postProcessing/animation/
+/hull/hydrodynamics-cfd/v6-2026-11-11/results/animation/
+/hull/hydrodynamics-cfd/v6-2026-11-11/results/case/
+/hull/hydrodynamics-cfd/v6-2026-11-11/results/log.foamRun*
+/hull/hydrodynamics-cfd/v6-2026-11-11/results/view-*.html

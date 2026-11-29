@@ -1,0 +1,302 @@
+{
+  "description": "November 24 v7 uploaded hull; CAD-measured equivalent-V geometry with inherited loading and thrust setup.",
+  "inputs": {
+    "length_m": 1.8288,
+    "beam_m": 0.4064,
+    "mass_kg": 72.83650199749,
+    "deadrise_deg": 14.999999999999986,
+    "lcg_m": 0.723407388657155,
+    "vcg_m": 0.15418161851572762,
+    "thrust_height_m": -0.0328240561840604,
+    "thrust_x_m": -0.12252673981613506,
+    "thrust_angle_deg": 11,
+    "density_kg_m3": 998.2,
+    "viscosity_m2_s": 1.004e-06,
+    "roughness_m": 0,
+    "wetted_lengths_type": 2,
+    "flap_chord_m": 0,
+    "flap_span_ratio": 0,
+    "flap_angle_deg": 0
+  },
+  "input_notes": {
+    "length_m": {
+      "unit": "m",
+      "meaning": "72 in external length measured from the uploaded November 24 STEP."
+    },
+    "beam_m": {
+      "unit": "m",
+      "meaning": "16 in outer transom chine beam, including reverse-chine strips; not the 20.341 in overall width."
+    },
+    "mass_kg": {
+      "unit": "kg",
+      "meaning": "160.577000 lb from the current component-masses.csv; blank masses excluded."
+    },
+    "deadrise_deg": {
+      "unit": "deg",
+      "meaning": "15-degree main panel at transom, constant-V approximation; compare the 12.608842-degree outer-chine chord."
+    },
+    "lcg_m": {
+      "unit": "m",
+      "meaning": "28.48060585 in forward of transom, mass-weighted from current component loading."
+    },
+    "vcg_m": {
+      "unit": "m",
+      "meaning": "6.07014246 in above aft keel, mass-weighted from current component loading."
+    },
+    "thrust_height_m": {
+      "unit": "m",
+      "meaning": "Point on shaft line, above keel; negative = below datum"
+    },
+    "thrust_x_m": {
+      "unit": "m",
+      "meaning": "Point on shaft line, forward of transom; negative = aft"
+    },
+    "thrust_angle_deg": {
+      "unit": "deg",
+      "meaning": "Upward forward thrust angle relative to keel"
+    },
+    "density_kg_m3": {
+      "unit": "kg/m\u00b3",
+      "meaning": "Freshwater at 20 \u00b0C"
+    },
+    "viscosity_m2_s": {
+      "unit": "m\u00b2/s",
+      "meaning": "Freshwater kinematic viscosity at 20 \u00b0C"
+    },
+    "roughness_m": {
+      "unit": "m",
+      "meaning": "Zero = smooth-hull assumption, disables roughness allowance"
+    },
+    "wetted_lengths_type": {
+      "unit": "code",
+      "meaning": "2 = Savitsky 1964; this notebook supports only this geometry"
+    },
+    "flap_chord_m": {
+      "unit": "m",
+      "meaning": "Zero; this notebook supports no flap"
+    },
+    "flap_span_ratio": {
+      "unit": "1",
+      "meaning": "Zero; this notebook supports no flap"
+    },
+    "flap_angle_deg": {
+      "unit": "deg",
+      "meaning": "Zero; this notebook supports no flap"
+    }
+  },
+  "uniform_aft_length_m": null,
+  "propeller_count": 2,
+  "comparison_deadrise_deg": 12.608842432231159,
+  "geometry_warning": "v7 reverse chines and forward keel rocker; no uniform aft length assigned. Constant-V equivalent-hull estimate only.",
+  "geometry_source": {
+    "path": "hull/geometry/v7-2026-11-24/V5 MAIN - hull.step",
+    "sha256": "dd6885bf6a2e19567c4e6396b2b4a6bcbbc6f7e9ce57bdb7ac0461ccf487f543"
+  },
+  "loading_source": {
+    "path": "hull/hydrostatics/v7-2026-11-24/component-masses.csv",
+    "sha256": "c8fddc46723cded4dbd273479225fe51be2ebca0c819f5696f7f77d0c5c1903c",
+    "excluded_blank_rows": [
+      "glass_resin_finish",
+      "tube_port",
+      "tube_starboard",
+      "backbone",
+      "baseboard",
+      "esc_port",
+      "esc_starboard",
+      "electronics_enclosure",
+      "electronics",
+      "sensor_tower",
+      "wiring",
+      "fasteners_adhesives",
+      "payload_aft"
+    ]
+  },
+  "assumptions": [
+    "Loading and previously confirmed thrust setup carried forward from v6; update them if equipment, shell mass or CG changed.",
+    "User-confirmed outer transom chine beam b=16 in and main V deadrise 15 deg.",
+    "Outer-chine chord 12.608842 deg is a comparison approximation; reverse-chine strips are not explicitly modeled.",
+    "Same v7 STEP source and component-masses.csv as hydrostatics, referenced directly with hashes; no duplicate geometry.",
+    "Raw STEP and reviewed exterior faces used for measurements are valid; see hydrostatics geometry report.",
+    "Forward keel rocker is present. No uniform aft length assigned; all solved points retain equivalent-hull geometry flags.",
+    "Partial loading: current filled CSV rows only; thirteen missing weights excluded as authorized by the user.",
+    "Symmetric model ignores the small transverse CG offset; static trim/heel are not imposed as running trim.",
+    "User-confirmed thrust setup: 2 props, 11 deg shaft/thrust angle, reused v4 point 4.824 in aft and 1.292 in below aft keel.",
+    "Motor component CGs are not shaft thrust-line coordinates.",
+    "Freshwater at 20 C: density 998.2 kg/m3, viscosity 1.004e-6 m2/s; smooth hull and no flap.",
+    "Effective power is horizontal resistance times speed, not motor or battery power.",
+    "No displacement/transition resistance, appendages, air drag, waves, propeller interaction or dynamic-stability model.",
+    "Cv<1 is an evaluation cutoff, not planing onset."
+  ],
+  "geometry_review_source": {
+    "path": "hull/hydrodynamics-savitsky/v7-2026-11-24/geometry-review.json"
+  },
+  "review": {
+    "dimensions_confirmed": true,
+    "thrust_setup_confirmed": true,
+    "notes": "November 24 STEP dimensions verified by exact CAD measurement. The previously confirmed two-prop thrust line and 11-degree angle are carried forward as experiment assumptions; the uploaded CAD does not establish the thrust line. Component loading is inherited, not a CAD mass estimate."
+  },
+  "component_loading": {
+    "total_mass_lb": 160.577,
+    "total_mass_kg": 72.83650199749,
+    "cg_xyz_in": [
+      0.0004225200371161526,
+      28.4806058526439,
+      6.0701424612491195
+    ],
+    "included_components": [
+      "printed_shell",
+      "battery_1",
+      "battery_2",
+      "battery_3",
+      "motor_port",
+      "motor_starboard",
+      "payload_front"
+    ],
+    "blank_mass_rows_excluded": [
+      {
+        "csv_line": 3,
+        "component_id": "glass_resin_finish",
+        "component": "Fiberglass resin fairing and paint",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Include inside tapes and coatings"
+      },
+      {
+        "csv_line": 4,
+        "component_id": "tube_port",
+        "component": "Port tube",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Tube material and fittings; document sealed buoyancy in geometry notes"
+      },
+      {
+        "csv_line": 5,
+        "component_id": "tube_starboard",
+        "component": "Starboard tube",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Tube material and fittings; document sealed buoyancy in geometry notes"
+      },
+      {
+        "csv_line": 6,
+        "component_id": "backbone",
+        "component": "Backbone and frame",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Complete frame assembly"
+      },
+      {
+        "csv_line": 7,
+        "component_id": "baseboard",
+        "component": "Baseboard",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Include glass and resin unless counted elsewhere"
+      },
+      {
+        "csv_line": 13,
+        "component_id": "esc_port",
+        "component": "Port motor controller",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 14,
+        "component_id": "esc_starboard",
+        "component": "Starboard motor controller",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 15,
+        "component_id": "electronics_enclosure",
+        "component": "Electronics enclosure",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Empty enclosure; list contents separately"
+      },
+      {
+        "csv_line": 16,
+        "component_id": "electronics",
+        "component": "Electronics and power distribution",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Exclude components counted in other rows"
+      },
+      {
+        "csv_line": 17,
+        "component_id": "sensor_tower",
+        "component": "Sensor tower and sensors",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 18,
+        "component_id": "wiring",
+        "component": "Wiring connectors and cables",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 19,
+        "component_id": "fasteners_adhesives",
+        "component": "Fasteners mounts and adhesives",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Only items not already included in assemblies"
+      },
+      {
+        "csv_line": 21,
+        "component_id": "payload_aft",
+        "component": "Aft payload",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Exclude equipment already listed"
+      }
+    ],
+    "source_sha256": "c8fddc46723cded4dbd273479225fe51be2ebca0c819f5696f7f77d0c5c1903c"
+  }
+}

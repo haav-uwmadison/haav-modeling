@@ -5,7 +5,7 @@
     "beam_m": 0.4064,
     "mass_kg": 69.66952007015,
     "deadrise_deg": 15.00000000000005,
-    "lcg_m": 0.6936323639766919,
+    "lcg_m": 0.7646585595169112,
     "vcg_m": 0.14073311083043064,
     "thrust_height_m": -0.0328240561840604,
     "thrust_x_m": -0.12252673981613506,
@@ -29,7 +29,7 @@
     },
     "mass_kg": {
       "unit": "kg",
-      "meaning": "153.595 lb from the same v6 hydrostatics CSV; blank masses excluded as authorized."
+      "meaning": "153.595000 lb from the current component-masses.csv; blank masses excluded."
     },
     "deadrise_deg": {
       "unit": "deg",
@@ -37,11 +37,11 @@
     },
     "lcg_m": {
       "unit": "m",
-      "meaning": "27.30836079 in forward of transom, mass-weighted from v6 loading."
+      "meaning": "30.10466770 in forward of transom, mass-weighted from current component loading."
     },
     "vcg_m": {
       "unit": "m",
-      "meaning": "5.54067365 in above aft keel, mass-weighted from v6 loading."
+      "meaning": "5.54067365 in above aft keel, mass-weighted from current component loading."
     },
     "thrust_height_m": {
       "unit": "m",
@@ -94,7 +94,7 @@
   },
   "loading_source": {
     "path": "hull/hydrostatics/v6-2026-11-11/component-masses.csv",
-    "sha256": "903077ddef0a66efec0fc58d44d6afa577c24eac3c1720bce535b750e9d6dcda",
+    "sha256": "3bb824cef4a2b9b99cd7768347c32d6ef76388be2232876faae1e560e6171da2",
     "excluded_blank_rows": [
       "glass_resin_finish",
       "tube_port",
@@ -133,5 +133,169 @@
     "dimensions_confirmed": true,
     "thrust_setup_confirmed": true,
     "notes": "User confirmed measured dimensions and proposed reused two-prop thrust-line point, correcting shaft/thrust angle to 11 degrees."
+  },
+  "component_loading": {
+    "total_mass_lb": 153.595,
+    "total_mass_kg": 69.66952007015,
+    "cg_xyz_in": [
+      0.06582245515804552,
+      30.10466769751619,
+      5.540673654741364
+    ],
+    "included_components": [
+      "printed_shell",
+      "battery_1",
+      "battery_2",
+      "battery_3",
+      "motor_port",
+      "motor_starboard",
+      "payload_front"
+    ],
+    "blank_mass_rows_excluded": [
+      {
+        "csv_line": 3,
+        "component_id": "glass_resin_finish",
+        "component": "Fiberglass resin fairing and paint",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Include inside tapes and coatings"
+      },
+      {
+        "csv_line": 4,
+        "component_id": "tube_port",
+        "component": "Port tube",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Tube material and fittings; document sealed buoyancy in geometry notes"
+      },
+      {
+        "csv_line": 5,
+        "component_id": "tube_starboard",
+        "component": "Starboard tube",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Tube material and fittings; document sealed buoyancy in geometry notes"
+      },
+      {
+        "csv_line": 6,
+        "component_id": "backbone",
+        "component": "Backbone and frame",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Complete frame assembly"
+      },
+      {
+        "csv_line": 7,
+        "component_id": "baseboard",
+        "component": "Baseboard",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Include glass and resin unless counted elsewhere"
+      },
+      {
+        "csv_line": 13,
+        "component_id": "esc_port",
+        "component": "Port motor controller",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 14,
+        "component_id": "esc_starboard",
+        "component": "Starboard motor controller",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 15,
+        "component_id": "electronics_enclosure",
+        "component": "Electronics enclosure",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Empty enclosure; list contents separately"
+      },
+      {
+        "csv_line": 16,
+        "component_id": "electronics",
+        "component": "Electronics and power distribution",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Exclude components counted in other rows"
+      },
+      {
+        "csv_line": 17,
+        "component_id": "sensor_tower",
+        "component": "Sensor tower and sensors",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 18,
+        "component_id": "wiring",
+        "component": "Wiring connectors and cables",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": ""
+      },
+      {
+        "csv_line": 19,
+        "component_id": "fasteners_adhesives",
+        "component": "Fasteners mounts and adhesives",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Only items not already included in assemblies"
+      },
+      {
+        "csv_line": 21,
+        "component_id": "payload_aft",
+        "component": "Aft payload",
+        "mass_lbs": "",
+        "cg_x_in": "",
+        "cg_y_in": "",
+        "cg_z_in": "",
+        "source": "",
+        "notes": "Exclude equipment already listed"
+      }
+    ],
+    "source_sha256": "3bb824cef4a2b9b99cd7768347c32d6ef76388be2232876faae1e560e6171da2"
   }
 }
