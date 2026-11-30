@@ -4,6 +4,12 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.20.3 — 2026-11-29
+
+Added a concise section 6 to the v6 Savitsky sensitivity notebook showing the
+an editable Python bottom-loading calculation for 160 lb and the advisor's
+recommended range. The estimated projected bottom area is defined alongside it.
+
 ## 0.20.2 — 2026-11-29
 
 Added a separate v7 rocking CFD experiment using the latest hull envelope and
