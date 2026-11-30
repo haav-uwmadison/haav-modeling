@@ -1,0 +1,15 @@
+{
+ "version": "0.20.1",
+ "files": [
+  "__init__.py",
+  "api.py",
+  "catalog.py",
+  "cooling.py",
+  "data/hull.json",
+  "data/sss_motors.csv",
+  "defaults.py",
+  "hull.py",
+  "motor.py",
+  "shaft.py"
+ ]
+}

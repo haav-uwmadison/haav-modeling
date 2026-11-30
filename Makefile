@@ -7,7 +7,7 @@ BIN    := $(VENV)/bin
 STAMP  := $(VENV)/.installed
 
 .DEFAULT_GOAL := help
-.PHONY: help setup notebook clean
+.PHONY: help setup test notebook site clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -22,8 +22,14 @@ $(STAMP): requirements.txt
 	@touch $@
 	@echo "Ready. Run: make notebook"
 
-notebook: setup  ## Open the active model in JupyterLab
-	$(BIN)/jupyter lab prop_motor_battery/willmarley.ipynb
+test: setup  ## Test the haav package (prop_motor_battery/tests)
+	$(BIN)/python -m pytest -q prop_motor_battery/tests
+
+notebook: setup  ## Open the notebooks in JupyterLab (notebooks/ behind each page of the site, willmarley, hump)
+	$(BIN)/jupyter lab --notebook-dir=prop_motor_battery prop_motor_battery/notebooks/motor.ipynb
+
+site:  ## Run the site (Next.js, http://localhost:3000); it runs the haav package in the browser
+	cd prop_motor_battery/models && npm install && npm run dev
 
 clean:  ## Delete .venv
 	rm -rf $(VENV)

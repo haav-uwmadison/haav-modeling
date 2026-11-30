@@ -1,5 +1,6 @@
-# Dependencies for the active model, prop_motor_battery/willmarley.ipynb.
+# Dependencies for the notebooks and tests. The haav package itself needs nothing but Python (the browser runs it too).
 # `make setup` installs these into .venv. The frozen code under archive/ has its own requirements files.
 numpy>=1.26
 matplotlib>=3.8
 jupyterlab>=4
+pytest>=8

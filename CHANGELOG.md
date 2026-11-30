@@ -4,7 +4,7 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
-## 0.7.17 — 2026-11-28
+## 0.20.2 — 2026-11-29
 
 Added a separate v7 rocking CFD experiment using the latest hull envelope and
 175.577 lb component-position snapshot. Recomputed flotation, full-boat CG and
@@ -16,6 +16,263 @@ server status, motion plots and comparison with the previous v6 rocking results.
 Added backed-up snap-only mesh repair with a gentler-layer rebuild fallback,
 and required quality checks when reusing an existing mesh.
 
+Merged the November 28 CFD work with the upstream 0.20.1 model update, preserving both
+histories and continuing the shared version line.
+
+## 0.20.1 — 2026-11-29
+
+Merged `origin/master` (hull work through 0.7.16): v7 hull hydrostatics and Savitsky notebooks, CFD
+restart and continuation results, the November 25 sensitivity study, and a water-cooling estimate
+notebook. No model change on this side; `VERSION`, this file and `willmarley.ipynb` were the only
+conflicts, and the notebook keeps the 0.20.0 version that runs on the `haav` package. Master's entries
+again reused numbers from the propulsion line (0.7.8–0.7.16); they are kept below under their own
+numbers, and the version line continues from here.
+
+## 0.20.0 — 2026-11-25
+
+The model is now a Python package, `prop_motor_battery/haav/`, and it is the only place anything is
+computed. `motor.py`, `shaft.py`, `cooling.py` and `hull.py` are ports of the site's JavaScript models,
+checked against them to four decimals on the old test cases and on the new defaults; the motor–prop
+balance is now solved in closed form (both sides are quadratics in rev/s) instead of by bisection, and
+the catalog ranking runs the same code. The site loads the package in the browser (Pyodide, a web worker)
+and every page calls one function of it (`haav/api.py`); the JavaScript keeps the inputs and draws the
+charts. The header shows the Python version and package version it is running. `lib/model.js`,
+`lib/shaft.js`, `lib/cooling.js` and their tests are gone; the physics tests are Python
+(`prop_motor_battery/tests`, `make test`), and `npm test` checks the browser copy of the package matches
+the source.
+
+Each page has a notebook behind it in `prop_motor_battery/notebooks/` (`motor`, `shaft`, `cooling`,
+`hull`) that calls the same function, prints the same numbers, draws the same charts and plays with the
+inputs. `willmarley.ipynb` and `hump.ipynb` read the catalog and hull tables from the package, and
+`hump.ipynb` uses its motor functions.
+
+The default all-up weight is **180 lb** everywhere: the site's defaults, the shaft and cooling loads
+derived from them, `willmarley.ipynb` 8.8 (now on the v6 table) and `hump.ipynb`. The hull tables gained
+a 180 lb row (`build_hull.py`, moved to `prop_motor_battery/`). The SSS sheet moved to
+`haav/data/sss_motors.csv` and the hull tables to `haav/data/hull.json`. Motor model 2.0.0, shaft 1.4.0,
+hull 1.1.0, cooling 1.2.0.
+
+## 0.19.0 — 2026-11-20
+
+Cooling page picks parts: a motor dropdown over the SSS catalog and an ESC dropdown with the Hobbywing
+SeaKing 200A HV V4 (200 A continuous, 1000 A peak, 5–14S, 386 g, water passages for 3 mm tube), each
+with a custom option; editing a filled field flips the picker to custom. The ESCs' 3 mm passages are now
+their own segments in the loop loss, so the scoop and pump flows drop to what the real plumbing allows
+(cooling model 1.1.0).
+
+## 0.18.0 — 2026-11-20
+
+New Cooling tab at `/cooling` (cooling model 1.0.0, `lib/cooling.js` with tests). Heat from the two
+motors (I²R with the winding hot, plus no-load current × back-EMF) and the two ESCs (efficiency gap) at
+the motor page's steady and hump loads; a water loop with tube friction and fittings; the flow a ram
+scoop pushes at each boat speed and the operating point of a small pump in the same loop; lumped
+temperatures of each part in flow order, steady state and through the race, against the no-water case.
+Every number carries its arithmetic on hover. Home card and nav link added.
+Shaft page default loads now evaluate on the v6 hull like the motor page (shaft model 1.3.1).
+
+## 0.17.0 — 2026-11-20
+
+Motor page: the motor's own power curve at pack volts, drawn from the catalog constants (Kv, R, I0,
+I_max). Black is the winding at full volts: constant torque up to the knee at Kv (V − I_max R), then
+falling to zero at no-load rpm. Blue is what the pack lets through at steady and burst amps. The knee
+rpm, power and current are a new row in the Motor table with the arithmetic on hover. `motorCurve` in
+`lib/model.js`, with a test. Sidebar selects now sit full width under their labels (motor model 1.6.0).
+
+## 0.16.0 — 2026-11-18
+
+The site moves to Tailwind v4 and shadcn/ui (JavaScript components under `components/ui/`): buttons,
+inputs, sliders, selects, checkbox, tooltips (the hover arithmetic), the Setups dropdown and the home
+cards are shadcn; the charts stay hand-drawn SVG. Header mark is plain "Haav Simulation", no dot. The
+neutral palette from 0.14.4 is now the shadcn theme in `app/globals.css`. No model changes.
+
+## 0.15.0 — 2026-11-18
+
+Saved setups move from the browser to a Postgres database (Neon, provisioned through the Vercel
+marketplace and connected to the site). The Setups menu lists, saves, overwrites and deletes rows in
+one `setups` table through `app/api/setups`, so a setup saved on one machine shows up on every other.
+The default-on-open choice stays a per-browser preference. No authentication on the API yet.
+`@neondatabase/serverless` added; pnpm lockfile updated.
+
+## 0.14.4 — 2026-11-18
+
+Site restyle: neutral palette (near-black text, grey panel, one blue accent, teal for the second series,
+system font, pill buttons, rounded inputs), the old warm beige and terracotta are gone from the pages
+and every chart. The SIM mark with a blue dot sits at the right of the header. No model changes.
+
+## 0.14.3 — 2026-11-18
+
+Saved setups move to the header and cover all three tabs at once: one name saves the motor, shaft and
+hull inputs together, loading restores all three, and a default loads on open. Inputs now also carry
+across tabs while you move around (an in-memory store in `lib/store.js`), so switching to Shaft and back
+no longer resets the motor page.
+
+## 0.14.2 — 2026-11-18
+
+Versions on the site. The header shows the repo version (this file's line), copied from `VERSION` into
+`lib/versions.json` by `scripts/sync-version.mjs` before every build and test. Each model (tab) carries
+its own version in `lib/versions.json` with a short log, shown next to the headline and on the homepage
+cards; hovering the badge lists the model's changes. Model versions move when that model's physics,
+inputs or outputs change; the repo version moves with any change, as before.
+
+## 0.14.1 — 2026-11-18
+
+Every number in the result tables and the headline of each page shows its arithmetic on hover or
+keyboard focus: the formula with the current values substituted, and where a value is read from a
+file rather than computed (hydrostatics, measured geometry) it says which file. Saved setups can be
+made the default a page opens with (star in the list, "make default" next to it).
+
+## 0.14.0 — 2026-11-18
+
+**Hull page** at `/hull` on sim.haav.build, fed by `hull/`: Savitsky resistance, required thrust and
+running trim at any weight for the v4 and v6 hulls, the porpoising limit from the v6 study, a
+sensitivity chart (mass, CG, beam, deadrise, thrust angle, length) from the saved v6 study, the trial-1
+CFD ramp run overlaid on the Savitsky line, v6 hydrostatics and the loading table. The motor page gets
+a hull selector (v6 at 11° is the default; v4 at 15° stays available) and every result follows it.
+
+`prop_motor_battery/models/scripts/build_hull.py` builds `lib/hull.json` by calling the Savitsky engine
+in `hull/hydrodynamics-savitsky` for both hulls at 80/100/125/153.6/160/200 lb (5–50 mph) and reading the
+saved study, CFD summary and hydrostatics results; it reproduces the old v4 tables to the rounding, which
+a test now checks. Re-run it when the hull, loading or study changes.
+
+## 0.13.0 — 2026-11-18
+
+Merged `origin/master` (hull work through 0.7.7): the `hull/` tree is now Patrick's layout — `geometry/`
+(STEP by revision, v3–v6), `hydrostatics/` (v3–v6 notebooks and runs), `hydrodynamics-savitsky/` (engine,
+sensitivity script, v4 and v6 studies, porpoising screen) and `hydrodynamics-cfd/` (the v6 OpenFOAM case
+and the trial-1 ramp run). The copies this branch had made at `hull/savitsky/` and `hull/stepfiles/` are
+gone in favour of those. The site, notebooks, Makefile (`make site`) and README are this branch's.
+Master's hull entries reused the numbers 0.7.2–0.7.7 that the propulsion line had already used; they are
+kept below under their own numbers, and the version line continues from here.
+
+## 0.12.0 — 2026-11-18
+
+Site work on `prop_motor_battery/models/`, all live at sim.haav.build:
+
+- **Shaft page:** a to-scale side view (motor tilted to the shaft line, stuffing tube, hull bottom, strut,
+  prop, bushings) that redraws with the geometry; a "tube beyond the hull" input, with the span input
+  defaulting to the real gap between the tube's outboard bushing and the strut; a mm / in switch for every
+  length input, output and chart axis; rpm sliders down to 0.
+- **Motor page:** the thrust curves are coloured by the limit that binds at each speed (pack amps, motor
+  current, max rpm, full volts), the top-speed point is ringed in that colour and any other limit within
+  15% of its wall is called out; a headroom chart of all four limits along the steady line; pitch and
+  diameter sweeps, a pitch-ratio × diameter top-speed grid with hump and planing marks, and the prop's
+  own K_T / K_Q / efficiency curves with the operating point.
+- **Both pages:** named saved setups in the browser's local storage, with load, overwrite and delete.
+- `lib/model.js` reports `limit` and `use` (share of each limit) from `maxThrust`; `propCurves` exported;
+  one new test. Minor bump: new capability on both pages, same physics.
+
+## 0.11.0 — 2026-11-17
+
+The site becomes two pages behind a homepage. `/` picks a page; `/motor` is the motor model as before;
+`/shaft` is new: prop-shaft sizing for the drive the motor page assumes. Rigid shaft or flex cable;
+material (316, 303, 17-4PH, 4140); torsional shear and infinite-life fatigue safety factor at the steady,
+hump and motor-limit torques (pulled from the motor page defaults: 2.2 / 4.7 / 7.5 N·m per motor); first
+critical (whirl) speed from the span between bushings with the prop on its overhang by Dunkerley; the
+longest span for the chosen rpm at 70% of critical; twist; and the shaft line from motor height, horizontal
+run and prop depth (angle, length, where the tube exits, down-thrust, required thrust vs the hull run's 15°
+thrust line, angle only). Flex shows steady and hump torque against the ~1.5 N·m a .250" RC cable normally
+carries. A rigid-vs-flex table at the bottom. `lib/shaft.js` holds the formulas, `lib/shaft.test.js`
+checks them by hand (1/4" 316 on 200 mm: 18,400 rpm critical; 3.9 N·m: 77.6 MPa). Shared inputs, tables
+and the chart frame move to `app/ui.js`; the default design to `lib/defaults.js`. Minor bump: a new page.
+
+## 0.10.1 — 2026-11-17
+
+The web model gets a **Drive** block: drive efficiency (default 0.92: flex cable in a Teflon-lined stuffing
+tube, strut bushings, thrust washer) and appendage drag (default 3 lbf at 30 mph, scaling with v², for the
+strut, the exposed stub shaft and the rudder). Neither was in the model: the Savitsky tables are bare hull,
+and shaft power went to the prop untouched. Drive efficiency multiplies the prop's design efficiency;
+appendage drag is added to resistance and required thrust at every speed, including the catalog ranking
+and the rating chart. With the defaults the 2 × SSS 56154-V2 12Y, 3.5" × 6.3" case drops from 31.4 to
+28.6 mph; hump margin from +19.4 to +15.2 lbf. Set both to 1 and 0 to get the old numbers back.
+`npm test` gains a check for both effects.
+
+## 0.10.0 — 2026-11-11
+
+The web model moves from a static `site/` to a Next.js app at `prop_motor_battery/models/` (App Router,
+JavaScript, no Tailwind). `lib/model.js` is the same model as an ES module, `lib/data.json` the catalog
+and hull tables, `app/page.js` one client component with the inputs, sliders, charts (plain SVG) and the
+catalog ranking. `npm test` runs the notebook checks with node's test runner; `npm run build` passes;
+`make site` starts the dev server. `site/` is removed. Minor bump: same physics, new packaging.
+
+## 0.9.1 — 2026-11-11
+
+Race distance defaults to 2 miles (the PEP course) instead of 5: `RACE["miles"]` in `willmarley.ipynb`,
+the site's default, and the site test. In the fixed-pack case study (§8) only race time and Ah used
+change (33.1 mph, 3.6 min, 7 Ah of 90). In the race-sized-pack sections (3–6) the 10C pack cap, which is
+`C_RATE_MAX × miles × reserve`, drops from 65 to 26 mph, so those sections now report a 26 mph ceiling
+set by the pack-rating rule rather than by physics; raise `C_RATE_MAX` or treat §8 as the answer.
+
+Site: sliders under pack capacity, continuous rating, Kv, max rpm, prop diameter, pitch, K_T and
+efficiency, paired with the number inputs (either moves the other). Dragging Kv or max rpm switches the
+motor to "custom", as typing does.
+
+## 0.9.0 — 2026-11-11
+
+New `site/`: the model as a web page. `site/model.js` ports §8.8 and `hump.ipynb` to JavaScript (pack →
+ESC → motor → prop with advance ratio → v4 hull Savitsky drag; `node site/test.js` checks it against the
+notebooks to 0.3 mph), `site/data.js` carries the SSS catalog and Savitsky tables of the v4 hull at 80,
+100, 125, 160 and 200 lb (interpolated by weight, 5–50 mph, baseline CG), and `site/index.html` is the
+page: inputs for pack, boat, race, motor (catalog or custom) and prop; top speed, operating point, pack
+draw, hump margin at steady and burst current, warnings for every limit hit; a thrust-vs-speed chart, a
+speed-vs-pack-rating chart, and a button that ranks every winding with a coarse prop search. Static files,
+no build or server. The torque balance is solved by bisection rather than the notebooks' fixed-point
+loop, which doesn't converge for tiny high-rpm props. Minor bump: a new tool, same physics.
+
+## 0.8.0 — 2026-11-06
+
+New notebook `prop_motor_battery/hump.ipynb`: can the 160 lb boat get on plane. Same packs, hull table
+and SSS motors as `willmarley.ipynb` 8.8, with two additions the main model can't make: the pack is
+allowed a 1.5C burst (135 A, unconfirmed) for the seconds the hump lasts, and prop thrust varies with
+boat speed through the advance ratio, `K_T(J)` linear to zero at pitch speed and `K_Q(J)` set so the
+design point is 70% efficient (the main model's independent `K_T`/`K_Q`/`η_p` picks imply an efficiency
+above 1, so `K_Q` is derived here instead of copied). It plots available vs required thrust across
+speed at burst and steady current, integrates the run-up from rest, and scales `K_T` down to see when
+the hump stops clearing. Both 8.8 candidates clear the 40.8 lbf hump with 16–18 lbf to spare at steady
+current and about 50 lbf at burst, and reach plane in about 2 s. 0–5 mph has no model (Savitsky is
+planing-only); the ramp from zero there is a placeholder. Minor bump: a new question, not a change to
+the speed model.
+
+## 0.7.6 — 2026-11-06
+
+Case study gets 8.8, the boat we're building: three 48 V / 30 Ah packs in parallel (90 Ah, 1C = 90 A),
+160 lb all-up as given, steady draw held to the section 1 `DISCHARGE_DERATE` of 80% (72 A), ESC at 95%,
+assumed on plane. The `LD0 / (1 + (v/26)²)` drag curve was audited against Patrick's Savitsky run of the
+v4 hull and has the wrong shape (28% too little drag at 10 mph, 40% too much at 30), so 8.8 uses a
+Savitsky table of the v4 hull at 160 lb (v4 inputs and CG, 5–45 mph, from `hull/savitsky_sensitivity.py`,
+embedded). Speed is solved on the table; thrust is checked against Savitsky's required thrust along the
+15° shaft line, not the horizontal resistance. The required thrust at the hump is printed but not
+enforced. The prop is searched as a continuous diameter and pitch; the pick prints the coefficients it
+assumes and its speed at 60% prop efficiency. Result: 33.1 mph, 2 × SSS 56123-V1 12Y at 37 V / 44 A,
+3.3 in × 5.5 in prop, 18 Ah used of 90; six windings tie within 0.1 mph.
+
+## 0.7.5 — 2026-11-02
+
+Case study gets 8.7: fastest boat with the fixed pack at 60 A and at 90 A, no target speed, motor from
+the SSS sheet, prop free (we'll make it), all-up dry weight pinned to `W_CASE` (100 lb at 60 A, 160 lb at 90 A)
+and hull L/D to `LD0_CASE` (8) instead of a hull weight the search picks. Pitch must be between 0.8× and 2× the diameter and still ≥ 4 in; without the floor
+the search runs to 2.8 in props at 14,000 rpm because constant `K_T` rewards tiny fast props, which is
+the model's known gap. Result: 30.9 mph at 60 A / 100 lb (2 × 56104-V2 9Y, with five other windings
+within 0.1 mph) and 29.9 mph at 90 A / 160 lb (2 × 56123-V1 11Y), both on a 3.3 in prop with pitch
+4.4–5.4 in; the extra 60 lb eats the extra 1.4 kW.
+
+## 0.7.4 — 2026-11-02
+
+Case study gets 8.6: each motor held at a constant 30 A by the ESC instead of letting the ESC trade
+volts for amps. With current pinned, full power needs full pack voltage, so rpm ≈ 48·Kv and Kv sets
+the pitch directly; only the two lowest-Kv windings on the sheet (56154-V2 11Y and 12Y) keep a buyable
+pitch. Same ~30 mph as 8.2, but a much narrower motor choice. One chart (catalog scatter plus the
+Kv-to-pitch curve) and the pick's numbers.
+
+## 0.7.3 — 2026-11-02
+
+`willmarley.ipynb` drops SSS 56133-V2 11Y from the catalog (an `EXCLUDE` dict in the catalog cell, with
+the reason printed): the sheet lists its winding resistance as 3.9 mΩ while the rest of the family runs
+23–45 mΩ and resistance rises with turns everywhere else, so it's a typo, and it was the only reason that
+winding won every search. With it gone the shopping list is 56154-V2 10Y / 9Y / 8Y, and the 1C case
+study picks 56133-V2 9Y (29.8 mph, 0.91 efficient) with 56154-V2 8Y within 0.1 mph.
+
+*The five entries below were written on `master` for the hull work and reused 0.7.2–0.7.7; the
+propulsion entries above with the same numbers are different changes.*
 ## 0.7.16 — 2026-11-25
 
 Connected the November 24 hull STEP to v7 hydrostatics and Savitsky notebooks,
@@ -165,6 +422,17 @@ analytical-box benchmark and weight-sweep runner, with a validated full-scale
 flotation mesh. Verified NavalToolbox 0.9.3 against the analytical box and six v4
 mass cases and saved the report, CSV and graphs. Preserved existing notebook
 controls, loading edits, geometry and historical analysis results.
+
+## 0.7.2 — 2026-11-02
+
+`willmarley.ipynb` gets section 8, a case study for the battery we may actually have: two 48 V 30 Ah
+LiFePO4 forklift packs in parallel at 1C. The pack is fixed instead of searched, motor voltage becomes a
+free input (the ESC sets it), and the 1C limit is a check on pack amps. `fastest()` takes a `solve_fn` /
+`ok_fn` pair so the same search runs the fixed-pack model. Four charts walk it through: discharge rating
+vs speed, the SSS sheet at 1C, the pick's operating point under the pack-power curve, and the prop
+diameter sweep that shows the 60 A wall. The pitch floor is 4 in in this section (small props on a
+4 ft boat). Finding: at 1C the pack is the ceiling at ~31 mph; low-Kv windings (56133-V2 11Y) win on
+efficiency, not speed.
 
 ## 0.7.1 — 2026-11-01
 
