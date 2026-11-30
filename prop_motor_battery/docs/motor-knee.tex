@@ -1,0 +1,131 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\usepackage{amsmath,siunitx,booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hspace*{0.6cm}\scriptsize\color{gray}sim.haav.build/motor \,$\cdot$\, motor model 1.6.0 \,$\cdot$\, SSS 56154-V2 12Y sheet row \,$\cdot$\, 48 V pack, 72 A steady, two motors\hfill\insertframenumber\hspace*{0.6cm}\vspace*{0.15cm}}
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{mute}{HTML}{6E6E73}
+\definecolor{blue}{HTML}{0071E3}
+\definecolor{panel}{HTML}{F5F5F7}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{block title}{fg=blue,bg=panel}
+\setbeamercolor{block body}{fg=ink,bg=panel}
+\setbeamertemplate{blocks}[rounded]
+\sisetup{per-mode=symbol,group-separator={,},group-minimum-digits=4,group-digits=integer}
+\AtBeginDocument{\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}}
+\setbeamersize{text margin left=0.6cm,text margin right=0.6cm}
+\newcommand{\h}[1]{\vspace{0.25em}{\small\bfseries #1}\\[-0.1em]}
+\newcommand{\n}[1]{{\footnotesize\color{mute}#1}}
+
+\begin{document}
+
+\begin{frame}[t,shrink=8]{1 $\cdot$ From the sheet row to the motor's constants}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\h{The row, as the sim reads it}
+$K_v = \SI{165}{rpm\per V}$ \quad $R = \SI{0.0712}{\ohm}$ \quad $I_0 = \SI{1.2}{A}$ \quad $I_{\max} = \SI{133}{A}$ \quad \n{+ $V_{\max}$ 150 V, 25k rpm, 1,780 g}
+
+\h{Torque per amp comes from $K_v$}
+\[ K_t = 60 / (2\pi K_v) = 60 / (2\pi \times 165) = \SI{0.0579}{N.m\per A} \]
+
+\h{Back-EMF rises with speed}
+\[ E = \mathrm{rpm} / K_v, \qquad \mathrm{rpm}_{\text{no-load}} = K_v V = 165 \times 48 = \num{7920} \]
+
+\h{Motor-only knee: at full 48 V, $I = (V-E)/R$ until it hits $I_{\max}$}
+\begin{align*}
+\mathrm{rpm}_{\text{knee}} &= K_v (V - I_{\max} R) = 165\,(48 - 133 \times 0.0712) = \num{6358} \\
+Q &= K_t (I_{\max} - I_0) = 0.0579 \times 131.8 = \SI{7.63}{N.m} \\
+P &= Q \cdot 2\pi \cdot 6358 / 60 = \SI{5.08}{kW} \text{ per motor}
+\end{align*}
+\n{Needs 133 A per motor, 266 A from the pack. We have 72.}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{block}{What each number means}
+\scriptsize
+$K_v$ and $K_t$ are the same constant in two units: rpm per volt, and newton-metres per amp.\\[0.5em]
+$I_0$ is the current that makes no torque. The sheet quotes it at 11.1 V; it rises with speed, so measure it.\\[0.5em]
+$R$ is cold. Hot copper is about 25\% higher, which moves every knee down a few hundred rpm.\\[0.5em]
+Not used: continuous and max W (Hobbywing's thermal ratings), diameter, poles. The cooling page does its own heat.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t,shrink=18]{2 $\cdot$ The operating point at 72 A, split across two motors}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\h{Each motor's electrical budget}
+\[ W = I_{\text{pack}}\, V\, \eta_{\text{ESC}} / n_{\text{motors}} = 72 \times 48 \times 0.95 / 2 = \SI{1642}{W} \]
+\n{The ESC lowers its output volts until the motor draws exactly $W$.}
+
+\h{The prop sets the rpm, 5,893 at top speed; the budget then sets the current}
+\[ E = 5893 / 165 = \SI{35.7}{V}, \qquad R I^2 + E I = W \]
+\[ 0.0712\, I^2 + 35.7\, I = 1642 \;\;\Rightarrow\;\; I = \SI{42.4}{A} \]
+
+\h{Volts, torque, power}
+\begin{align*}
+V_{\text{ESC}} &= E + I R = 35.7 + 42.4 \times 0.0712 = \SI{38.7}{V} \\
+Q &= K_t (I - I_0) = 0.0579\,(42.4 - 1.2) = \SI{2.38}{N.m} \\
+P &= Q \cdot 2\pi \cdot 5893 / 60 = \SI{1.47}{kW} \text{ per motor}
+\end{align*}
+
+\h{Check, back to the pack}
+\[ 2 \times 38.7 \times 42.4 / (0.95 \times 48) = \SI{72}{A} \;\checkmark \]
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{block}{Reading it}
+\scriptsize
+This is the ring on the chart: 5,893 rpm, 1.47 kW, 42 A.\\[0.5em]
+The quadratic has one positive root. The sim bisects on rpm for the prop crossing instead.\\[0.5em]
+5,893 rpm is where the prop's torque demand, $K_Q \rho n^2 D^5$, equals the motor's $K_t (I - I_0)$ at this boat speed.\\[0.5em]
+The ESC runs at 38.7 of 48 V, so the voltage limit is at 81\%. The pack is the binding one at 100\%.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t,shrink=12]{3 $\cdot$ Our knee: where the pack line meets full volts}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\h{Why the pack-limited line is nearly flat}
+\n{$W$ is fixed. Slower means lower $E$, more amps for the same watts, more $I^2R$ lost.}
+
+\begin{center}\footnotesize\vspace{-0.3em}
+\begin{tabular}{rrrrl}
+\toprule
+rpm & $I$ (A) & $I^2R$ (W) & $P$ (kW) & \\
+\midrule
+2,000 & 89 & 563 & 1.06 & \\
+4,000 & 58 & 239 & 1.37 & \\
+5,893 & 42 & 128 & 1.47 & $\leftarrow$ now \\
+7,518 & 34 & 83 & 1.50 & $\leftarrow$ knee \\
+\bottomrule
+\end{tabular}\vspace{-0.3em}
+\end{center}
+
+\h{The corner: the ESC reaches full 48 V}
+\begin{align*}
+I_{\text{full}} &= I_{\text{pack}}\, \eta_{\text{ESC}} / n_{\text{motors}} = 72 \times 0.95 / 2 = \SI{34.2}{A} \\
+\mathrm{rpm}_{\text{knee}} &= K_v (V - I_{\text{full}} R) = 165\,(48 - 34.2 \times 0.0712) = \num{7518} \\
+P &= 0.0579\,(34.2 - 1.2) \cdot 2\pi \cdot 7518 / 60 = \SI{1.50}{kW}
+\end{align*}
+
+\h{Beyond the knee}
+\n{The ESC is wide open; the winding alone sets the current, and power falls to zero at no-load, 7,920 rpm.}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{block}{What it says}
+\scriptsize
+The 133 A knee at 6,358 rpm is the motor's. With a 72 A pack the knee is the pack's, at 7,518 rpm.\\[0.5em]
+At 5,893 rpm we are at 98\% of the pack-limited peak. Anything from about 4,500 rpm up loses under 5\%.\\[0.5em]
+So a bigger or coarser prop that pulls rpm down trades almost no power for more torque at the prop.\\[0.5em]
+The limit on prop size is the hump, not the knee: the dashed cell on the prop-size grid.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

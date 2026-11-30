@@ -1,0 +1,130 @@
+{
+  "site": "0.20.1",
+  "models": {
+    "motor": {
+      "version": "2.0.0",
+      "log": [
+        {
+          "v": "2.0.0",
+          "date": "2026-11-25",
+          "note": "runs in Python (haav/motor.py) in the browser; default boat 180 lb; motor–prop balance solved in closed form"
+        },
+        {
+          "v": "1.6.0",
+          "date": "2026-11-20",
+          "note": "motor power curve at pack volts: knee rpm, full-volts and pack-limited lines"
+        },
+        {
+          "v": "1.5.1",
+          "date": "2026-11-18",
+          "note": "hover shows the arithmetic behind every result"
+        },
+        {
+          "v": "1.5.0",
+          "date": "2026-11-18",
+          "note": "hull selector: v6 (11° shaft) default, v4 (15°) kept"
+        },
+        {
+          "v": "1.4.0",
+          "date": "2026-11-18",
+          "note": "prop charts: pitch and diameter sweeps, size grid, K_T / K_Q / efficiency curves"
+        },
+        {
+          "v": "1.3.0",
+          "date": "2026-11-18",
+          "note": "thrust curves coloured by the binding limit; headroom chart; saved setups"
+        },
+        {
+          "v": "1.2.0",
+          "date": "2026-11-17",
+          "note": "drive efficiency and appendage drag inputs"
+        },
+        {
+          "v": "1.1.0",
+          "date": "2026-11-11",
+          "note": "sliders; race defaults to 2 miles"
+        },
+        {
+          "v": "1.0.0",
+          "date": "2026-11-11",
+          "note": "pack → ESC → motor → prop → v4 hull, catalog ranking"
+        }
+      ]
+    },
+    "shaft": {
+      "version": "1.4.0",
+      "log": [
+        {
+          "v": "1.4.0",
+          "date": "2026-11-25",
+          "note": "runs in Python (haav/shaft.py); loads from the 180 lb default design"
+        },
+        {
+          "v": "1.3.1",
+          "date": "2026-11-20",
+          "note": "default loads evaluated on the v6 hull, matching the motor page"
+        },
+        {
+          "v": "1.3.0",
+          "date": "2026-11-18",
+          "note": "hover shows the arithmetic; rpm sliders down to 0"
+        },
+        {
+          "v": "1.2.0",
+          "date": "2026-11-18",
+          "note": "mm / in switch"
+        },
+        {
+          "v": "1.1.0",
+          "date": "2026-11-18",
+          "note": "to-scale side view; tube-beyond-hull input; span defaults to the real bushing gap"
+        },
+        {
+          "v": "1.0.0",
+          "date": "2026-11-17",
+          "note": "torsion, whirl, twist, shaft-line geometry, rigid vs flex"
+        }
+      ]
+    },
+    "hull": {
+      "version": "1.1.0",
+      "log": [
+        {
+          "v": "1.1.0",
+          "date": "2026-11-25",
+          "note": "runs in Python (haav/hull.py); 180 lb table added, default weight 180 lb"
+        },
+        {
+          "v": "1.0.1",
+          "date": "2026-11-18",
+          "note": "hover shows the interpolation and data sources"
+        },
+        {
+          "v": "1.0.0",
+          "date": "2026-11-18",
+          "note": "v4 and v6 Savitsky tables, porpoising limit, sensitivity study, CFD ramp, hydrostatics, loading"
+        }
+      ]
+    },
+    "cooling": {
+      "version": "1.2.0",
+      "log": [
+        {
+          "v": "1.2.0",
+          "date": "2026-11-25",
+          "note": "runs in Python (haav/cooling.py); loads from the 180 lb default design"
+        },
+        {
+          "v": "1.1.0",
+          "date": "2026-11-20",
+          "note": "motor and ESC pickers (SSS catalog, SeaKing 200A HV V4) or custom; ESC water passages in the loop loss"
+        },
+        {
+          "v": "1.0.0",
+          "date": "2026-11-20",
+          "note": "motor and ESC heat, water loop, scoop and pump flow, temperatures through the race"
+        }
+      ]
+    }
+  }
+}
