@@ -1,0 +1,108 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Inflow schedule: see speed-schedule.csv
+
+
+dimensions      [velocity];
+
+internalField   uniform (0 0.01 0);  // 1 cm/s creep: outlet BC is 0/0 at exactly zero speed
+
+boundaryField
+{
+    //- Set patchGroups for constraint patches
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    inlet
+    {
+        type            uniformFixedValue;
+        uniformValue    table
+        (
+            (0 (0 0.010000 0))
+            (0.5 (0 0.010000 0))
+            (0.525 (0 0.064455 0))
+            (0.55 (0 0.222488 0))
+            (0.575 (0 0.468630 0))
+            (0.6 (0 0.778788 0))
+            (0.625 (0 1.122600 0))
+            (0.65 (0 1.466412 0))
+            (0.675 (0 1.776570 0))
+            (0.7 (0 2.022712 0))
+            (0.725 (0 2.180745 0))
+            (0.75 (0 2.235200 0))
+            (0.775 (0 2.180745 0))
+            (0.8 (0 2.022712 0))
+            (0.825 (0 1.776570 0))
+            (0.85 (0 1.466412 0))
+            (0.875 (0 1.122600 0))
+            (0.9 (0 0.778788 0))
+            (0.925 (0 0.468630 0))
+            (0.95 (0 0.222488 0))
+            (0.975 (0 0.064455 0))
+            (1 (0 0.010000 0))
+            (5 (0 0.010000 0))
+        );
+        value           $internalField;
+    }
+
+    outlet
+    {
+        type            outletPhaseMeanVelocity;
+        alpha           alpha.water;
+        UnMean          table
+        (
+            (0 0.010000)
+            (0.5 0.010000)
+            (0.525 0.064455)
+            (0.55 0.222488)
+            (0.575 0.468630)
+            (0.6 0.778788)
+            (0.625 1.122600)
+            (0.65 1.466412)
+            (0.675 1.776570)
+            (0.7 2.022712)
+            (0.725 2.180745)
+            (0.75 2.235200)
+            (0.775 2.180745)
+            (0.8 2.022712)
+            (0.825 1.776570)
+            (0.85 1.466412)
+            (0.875 1.122600)
+            (0.9 0.778788)
+            (0.925 0.468630)
+            (0.95 0.222488)
+            (0.975 0.064455)
+            (1 0.010000)
+            (5 0.010000)
+        );
+        value           $internalField;
+    }
+
+    atmosphere
+    {
+        type            pressureInletOutletVelocity;
+        tangentialVelocity uniform (0 0 0);
+    }
+
+    hull
+    {
+        type            movingWallVelocity;
+        value           uniform (0 0 0);
+    }
+}
+
+
+// ************************************************************************* //

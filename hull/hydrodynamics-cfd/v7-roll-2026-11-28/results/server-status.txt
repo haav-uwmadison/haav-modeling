@@ -1,0 +1,54 @@
+SERVER STATUS
+2026-11-28T22:12:27Z trying snap-only repair of existing mesh; original mesh backed up
+2026-11-28T22:16:23Z snap-only repair failed quality checks; rebuilding with gentler layer growth
+2026-11-28T22:16:24Z meshing
+2026-11-28T22:23:24Z mesh OK, 2198173 cells
+2026-11-28T22:23:29Z mesh quality verified before solve
+2026-11-28T22:23:30Z preflight: 0.02 s smoke test
+2026-11-28T22:30:20Z smoke test passed; restarting at t=0 for full pulse
+2026-11-28T22:30:20Z run started (to 5 s)
+2026-11-29T19:09:00Z run finished (Time = 5s)
+2026-11-29T19:09:02Z summary written: results.csv, results.png, roll-summary.json
+2026-11-29T19:09:22Z fields reconstructed for ParaView
+2026-11-29T19:09:22Z pipeline done
+
+log.Allmesh
+Running blockMesh on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll
+Running decomposePar on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll
+Running refineMesh in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+Running snappyHexMesh in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+Running topoSet in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+Running subsetMesh in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+Running renumberMesh in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+Running checkMesh in parallel on /home/patrickgrunklee/OpenFOAM/patrickgrunklee-14/run/hav-v7-roll using 12 processes
+
+log.snappyHexMesh
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.05                           : 0
+    faces on cells with determinant < 0.001                : 9922
+Finished meshing with 9922 illegal faces (concave, zero area or negative cell pyramid volume)
+Finished meshing in = 377.102 s.
+End
+
+Finalising parallel run
+
+log.smoke
+    sum of moments:
+        pressure : (0.0358413 0.0888066 0.0095362)
+        viscous  : (0.00130813 9.36213e-05 0.000196848)
+        porous   : (0 0 0)
+
+End
+
+Finalising parallel run
+
+log.foamRun
+    sum of moments:
+        pressure : (-0.852269 1.15883 0.171445)
+        viscous  : (0.0029214 0.000779542 0.000125852)
+        porous   : (0 0 0)
+
+End
+
+Finalising parallel run
+POSTPROCESSING_READY

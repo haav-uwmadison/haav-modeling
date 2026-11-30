@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+pyvista
+imageio
+imageio-ffmpeg
+trame
+trame-vtk
+trame-vuetify

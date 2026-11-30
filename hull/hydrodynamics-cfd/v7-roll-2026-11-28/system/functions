@@ -1,0 +1,96 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      functions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/constant/bodyProperties"
+
+forces
+{
+    type            forces;
+    libs            ("libforces.so");
+    patches         (hull);
+    log             on;
+    writeControl    timeStep;
+    writeInterval   1;
+    CofR            $bodyCentre;  // full boat: forces and moments are whole-boat values about the rest CG
+}
+
+rigidBodyState
+{
+    type           rigidBodyState;
+    libs           ("librigidBodyState.so");
+    angleUnits     [deg];
+    angularVelocityUnits [deg/s];
+}
+
+// Far-field water level for the watchdog (3.5 m off the centreline, upstream and downstream)
+waterLevel
+{
+    type            sets;
+    libs            ("libsampling.so");
+    writeControl    adjustableRunTime;
+    writeInterval   0.05;
+    interpolationScheme cellPoint;
+    setFormat       raw;
+    fields          (alpha.water);
+    sets
+    {
+        upstream                       // starboard side, current comes from here
+        {
+            type    lineUniform;
+            axis    z;
+            start   (0.9 -2.5 -0.3);
+            end     (0.9 -2.5 0.8);
+            nPoints 221;
+        }
+        downstream                     // port side
+        {
+            type    lineUniform;
+            axis    z;
+            start   (0.9 2.5 -0.3);
+            end     (0.9 2.5 0.8);
+            nPoints 221;
+        }
+    }
+}
+
+animation
+{
+    type            surfaces;
+    libs            ("libsampling.so");
+    writeControl    adjustableRunTime;
+    writeInterval   0.025;          // the roll period is expected to be well under a second
+    surfaceFormat   vtk;
+    interpolationScheme cellPoint;
+    fields          (alpha.water p_rgh U);
+    surfaces
+    (
+        freeSurface
+        {
+            type        isoSurface;
+            isoField    alpha.water;
+            isoValue    0.5;
+            interpolate true;
+        }
+        hull
+        {
+            type        patch;
+            patches     (hull);
+            interpolate true;
+        }
+    );
+}
+
+// ************************************************************************* //

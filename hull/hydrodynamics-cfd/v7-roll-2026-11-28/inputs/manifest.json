@@ -1,0 +1,38 @@
+{
+  "input_sha256": "34a6361a04806924c1128c7fd262d56263dd017fcbc2d20c8a8530c5fec8e2d6",
+  "density_kg_m3": 998.2,
+  "cg_cad_in": [
+    0.003161057541705339,
+    30.211154775397695,
+    5.649363060081901
+  ],
+  "result": {
+    "mass_lb": 175.577,
+    "mass_kg": 79.64038754749001,
+    "draft_aft_in": 5.903921091335639,
+    "draft_midship_in": 5.8857422602417016,
+    "draft_forward_in": 5.867563429147764,
+    "trim_bow_up_deg": 0.028932506408539137,
+    "trim_bow_down_deg": -0.028932506408539137,
+    "heel_deg": 0.032533030561765625,
+    "freeboard_min_in": 6.090302360081945,
+    "waterline_length_in": 69.64723587065586,
+    "submerged_length_in": 69.64723587065586,
+    "wetted_area_in2": 1667.1557474655558,
+    "waterplane_area_in2": 1124.3982085348475,
+    "displacement_volume_l": 79.78390169276881,
+    "gm_transverse_in": 3.5728364892822584,
+    "mass_balance_relative_error": 1.2164401903547173e-06,
+    "dry_hull_assumption_ok": true
+  },
+  "hydrostatics_run": "hull/hydrostatics/v7-2026-11-24/results/navaltoolbox-20261128T204834223559Z/study.json",
+  "geometry_sha256": "0a175a0d9307a8151c324294b85f93cab0d19f0d5bc82cb3e29014b3d12794e1",
+  "waterline_m": 0.149959576600664,
+  "trim_deg": 0.028932506408539137,
+  "excluded_components": [
+    "hull_cover",
+    "sensor_tower"
+  ],
+  "initial_heel_deg": 0,
+  "initial_heel_note": "Tiny static heel is omitted; free roll settles before the pulse. Same initialization method as v6."
+}

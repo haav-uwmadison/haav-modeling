@@ -1,0 +1,20 @@
+#!/bin/sh
+# v7 hull roll-test mesh, full width (OpenFOAM 14, based on incompressibleVoF/planingHullW3 mesh 1)
+cd "${0%/*}" || exit 1
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+# Rotate the hull 0.02893251 deg bow up about the transom keel: the current v7 static rest trim
+# (aft draft 0.149959576601 m, NavalToolbox 175.577 lb run). Water starts at z = 0.149959576601 m.
+runApplication surfaceTransformPoints "Ry=-0.0289325064085" \
+    constant/geometry/hull_orig.stl constant/geometry/hull.stl
+
+runApplication surfaceFeatures
+runApplication blockMesh
+runApplication decomposePar -noFields
+runParallel refineMesh -dict system/refineMeshDict -overwrite
+runParallel snappyHexMesh -overwrite
+# keep only the cells connected to the insidePoint (snappy left one stray disconnected cell)
+runParallel topoSet
+runParallel subsetMesh -cellSet fluid -noFields
+runParallel renumberMesh -noFields -overwrite
+runParallel checkMesh

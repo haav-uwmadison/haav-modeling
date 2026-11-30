@@ -1,0 +1,44 @@
+{
+  "pulse_end_s": 1.0,
+  "t_end_s": 5.0,
+  "peak_heel_deg": 17.98385,
+  "peak_heel_time_s": 1.369231,
+  "settled_roll_deg": 0.15906747283429118,
+  "peaks": [
+    {
+      "time_s": 1.3692,
+      "roll_deg": 17.984
+    },
+    {
+      "time_s": 1.8808,
+      "roll_deg": -11.323
+    },
+    {
+      "time_s": 2.3462,
+      "roll_deg": 6.016
+    },
+    {
+      "time_s": 2.7962,
+      "roll_deg": -2.391
+    },
+    {
+      "time_s": 3.2038,
+      "roll_deg": 1.881
+    },
+    {
+      "time_s": 3.6269,
+      "roll_deg": -1.937
+    },
+    {
+      "time_s": 4.0654,
+      "roll_deg": 1.762
+    },
+    {
+      "time_s": 4.4981,
+      "roll_deg": -1.378
+    }
+  ],
+  "roll_period_s": 0.9218602322471656,
+  "log_decrement": 0.73659839427998,
+  "damping_ratio": 0.11643587949760638
+}

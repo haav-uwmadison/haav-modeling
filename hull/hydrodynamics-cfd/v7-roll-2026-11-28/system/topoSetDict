@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The cells connected to snappyHexMesh's insidePoint. The full-width mesh came out of snappy with
+// one stray disconnected cell, which leaves the pressure equation singular (FPE in the DIC smoother).
+actions
+(
+    {
+        name    fluid;
+        type    cellSet;
+        action  new;
+        source  regionToCell;
+        insidePoints ((-1.013 -1.017 0.513));
+    }
+);
+
+// ************************************************************************* //

@@ -4,6 +4,18 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.7.17 — 2026-11-28
+
+Added a separate v7 rocking CFD experiment using the latest hull envelope and
+175.577 lb component-position snapshot. Recomputed flotation, full-boat CG and
+inertia, matched water density, and retained the v6 side-current pulse for comparison.
+The server pipeline gates the production run on mesh checks and a short smoke test.
+Added a live CFD viewer notebook that pulls animation surfaces by default,
+displays hull pressure and free-surface views, renders MP4 playback, and includes
+server status, motion plots and comparison with the previous v6 rocking results.
+Added backed-up snap-only mesh repair with a gentler-layer rebuild fallback,
+and required quality checks when reusing an existing mesh.
+
 ## 0.7.16 — 2026-11-25
 
 Connected the November 24 hull STEP to v7 hydrostatics and Savitsky notebooks,

@@ -1,0 +1,73 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/constant/bodyProperties"
+
+mover
+{
+    type            rigidBodyMotion;
+
+    libs            ("librigidBodyMeshMotion.so");
+
+    report          on;
+
+    solver
+    {
+        type Newmark;
+    }
+
+    accelerationRelaxation 0.4;
+
+    bodies
+    {
+        hull
+        {
+            type            rigidBody;
+            parent          root;
+
+            centreOfMass    (0 0 0);
+            mass            $bodyMass;
+            inertia         $bodyInertia;
+            transform       $bodyRotation $bodyCentre;
+
+            joint
+            {
+                type    composite;
+                // Free: heave, roll, pitch. Held: surge, sway (the boat is held at its CG,
+                // so it can't drift off the deforming mesh) and yaw (it would swing into the current).
+                joints
+                (
+                    {
+                        type Pz;
+                    }
+                    {
+                        type Rx;
+                    }
+                    {
+                        type Ry;
+                    }
+                );
+            }
+
+            patches         (hull);
+            innerDistance   0.02;
+            outerDistance   0.8;
+        }
+    }
+}
+
+
+// ************************************************************************* //

@@ -53,3 +53,9 @@ runs/
 /hull/hydrodynamics-cfd/v6-2026-11-11/results/case/
 /hull/hydrodynamics-cfd/v6-2026-11-11/results/log.foamRun*
 /hull/hydrodynamics-cfd/v6-2026-11-11/results/view-*.html
+
+# v7 rocking experiment: retain setup and lightweight outputs.
+!/hull/hydrodynamics-cfd/v7-roll-2026-11-28/
+/hull/hydrodynamics-cfd/v7-roll-2026-11-28/results/postProcessing/
+/hull/hydrodynamics-cfd/v7-roll-2026-11-28/results/animation/
+/hull/hydrodynamics-cfd/v7-roll-2026-11-28/results/log.*
