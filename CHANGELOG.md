@@ -4,6 +4,15 @@ See [`VERSIONING.md`](VERSIONING.md) for how this file and `VERSION` are kept. T
 of [`MarMar888/hav`](https://github.com/MarMar888/hav)'s `optimization/` folder with its full history
 (MarMar888/hav#98) and keeps the same version line.
 
+## 0.20.4 — 2026-12-21
+
+Added `bom/`, the BOM and fabrication-process site (bom.haav.build), imported as source: the BOM page, which reads
+the team's Google Sheet, and `/process`, now a split view with the step table beside the schedule chart, sharing
+rows, scroll, selection and filters. No change to the model. `bom/` keeps its own `VERSION` (0.2.0) and
+`CHANGELOG.md`, because it deploys on its own and its changes have nothing to do with the model's numbers; this
+file and `VERSION` record only that it arrived. The sheet and the plan database are named by settings in the
+deployment, not in the code, and the sample data is made up. Merging doesn't deploy it.
+
 ## 0.20.3 — 2026-11-29
 
 Added a concise section 6 to the v6 Savitsky sensitivity notebook showing the
