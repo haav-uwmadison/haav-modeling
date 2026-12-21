@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #fff; --foreground: #14181c;
+  --card: #fff; --card-foreground: #14181c;
+  --popover: #fff; --popover-foreground: #14181c;
+  --primary: #14181c; --primary-foreground: #fff;
+  --secondary: #f5f7f8; --secondary-foreground: #14181c;
+  --muted: #f5f7f8; --muted-foreground: #66707a;
+  --accent: #eef1f3; --accent-foreground: #14181c;
+  --destructive: #c9302c;
+  --border: #e3e7eb; --input: #d5dade; --ring: #0b62a8; --link: #0b62a8;
+  --radius: 0.5rem;
+  color-scheme: light;  /* the site is light only, whatever the OS setting; the dark: utilities need a .dark class that nothing adds */
+}
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring); --color-link: var(--link);
+  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+}
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground text-sm antialiased; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* --- Gantt chart (DHTMLX Gantt), in the page's colors --- */
+/* The chart sits in a bounded box that scrolls inside, so the table is never two screens down. */
+.gantt-target { max-height: min(52vh, 560px); border-bottom: 1px solid var(--border);
+  --dhx-gantt-font-family: inherit; --dhx-gantt-font-size: 13px;
+  --dhx-gantt-base-colors-background: var(--background); --dhx-gantt-base-colors-text-base: var(--foreground);
+  --dhx-gantt-base-colors-text-light: var(--muted-foreground); --dhx-gantt-base-colors-border: var(--border);
+  --dhx-gantt-base-colors-primary: var(--link); --dhx-gantt-scale-color: var(--muted-foreground);
+  --dhx-gantt-task-background: color-mix(in srgb, var(--muted-foreground) 55%, var(--background)); --dhx-gantt-task-color: var(--foreground);
+  --dhx-gantt-link-background: var(--muted-foreground); --dhx-gantt-popup-background: var(--popover); }
+.gantt-target.gantt-fill { max-height: none; flex: 1; min-height: 0; }  /* the full-screen view: fill the box */
+.gantt-target.scale-month .gantt_task_drag { display: none !important; }  /* on the month scale a short bar is narrower than the resize handles (shown on hover), so a drag there only moves */
+.gantt-target .gantt_container { border: 0; }
+.gantt-target .gantt_grid_scale, .gantt-target .gantt_task_scale, .gantt-target .gantt_scale_cell, .gantt-target .gantt_grid_head_cell { font-size: 12px; color: var(--muted-foreground); }
+.gantt-target .gantt_scale_line:last-child .gantt_scale_cell { font-size: 11px; }
+.gantt-target .gantt_grid_head_cell { text-align: left; padding-left: 8px; }
+.gantt-target .gantt_cell { font-size: 13px; }
+.gantt-target .gid { color: var(--muted-foreground); font-size: 11px; margin-right: 5px; font-variant-numeric: tabular-nums; }
+.gantt-target .gantt_row.phase-row .gantt_cell { font-weight: 600; }
+.gantt-target .gantt_row.phase-row, .gantt-target .gantt_task_row.phase-row { background: var(--muted); }
+.gantt-target .gantt_task_line { border-radius: 4px; border-color: color-mix(in srgb, var(--muted-foreground) 65%, var(--background)); }
+.gantt-target .gantt_task_line .gantt_task_content { font-size: 11px; color: var(--foreground); }
+.gantt-target .gantt_task_line .gantt_task_progress { background: color-mix(in srgb, var(--muted-foreground) 85%, var(--background)); opacity: .5; }
+.gantt-target .gantt_task_line.status-done { background: #a7f3d0; border-color: #6ee7b7; } .gantt-target .gantt_task_line.status-done .gantt_task_progress { background: #34d399; }
+.gantt-target .gantt_task_line.status-in-progress { background: #fde68a; border-color: #fcd34d; } .gantt-target .gantt_task_line.status-in-progress .gantt_task_progress { background: #f59e0b; }
+.gantt-target .gantt_task_line.status-blocked { background: #fecaca; border-color: #fca5a5; } .gantt-target .gantt_task_line.status-blocked .gantt_task_progress { background: #f87171; }
+/* A phase's bar summarizes the steps under it: a flat band with the done share filled. */
+.gantt-target .gantt_task_line.phase { background: color-mix(in srgb, var(--muted-foreground) 30%, var(--background)); border-color: var(--muted-foreground); }
+.gantt-target .gantt_task_line.phase .gantt_task_content { font-weight: 600; }
+.gantt-target .gantt_task_line.group { display: none; }
+.gantt-target .gantt_task_line[data-task-id="p0"] { display: none; }  /* the milestones group has no band: its row holds the diamonds when closed */
+.gantt-target .key-strip { position: absolute; width: 14px; height: 14px; transform: rotate(45deg); border-radius: 2px; background: #d97706; border: 1px solid #b45309; cursor: pointer; z-index: 2; }
+.gantt-target .key-strip.done { background: #059669; border-color: #047857; } .gantt-target .key-strip.blocked { background: #dc2626; border-color: #b91c1c; }
+/* Key dates: amber diamonds, green once done, red when blocked; the same date as a thin line down every row. */
+.gantt-target .gantt_task_line.gantt_milestone.key { background: #d97706; border-color: #b45309; }
+.gantt-target .gantt_task_line.gantt_milestone.key.done { background: #059669; border-color: #047857; }
+.gantt-target .gantt_task_line.gantt_milestone.key.blocked { background: #dc2626; border-color: #b91c1c; }
+.gantt-target .gantt_side_content.gantt_right { font-size: 12px; color: var(--foreground); padding-left: 4px; display: flex; align-items: center; line-height: 1; }  /* beside the bar, on its centre line */
+.gantt-target .gantt_side_content.gantt_link_crossing { margin-top: 0; }  /* the library lifts text a link runs through; a backing keeps it readable in place instead */
+.gantt-target .gantt_side_content.gantt_right > span, .gantt-target .gantt_side_content.gantt_right:not(:empty) { background: color-mix(in srgb, var(--background) 85%, transparent); border-radius: 2px; padding-right: 3px; }
+.gantt-target .gantt_task_line.phase .gantt_task_content { text-align: left; padding-left: 8px; overflow: visible; }  /* a short band still shows its whole name */
+.gantt-target .gantt_marker { position: absolute; top: 0; bottom: 0; width: 1px; pointer-events: none; }
+.gantt-target .gantt_marker_content { position: absolute; top: 3px; left: 3px; }
+.gantt-target .gantt_marker.key-date { background: #d97706; opacity: .3; }
+.gantt-target .gantt_marker.key-date.done { background: #059669; } .gantt-target .gantt_marker.key-date.blocked { background: #dc2626; }
+.gantt-target .gantt_marker.key-date .gantt_marker_content { background: #fef3c7; color: #78350f; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 9999px; white-space: nowrap; }
+.gantt-target .gantt_marker.today { background: var(--link); opacity: .5; width: 2px; }
+.gantt-target .gantt_marker.today .gantt_marker_content { background: var(--link); color: var(--background); font-size: 11px; padding: 1px 6px; border-radius: 9999px; opacity: 1; }
+/* The library mounts the tooltip outside the chart box and its stylesheet loads after this one, so the selector outranks its own. */
+html .gantt_tooltip { max-width: 340px; white-space: normal; padding: 7px 10px; border-radius: 6px; font-size: 12px; line-height: 1.45; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+html .gantt_tooltip .gtitle { font-weight: 600; } html .gantt_tooltip .gnote { color: var(--muted-foreground); margin-top: 2px; }
+.gantt-target .key-strip:not(.locked) { cursor: grab; }
