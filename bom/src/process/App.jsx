@@ -1,33 +1,35 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, EyeIcon, EyeOffIcon, LockIcon, LockOpenIcon, MaximizeIcon, MinimizeIcon, PencilIcon, PlusIcon } from "lucide-react";
-import EditableCell from "@/components/EditableCell";
-import MultiPick from "@/components/MultiPick";
+import { ColumnsIcon, FilterIcon, MaximizeIcon, MinimizeIcon, PlusIcon, TableIcon, GanttChartIcon, CalendarDaysIcon } from "lucide-react";
 import GanttChart from "@/components/Gantt";
+import LoadError from "@/components/LoadError";
 import PageHeader from "@/components/PageHeader";
-import { StatusBadge, StatusSelect } from "@/components/StatusSelect";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { buildTree, filterTree, lineage, send, subtree, when, people } from "@/lib/bom";
+import { buildTree, lineage, people, send, when } from "@/lib/bom";
+import { environmentNote } from "@/lib/fallback";
+import { STATUS_LATE, STATUS_NOW, buildRows, layoutFor, matchSteps, overlayPending, relatives, today as todayIso } from "@/lib/plan";
 import useSheet from "@/lib/useSheet";
 import DeleteStepDialog from "./DeleteStepDialog";
+import PlanTable from "./PlanTable";
+import SplitPane, { useWidth } from "./SplitPane";
 import StepDialog from "./StepDialog";
 
 const ALL = "__all";
 const day = (iso) => (iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
-const today = () => new Date().toISOString().slice(0, 10);
+const stored = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
+const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode: the choice just isn't remembered */ } };
+const NARROW = 880;
 
 function Tile({ value, label, warning }) {
   return (
-    <Card className="gap-0 border-0 bg-muted px-4 py-3 shadow-none">
-      <b className="text-xl tabular-nums">{value}</b>
-      <span className="text-xs text-muted-foreground">{label}</span>
-      {warning && <span className="text-xs text-amber-700 dark:text-amber-300">{warning}</span>}
-    </Card>
+    <div className="min-w-0 rounded-lg bg-muted px-3 py-1">
+      <b className="block truncate text-sm tabular-nums" title={String(value)}>{value}</b>
+      <span className="block truncate text-xs leading-tight text-muted-foreground" title={label}>{label}{warning && <span className="text-amber-700"> · {warning}</span>}</span>
+    </div>
   );
 }
 
@@ -35,7 +37,7 @@ function Filter({ label, value, onChange, all, options, className }) {
   const chosen = options.some(([v]) => v === value) ? value : "";
   return (
     <Select value={chosen || ALL} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
-      <SelectTrigger aria-label={label} className={className}><SelectValue /></SelectTrigger>
+      <SelectTrigger size="sm" aria-label={label} className={className}><SelectValue /></SelectTrigger>
       <SelectContent position="popper">
         <SelectItem value={ALL}>{all}</SelectItem>
         {options.map(([v, text]) => <SelectItem key={v} value={v}>{text}</SelectItem>)}
@@ -44,25 +46,31 @@ function Filter({ label, value, onChange, all, options, className }) {
   );
 }
 
-const Note = ({ children, warn }) => <span className={cn("block text-xs font-normal", warn ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>{children}</span>;
+/** A small segmented switch (table / split / chart). */
+function Segments({ label, value, onChange, items }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex rounded-lg bg-muted p-0.5">
+      {items.map(([v, text, Icon]) => (
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
+          className={cn("inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground", value === v && "bg-background text-foreground shadow-sm")}>
+          <Icon className="size-3.5" />{text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function App() {
-  const { data, stale, setStale, load } = useSheet("/api/plan", "/plan.json");
+  const { data, stale, setStale, load, failed } = useSheet("/api/plan", "/plan.json", "the plan");
   const [filters, setFilters] = useState({ q: "", section: "", owner: "", status: "" });
-  const [viewMode, setViewMode] = useState("Month");
-  const [chartOpen, setChartOpen] = useState(() => localStorage.getItem("haav-process-chart") !== "hidden");
-  const [full, setFull] = useState(false);  // the chart alone, covering the window
-  const [groupBy, setGroupBy] = useState(() => (localStorage.getItem("haav-process-group") === "person" ? "person" : "phase"));
-  const [showLinks, setShowLinks] = useState(() => localStorage.getItem("haav-process-links") === "shown");
-  useEffect(() => {
-    if (!full) return;
-    const onKey = (e) => { if (e.key === "Escape" && !e.defaultPrevented) setFull(false); };
-    document.addEventListener("keydown", onKey);
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = before; };
-  }, [full]);
-  const [closed, setClosed] = useState(() => new Set());
+  const [viewMode, setViewMode] = useState(() => (["Day", "Week", "Month"].includes(stored("haav-process-scale", "")) ? stored("haav-process-scale", "") : "Week"));
+  const [mode, setMode] = useState(() => (["split", "table", "chart"].includes(stored("haav-process-mode", "")) ? stored("haav-process-mode", "") : "split"));
+  const [full, setFull] = useState(false);  // the workspace alone, covering the window
+  const [groupBy, setGroupBy] = useState(() => (stored("haav-process-group", "") === "person" ? "person" : "phase"));
+  const [showLinks, setShowLinks] = useState(() => stored("haav-process-links", "") === "shown");
+  const [closed, setClosed] = useState(() => { try { return new Set(JSON.parse(stored("haav-process-closed", '["0"]'))); } catch { return new Set(["0"]); } });  // the milestones group starts closed
+  const [selectedId, setSelectedId] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
   const [form, setForm] = useState(null);
   const [doomed, setDoomed] = useState(null);
   const [pending, setPending] = useState({});  // in-place changes being saved: { id: { field: { value, ticket } } }
@@ -73,31 +81,37 @@ export default function App() {
   const busy = useRef(false);
   busy.current = Boolean(form || doomed);
 
-  const tree = useMemo(() => buildTree(data?.steps ?? []), [data?.steps]);
-  const filtered = useMemo(() => filterTree(tree.nodes, filters, (x) => [x.id, x.name, x.owner, x.notes, x.status].join(" ")), [tree, filters]);
+  const [workspace, width] = useWidth();
+  const layout = layoutFor({ mode, width: width || 1200, narrowBelow: NARROW });
+  const tableEl = useRef(null);
+  const chart = useRef(null);
+  const hot = useRef("");
+  const scrollY = useRef(0);
+  const now = todayIso();
+
+  // One tree for both panes. Changes still being saved show at once, on both sides.
+  const steps = useMemo(() => (data?.steps ?? []).map((s) => overlayPending(s, pending[s.id])), [data?.steps, pending]);
+  const tree = useMemo(() => buildTree(steps), [steps]);
+  const filtered = useMemo(() => matchSteps(tree.nodes, filters, now), [tree, filters, now]);
+  const rows = useMemo(() => buildRows(tree, filtered, closed, groupBy), [tree, filtered, closed, groupBy]);
   const canEdit = Boolean(data && !data.saved);
   const setFilter = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }));
 
   useEffect(() => {
     load(false);
-    const refresh = () => { if (document.visibilityState === "visible" && !busy.current) load(false); };
+    // The refresh must not disturb an edit in progress: a cell being typed in, or a picker or dialog open.
+    const editing = () => busy.current || document.querySelector(".plan-scroll input, [data-radix-popper-content-wrapper], [role=dialog]");
+    const refresh = () => { if (document.visibilityState === "visible" && !editing()) load(false); };
     const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [load]);
 
-  useEffect(() => {
-    if (!added || !tree.byId.has(added)) return;
-    document.querySelector(`tr[data-id="${added}"]`)?.scrollIntoView({ block: "center" });
-    const timer = setTimeout(() => setAdded(""), 5000);
-    return () => clearTimeout(timer);
-  }, [added, tree]);
-
   const reload = useCallback(async () => {
     if (!(await load(true))) setStale("Saved, but the plan couldn't be read back yet.");
   }, [load, setStale]);
 
-  /** One or more fields changed in place. `expect` holds the values the editor started from. */
+  /** One or more fields changed in place or by dragging. `expect` holds the values the editor started from. */
   function saveChanges(node, changes, expect) {
     const expectName = "name" in changes ? expect.name : node.name;
     const ticket = ++tickets.current;
@@ -119,105 +133,167 @@ export default function App() {
     queues.current[node.id] = (queues.current[node.id] ?? Promise.resolve()).then(run);
   }
   const shownValue = (s, f) => (f === "dependsOn" ? s.dependsOn.join(", ") : s[f] ?? "");
+  const field = (s, name, label, kind = "text") => {
+    const waiting = pending[s.id] ?? {};
+    const value = name in waiting ? waiting[name].value : shownValue(s, name);
+    return { label: `${label} of ${s.id} ${s.name}`, value, kind, saving: name in waiting, disabled: !canEdit, onSave: (v, before) => saveChanges(s, { [name]: v }, { [name]: before }) };
+  };
 
-  const open = (mode, node) => setForm({ mode, node, key: Date.now() });
-  const toggle = (id) => setClosed((c) => { const next = new Set(c); if (!next.delete(id)) next.add(id); return next; });
-  const owners = [...new Set(tree.nodes.filter((n) => n.leaf).flatMap((n) => people(n.owner)))].sort();
-  const statuses = [...new Set(tree.nodes.filter((n) => n.leaf).map((n) => n.status))].sort().map((v) => [v || "-", v || "(blank)"]);
+  const open = (m, node) => setForm({ mode: m, node, key: Date.now() });
+  const persistClosed = (next) => { keep("haav-process-closed", JSON.stringify([...next])); return next; };
+  const toggle = (row) => setClosed((c) => { const next = new Set(c); if (!next.delete(row.id)) next.add(row.id); return persistClosed(next); });
+  const setMode2 = (m) => { setMode(m); keep("haav-process-mode", m); };
+
+  // ---- Selection, hover and scroll, shared by the two panes ----
+  const rel = useMemo(() => (selectedId && !selectedId.startsWith("@") ? relatives(selectedId, tree.nodes) : { needs: new Set(), blocks: new Set() }), [selectedId, tree.nodes]);
+  useEffect(() => { chart.current?.mark({ selected: selectedId, needs: rel.needs, blocks: rel.blocks }); }, [selectedId, rel, layout.show, rows]);
+  useEffect(() => { if (selectedId && !selectedId.startsWith("@") && !tree.byId.has(selectedId)) setSelectedId(""); }, [tree, selectedId]);  // someone deleted it
+
+  const hover = useCallback((id) => {
+    if (hot.current === id) return;
+    hot.current = id;
+    const el = tableEl.current;
+    if (el) {
+      el.querySelectorAll("tr[data-hot]").forEach((r) => r.removeAttribute("data-hot"));
+      if (id) el.querySelectorAll(`tr[data-id="${CSS.escape(id)}"]`).forEach((r) => r.setAttribute("data-hot", "1"));
+    }
+    chart.current?.mark({ hover: id });
+  }, []);
+
+  function select(id, from) {
+    setSelectedId(id);
+    if (!id) return;
+    const row = rows.find((r) => r.id === id);
+    if (from === "table") chart.current?.reveal(row);
+    if (from === "chart") tableEl.current?.querySelector(`tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+
+  const settling = useRef(false);  // a pane that was just brought back reports its own position (0) while it starts up: ignore that
+  const syncY = (top, from) => {
+    if (settling.current && from === "chart") return;
+    scrollY.current = top;
+    if (from === "table") chart.current?.scrollY(top);
+    else if (tableEl.current && Math.abs(tableEl.current.scrollTop - top) > 0.5) tableEl.current.scrollTop = top;
+  };
+  // When a pane comes back (after being collapsed or switched away from), it starts where the other left off.
+  useLayoutEffect(() => { settling.current = true; }, [layout.show]);  // before the panes' own start-up effects run
+  useEffect(() => {
+    let second = 0;
+    const id = requestAnimationFrame(() => {
+      if (tableEl.current) tableEl.current.scrollTop = scrollY.current;
+      chart.current?.scrollY(scrollY.current);
+      second = requestAnimationFrame(() => { settling.current = false; });
+    });
+    return () => { cancelAnimationFrame(id); cancelAnimationFrame(second); };
+  }, [layout.show]);
+
+  function keys(e) {
+    if (e.target.tagName !== "TR") return;  // typing in a cell or a button keeps its own keys
+    const i = rows.findIndex((r) => r.id === e.target.dataset.id && r.key === e.target.dataset.key);
+    const row = rows[i];
+    const go = (j) => {
+      const next = rows[Math.max(0, Math.min(rows.length - 1, j))];
+      if (!next) return;
+      select(next.id, "table");
+      requestAnimationFrame(() => tableEl.current?.querySelector(`tr[data-key="${CSS.escape(next.key)}"]`)?.focus());
+    };
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(rows.length - 1);
+    else if (e.key === "ArrowRight" && row?.branch && !row.open) toggle(row);
+    else if (e.key === "ArrowLeft" && row?.branch && row.open) toggle(row);
+    else if (e.key === "Enter" && canEdit && row?.node) open("update", row.node);
+    else if (e.key === "Escape" && selectedId) setSelectedId("");
+    else return;
+    e.preventDefault();
+  }
+
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("[role=dialog], [data-radix-popper-content-wrapper]")) setFull(false); };
+    document.addEventListener("keydown", onKey);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = before; };
+  }, [full]);
+
+  useEffect(() => {
+    if (!added || !tree.byId.has(added)) return;
+    setSelectedId(added);
+    tableEl.current?.querySelector(`tr[data-id="${CSS.escape(added)}"]`)?.scrollIntoView({ block: "center" });
+    const timer = setTimeout(() => setAdded(""), 5000);
+    return () => clearTimeout(timer);
+  }, [added, tree]);
+
+  // ---- Page data ----
+  const leaves = tree.nodes.filter((n) => n.leaf);
+  const owners = [...new Set(leaves.flatMap((n) => people(n.owner)))].sort();
+  const statuses = [...new Set(leaves.map((n) => n.status))].sort().map((v) => [v || "-", v || "(blank)"]);
   const phases = tree.roots.map((n) => [n.id, `${n.id} ${n.name}`]);
   const totals = data?.totals;
   const nextUp = totals?.nextUp && tree.byId.get(totals.nextUp);
   const current = totals?.currentPhase && tree.byId.get(totals.currentPhase);
-  const unscheduled = tree.nodes.filter((s) => s.leaf && !(s.start && s.end));
-  const peopleOptions = [...new Set([...(data?.options?.people ?? []), ...owners])].sort().map((p) => ({ value: p, label: p }));
-  const stepOptions = tree.nodes.filter((n) => n.leaf).map((n) => ({ value: n.id, label: `${n.id} ${n.name}`, group: `${lineage(n)[0].id} ${lineage(n)[0].name}` }));
-  const { matched, visible, forcedOpen } = filtered;
-
-  const field = (s, name, label, kind = "text") => {
-    const waiting = pending[s.id] ?? {};
-    const value = name in waiting ? waiting[name].value : shownValue(s, name);
-    return { label: `${label} of ${s.id} ${s.name}`, value, kind, saving: name in waiting, disabled: !canEdit,
-      onSave: (v, before) => saveChanges(s, { [name]: v }, { [name]: before }) };
+  const unscheduled = leaves.filter((s) => !(s.start && s.end));
+  const options = {
+    status: data?.options?.status ?? [],
+    people: [...new Set([...(data?.options?.people ?? []), ...owners])].sort().map((p) => ({ value: p, label: p })),
+    steps: leaves.filter((n) => n.kind !== "milestone").map((n) => ({ value: n.id, label: `${n.id} ${n.name}`, group: `${lineage(n)[0].id} ${lineage(n)[0].name}` })),
   };
+  const lateCount = leaves.filter((s) => filtered.matched.has(s) && s.status !== "Done" && ((s.kind === "milestone" ? s.start : s.end) || "9999") < now).length;
+  const showing = rows.filter((r) => r.kind === "step" || r.kind === "milestone").length;
+  const dated = tree.nodes.some((s) => s.rolledStart && s.rolledEnd);
+  const environment = environmentNote(data?.environment);
 
-  const rows = (n, depth) => {
-    if (!visible.has(n)) return [];
-    const branch = !n.leaf;
-    const isOpen = forcedOpen || !closed.has(n.id);
-    const waiting = pending[n.id] ?? {};
-    const Chevron = isOpen ? ChevronDownIcon : ChevronRightIcon;
-    const late = n.leaf && n.end && n.end < today() && n.status !== "Done";
-    const milestone = n.leaf && n.kind === "milestone";
-    const reveal = "opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 group-focus-within/row:opacity-100";
-    const counted = branch ? subtree(n).filter((x) => matched.has(x) && x.leaf) : [];
-    const row = (
-      <TableRow key={n.id} data-id={n.id} className={cn("group/row", branch && "font-semibold", depth === 0 && "border-t-2 bg-muted font-bold",
-        n.id === added && "bg-emerald-100 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-950")}>
-        <TableCell className="min-w-72 align-top whitespace-normal" style={{ paddingLeft: 8 + depth * 22 }}>
-          <div className="flex items-start gap-1.5">
-            {branch ? (
-              <Button variant="ghost" size="icon-xs" disabled={forcedOpen} aria-expanded={isOpen} aria-label={`${isOpen ? "Close" : "Open"} ${n.name}`} onClick={() => toggle(n.id)}><Chevron /></Button>
-            ) : <span className="w-6 shrink-0" />}
-            <span className="mt-1 text-[11px] font-normal text-muted-foreground tabular-nums">{n.id}</span>
-            {milestone && <DiamondIcon className="mt-1.5 size-3 shrink-0 fill-amber-500 text-amber-600" aria-label="Milestone" />}
-            <span className="min-w-0 has-[input]:flex-1"><EditableCell {...field(n, "name", "Description")} required>{n.name}</EditableCell></span>
-            {canEdit && n.leaf && (
-              <Button variant="ghost" size="icon-xs" className={cn("shrink-0 text-muted-foreground", !n.locked && reveal)} aria-pressed={n.locked} title={n.locked ? "Dates are locked; click to unlock" : "Lock the dates so dragging can't move them"}
-                aria-label={`${n.locked ? "Unlock" : "Lock"} dates of ${n.id} ${n.name}`} onClick={() => saveChanges(n, { locked: !n.locked }, { locked: n.locked })}>{n.locked ? <LockIcon /> : <LockOpenIcon />}</Button>
-            )}
-            {canEdit && (
-              <Button variant="outline" size="icon-xs" className={cn("shrink-0 text-muted-foreground", reveal)} title={`Add a step under ${n.id} ${n.name}`} aria-label={`New step under ${n.id} ${n.name}`} onClick={() => open("create", n)}><PlusIcon /></Button>
-            )}
-          </div>
-        </TableCell>
-        <TableCell className="min-w-28 align-top">
-          <MultiPick label={`Owner of ${n.id} ${n.name}`} values={people(n.owner)} options={peopleOptions} otherLabel="Someone else" disabled={!canEdit} saving={"owner" in waiting}
-            onDone={(next) => saveChanges(n, { owner: next.join(", ") }, { owner: n.owner })}>{"owner" in waiting ? waiting.owner.value : n.owner}</MultiPick>
-        </TableCell>
-        <TableCell className="align-top tabular-nums">
-          {branch ? day(n.rolledStart) : <EditableCell {...field(n, "start", milestone ? "Date" : "Start", "date")}>{day(n.start)}</EditableCell>}
-        </TableCell>
-        <TableCell className="align-top tabular-nums">
-          {branch ? day(n.rolledEnd) : milestone ? <span className="text-muted-foreground">—</span> : <EditableCell {...field(n, "end", "End", "date")} className={late ? "text-amber-700 dark:text-amber-300" : ""}>{day(n.end)}</EditableCell>}
-        </TableCell>
-        <TableCell className="min-w-28 align-top whitespace-normal">
-          {branch ? "" : (
-            <MultiPick label={`Depends on of ${n.id} ${n.name}`} values={n.dependsOn} options={stepOptions.filter((o) => o.value !== n.id)} disabled={!canEdit} saving={"dependsOn" in waiting}
-              onDone={(next) => saveChanges(n, { dependsOn: next }, { dependsOn: n.dependsOn })}>
-              <span title={n.dependsOn.map((d) => tree.byId.get(d) ? `${d} ${tree.byId.get(d).name}` : d).join("\n")}>{"dependsOn" in waiting ? String(waiting.dependsOn.value) : n.dependsOn.join(", ")}</span>
-            </MultiPick>
-          )}
-        </TableCell>
-        <TableCell className="align-top">
-          {branch
-            ? <><StatusBadge status={n.rolledStatus} /><Note>{counted.filter((x) => x.status === "Done").length} of {counted.length} done</Note></>
-            : canEdit
-              ? <StatusSelect item={n} value={"status" in waiting ? waiting.status.value : n.status} options={data.options?.status ?? []} saving={"status" in waiting} onChange={(status) => saveChanges(n, { status }, { status: n.status })} />
-              : <StatusBadge status={n.status} />}
-        </TableCell>
-        <TableCell className="min-w-40 max-w-md align-top whitespace-normal font-normal"><EditableCell {...field(n, "notes", "Notes")}>{n.notes}</EditableCell></TableCell>
-        {canEdit && (
-          <TableCell className={cn("sticky right-0 z-10 w-10 px-1 align-top", depth === 0 ? "bg-muted" : "bg-background")}>
-            <Button variant="ghost" size="icon-xs" className={cn("text-muted-foreground", reveal)} disabled={Object.keys(waiting).length > 0} title="All fields" aria-label={`All fields of ${n.id} ${n.name}`} onClick={() => open("update", n)}><PencilIcon /></Button>
-          </TableCell>
-        )}
-      </TableRow>
+  const milestones = tree.nodes.filter((n) => n.leaf && n.kind === "milestone" && n.start && filtered.visible.has(n));
+  const chartPane = !dated
+    ? <p className="px-4 py-6 text-muted-foreground">No step has dates yet. Add start and end dates to see the schedule.</p>
+    : (
+      <GanttChart ref={chart} rows={rows} milestones={milestones} byId={tree.byId} viewMode={viewMode} canEdit={canEdit} showLinks={showLinks}
+        onSelect={(id) => select(id, "chart")} onHover={hover} onScroll={(top) => syncY(top, "chart")}
+        onDates={(s, start, end) => saveChanges(s, { start, end }, { start: s.start, end: s.end })} onOpen={(s) => open("update", tree.byId.get(s.id) ?? s)} />
     );
-    return [row, ...(isOpen ? n.children.flatMap((c) => rows(c, depth + 1)) : [])];
-  };
-  const body = tree.roots.flatMap((n) => rows(n, 0));
+  const tablePane = (
+    <PlanTable rows={rows} byId={tree.byId} nodes={tree.nodes} now={now} compact={width ? (layout.split ? width * 0.5 : width) < 760 : false} canEdit={canEdit} pending={pending} field={field}
+      selectedId={selectedId} rel={rel} added={added} options={options} scrollRef={tableEl}
+      onScroll={(e) => syncY(e.currentTarget.scrollTop, "table")} onKeyNav={keys} onHover={hover}
+      onSelect={(id) => select(id, "table")} onToggle={toggle} onSave={saveChanges} onOpen={(n) => open("update", n)} onAddUnder={(n) => open("create", n)} />
+  );
+
+  const filterControls = (
+    <>
+      <Filter label="Phase" all="All phases" value={filters.section} onChange={setFilter("section")} options={phases} className="w-48" />
+      <Filter label="Owner" all="All owners" value={filters.owner} onChange={setFilter("owner")} options={owners.map((o) => [o, o])} className="w-36" />
+      <Filter label="Status" all="All statuses" value={filters.status} onChange={setFilter("status")} className="w-40"
+        options={[[STATUS_LATE, `Late (${lateCount})`], [STATUS_NOW, "Happening now"], ...statuses]} />
+    </>
+  );
+  const chartControls = (
+    <>
+      <Select value={viewMode} onValueChange={(v) => { setViewMode(v); keep("haav-process-scale", v); }}>
+        <SelectTrigger size="sm" aria-label="Chart scale" className="w-24"><SelectValue /></SelectTrigger>
+        <SelectContent position="popper">{["Day", "Week", "Month"].map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+      </Select>
+      <Button variant="outline" size="sm" onClick={() => chart.current?.scrollToToday()}><CalendarDaysIcon />Today</Button>
+      <label className="flex cursor-pointer items-center gap-1.5 text-xs text-foreground">
+        <Checkbox checked={showLinks} onCheckedChange={(c) => { const on = c === true; setShowLinks(on); keep("haav-process-links", on ? "shown" : "hidden"); }} aria-label="Show dependency arrows" />Arrows
+      </label>
+    </>
+  );
 
   return (
-    <main className="px-5 pt-7 pb-16">
+    <main className="flex min-h-dvh flex-col px-5 pt-5 pb-4">
       <PageHeader title="Haav fabrication process" current="Process">
-        {stale
-          ? <span className="rounded-md bg-amber-100 px-2 py-0.5 text-amber-900 dark:bg-amber-950 dark:text-amber-300">{stale}</span>
-          : data && `Read ${when(data.syncedAt)}`}
+        {stale && !failed
+          ? <span className="rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">{stale}</span>
+          : data && <>Read {when(data.syncedAt)}{environment && <span className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">{environment}</span>}</>}
       </PageHeader>
 
-      {totals && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
-          <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} steps done` : "Every phase is done"} />
+      {failed && <LoadError message={stale} onRetry={() => load(true)} />}
+
+      {data && totals && !full && (
+        <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2">
+          <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} done` : "Every phase is done"} />
           <Tile value={`${totals.done} of ${totals.steps}`} label="Steps done" warning={totals.blocked ? `${totals.blocked} blocked` : ""} />
           <Tile value={nextUp ? nextUp.name : "—"} label={nextUp ? `Next up, ${day(nextUp.start)}${nextUp.owner ? `, ${nextUp.owner}` : ""}` : "Nothing scheduled"} />
           <Tile value={totals.finish ? day(totals.finish) : "—"} label="Last step ends" warning={totals.overdue ? `${totals.overdue} past due` : ""} />
@@ -226,79 +302,51 @@ export default function App() {
       )}
 
       {data && (
-        <Card className={full ? "fixed inset-0 z-50 flex flex-col gap-0 rounded-none border-0 py-0" : "mt-5 gap-0 overflow-hidden py-0"} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? "Schedule chart, full screen" : undefined}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
-            <span className="font-semibold">Schedule</span>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              {canEdit && chartOpen && <span className="hidden lg:inline">Drag a bar or a diamond to move it (locked ones stay put); double-click to edit</span>}
-              {chartOpen && (
-                <label className="flex cursor-pointer items-center gap-1.5 text-foreground">
-                  <Checkbox checked={showLinks} onCheckedChange={(c) => { const on = c === true; setShowLinks(on); localStorage.setItem("haav-process-links", on ? "shown" : "hidden"); }} aria-label="Show dependency arrows" />Arrows
-                </label>
-              )}
-              {chartOpen && (
-                <Select value={groupBy} onValueChange={(v) => { setGroupBy(v); localStorage.setItem("haav-process-group", v); }}>
-                  <SelectTrigger size="sm" aria-label="Group chart by" className="w-32"><SelectValue /></SelectTrigger>
-                  <SelectContent position="popper"><SelectItem value="phase">By phase</SelectItem><SelectItem value="person">By person</SelectItem></SelectContent>
-                </Select>
-              )}
-              {chartOpen && (
-                <Select value={viewMode} onValueChange={setViewMode}>
-                  <SelectTrigger size="sm" aria-label="Chart scale" className="w-28"><SelectValue /></SelectTrigger>
-                  <SelectContent position="popper">{["Day", "Week", "Month"].map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
-                </Select>
-              )}
-              {chartOpen && (
-                <Button variant="outline" size="sm" aria-pressed={full} onClick={() => setFull((f) => !f)}>
-                  {full ? <><MinimizeIcon />Exit full screen</> : <><MaximizeIcon />Full screen</>}
-                </Button>
-              )}
-              {!full && (
-                <Button variant="outline" size="sm" aria-pressed={!chartOpen} onClick={() => setChartOpen((o) => { localStorage.setItem("haav-process-chart", o ? "hidden" : "shown"); return !o; })}>
-                  {chartOpen ? <><EyeOffIcon />Hide chart</> : <><EyeIcon />Show chart</>}
-                </Button>
-              )}
+        <Card ref={workspace} className={cn("min-h-[520px] flex-1 gap-0 overflow-hidden py-0", full && "fixed inset-0 z-40 min-h-0 rounded-none border-0")} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? "Plan, full screen" : undefined}>
+          <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+            <Input type="search" className="h-8 min-w-40 flex-1 basis-48" placeholder="Search steps, owners, notes" aria-label="Search" value={filters.q} onChange={(e) => setFilter("q")(e.target.value)} />
+            {layout.narrow ? (
+              <Button variant="outline" size="sm" aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}><FilterIcon />Filters</Button>
+            ) : filterControls}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {!layout.narrow && <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set()))}>Expand all</Button>}
+              {!layout.narrow && <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set([...tree.nodes.filter((n) => !n.leaf).map((n) => n.id), ...rows.filter((r) => r.kind === "group").map((r) => r.id)])))}>Collapse all</Button>}
+              <Select value={groupBy} onValueChange={(v) => { setGroupBy(v); keep("haav-process-group", v); }}>
+                <SelectTrigger size="sm" aria-label="Group by" className="w-32"><SelectValue /></SelectTrigger>
+                <SelectContent position="popper"><SelectItem value="phase">By phase</SelectItem><SelectItem value="person">By person</SelectItem></SelectContent>
+              </Select>
+              {layout.show !== "table" && chartControls}
+              <Segments label="Layout" value={layout.narrow ? layout.show : mode} onChange={setMode2}
+                items={layout.narrow ? [["table", "Table", TableIcon], ["chart", "Chart", GanttChartIcon]] : [["table", "Table", TableIcon], ["split", "Split", ColumnsIcon], ["chart", "Chart", GanttChartIcon]]} />
+              <Button variant="outline" size="sm" aria-pressed={full} onClick={() => setFull((f) => !f)}>{full ? <><MinimizeIcon />Exit full screen</> : <><MaximizeIcon />Full screen</>}</Button>
+              {canEdit && <Button size="sm" onClick={() => open("create", null)}><PlusIcon />Add step</Button>}
             </div>
+            {layout.narrow && showFilters && <div className="flex basis-full flex-wrap items-center gap-2">{filterControls}
+              <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set()))}>Expand all</Button>
+              <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set(tree.nodes.filter((n) => !n.leaf).map((n) => n.id))))}>Collapse all</Button></div>}
+            {problem && (
+              <div role="alert" className="flex basis-full flex-wrap items-center justify-between gap-3 rounded-md bg-amber-100 px-3 py-1.5 text-amber-900">
+                <span>{problem}</span><Button variant="ghost" size="xs" onClick={() => setProblem("")}>Dismiss</Button>
+              </div>
+            )}
           </div>
-          {!chartOpen ? null : tree.nodes.some((s) => s.rolledStart && s.rolledEnd)
-            ? <GanttChart steps={tree.nodes} viewMode={viewMode} canEdit={canEdit} fill={full} groupBy={groupBy} showLinks={showLinks}
-                onDates={(s, start, end) => saveChanges(s, { start, end }, { start: s.start, end: s.end })} onOpen={(s) => open("update", tree.byId.get(s.id) ?? s)} />
-            : <p className="px-4 py-6 text-muted-foreground">No step has dates yet. Add start and end dates to see the schedule.</p>}
-          {unscheduled.length > 0 && <p className="border-t px-4 py-2 text-xs text-muted-foreground">Not on the chart (no dates): {unscheduled.map((s) => `${s.id} ${s.name}`).join(", ")}</p>}
+          {tree.nodes.length === 0 ? (
+            <p className="px-4 py-8 text-muted-foreground">The plan is empty. Phases are added in the database; steps can then be added here.</p>
+          ) : (
+            <SplitPane layout={layout} left={tablePane} right={chartPane} onCollapse={setMode2} />
+          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-xs text-muted-foreground">
+            <span>{showing} of {leaves.length} rows{filters.q || filters.section || filters.owner || filters.status ? " match the filters" : ""}</span>
+            {lateCount > 0 && <span className="font-medium text-red-700">{lateCount} late</span>}
+            {unscheduled.length > 0 && <span title={unscheduled.map((s) => `${s.id} ${s.name}`).join(", ")}>{unscheduled.length} with no dates (listed in the table, not drawn on the chart)</span>}
+            {canEdit && layout.show !== "table" && <span className="hidden lg:inline">Drag a bar or a diamond to move it (locked ones stay put); double-click to edit. Arrow keys move through the table.</span>}
+          </div>
         </Card>
-      )}
-
-      <div className="sticky top-0 z-30 -mx-5 mt-5 flex flex-wrap items-center gap-2 bg-background px-5 py-2">
-        <Input type="search" className="min-w-44 flex-1" placeholder="Search steps, owners, notes" aria-label="Search" value={filters.q} onChange={(e) => setFilter("q")(e.target.value)} />
-        <Filter label="Phase" all="All phases" value={filters.section} onChange={setFilter("section")} options={phases} className="w-60" />
-        <Filter label="Owner" all="All owners" value={filters.owner} onChange={setFilter("owner")} options={owners.map((o) => [o, o])} className="w-44" />
-        <Filter label="Status" all="All statuses" value={filters.status} onChange={setFilter("status")} options={statuses} className="w-40" />
-        <Button variant="outline" onClick={() => setClosed(new Set())}>Expand all</Button>
-        <Button variant="outline" onClick={() => setClosed(new Set(tree.nodes.filter((n) => !n.leaf).map((n) => n.id)))}>Collapse all</Button>
-        {canEdit && <Button onClick={() => open("create", null)}><PlusIcon />Add step</Button>}
-        {problem && (
-          <div role="alert" className="flex basis-full flex-wrap items-center justify-between gap-3 rounded-md bg-amber-100 px-3 py-1.5 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
-            <span>{problem}</span><Button variant="ghost" size="xs" onClick={() => setProblem("")}>Dismiss</Button>
-          </div>
-        )}
-      </div>
-
-      {data && (
-        <Table containerClassName="overflow-x-visible">
-          <TableHeader className="sticky top-[52px] z-20 bg-background [&_th]:shadow-[inset_0_-1px_0_0_var(--color-border)] [&_tr]:border-0">
-            <TableRow className="hover:bg-background">
-              <TableHead>Phase / step</TableHead><TableHead>Owner</TableHead><TableHead>Start</TableHead><TableHead>End</TableHead>
-              <TableHead>Depends on</TableHead><TableHead>Status</TableHead><TableHead>Notes</TableHead>
-              {canEdit && <TableHead className="sticky right-0 w-10 bg-background px-1"><span className="sr-only">All fields</span></TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>{body.length ? body : <TableRow><TableCell colSpan={8}>No steps match.</TableCell></TableRow>}</TableBody>
-        </Table>
       )}
 
       {form && <StepDialog key={form.key} mode={form.mode} node={form.node} roots={tree.roots} byId={tree.byId} options={data.options} onClose={() => setForm(null)}
         onSaved={async ({ createdId, parentId }) => {
-          if (createdId) { setClosed((c) => { const next = new Set(c); for (const n of lineage(tree.byId.get(parentId))) next.delete(n.id); return next; }); setAdded(createdId); }
+          if (createdId) { setClosed((c) => { const next = new Set(c); for (const n of lineage(tree.byId.get(parentId))) next.delete(n.id); return persistClosed(next); }); setAdded(createdId); }
           await reload();
         }} onDelete={(n) => { setForm(null); setDoomed(n); }} />}
       {doomed && <DeleteStepDialog node={doomed} nodes={tree.nodes} onClose={() => setDoomed(null)} onDeleted={reload} />}

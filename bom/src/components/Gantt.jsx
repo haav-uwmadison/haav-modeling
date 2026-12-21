@@ -1,33 +1,62 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { Gantt } from "dhtmlx-gantt";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
-import { people } from "@/lib/bom";
+import { ROW_HEIGHT, addDays, daysBetween, dependencyIssues, isLate, isoDay, today as todayIso } from "@/lib/plan";
 
+export const SCALE_HEIGHT = 48;
 const PROGRESS = { Done: 1, "In progress": 0.5 };
-// The library reserves id 0 for the tree root, so item ids are prefixed ("0" is the milestones group).
-const tid = (id) => `p${id}`;
+const tid = (key) => `r${key}`;  // the library reserves id 0 for the tree root, and "0" is the milestones group
+const rowKey = (id) => String(id).slice(1);
 const slug = (status) => (status || "not-started").toLowerCase().replace(/\s+/g, "-");
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const date = (s) => new Date(s + "T00:00:00");
-const dayAfter = (s) => { const d = date(s); d.setDate(d.getDate() + 1); return d; };  // the library's end is the morning after the last day
-const dayBefore = (d) => { const b = new Date(d); b.setDate(b.getDate() - 1); return b; };
+const dayAfter = (s) => date(addDays(s, 1));  // the library's end is the morning after the last day
 const short = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const keyState = (s) => (s.status === "Done" ? "done" : s.status === "Blocked" ? "blocked" : "");
 
+// Time scales: the header rows and how wide a column may get.
+function applyScale(g, viewMode) {
+  const month = { unit: "month", step: 1, format: "%F %Y" };
+  const weekOf = g.date.date_to_str("%j %M");
+  const scales = {
+    Day: [month, { unit: "day", step: 1, format: "%j %D" }],
+    Week: [month, { unit: "week", step: 1, format: (d) => `${weekOf(d)} – ${weekOf(g.date.add(d, 6, "day"))}` }],
+    Month: [{ unit: "year", step: 1, format: "%Y" }, { unit: "month", step: 1, format: "%M" }],
+  };
+  g.config.scales = scales[viewMode] ?? scales.Week;
+  g.config.min_column_width = { Day: 36, Week: 120, Month: 110 }[viewMode] ?? 60;
+}
+
+/** Row bands (hover, selection, what a step waits on and what waits on it) drawn under the bars. */
+function paintBands(g, rows, marks) {
+  const area = g.$task_data?.querySelector(".gantt_bars_area")?.parentNode ?? g.$task_data;
+  if (!area) return;
+  area.querySelectorAll(".row-band").forEach((e) => e.remove());
+  const bars = area.querySelector(".gantt_bars_area");
+  rows.forEach((row, i) => {
+    const kinds = [row.id === marks.selected && "selected", marks.needs?.has(row.id) && "needs", marks.blocks?.has(row.id) && "blocks", row.id === marks.hover && "hot"].filter(Boolean);
+    for (const kind of kinds) {
+      const el = document.createElement("div");
+      el.className = `row-band ${kind}`;
+      el.style.top = `${i * ROW_HEIGHT}px`;
+      area.insertBefore(el, bars);
+    }
+  });
+}
+
 /**
- * Milestones as thin lines down every row (and a line for today), drawn into the chart's data area under the bars,
- * and, while the milestones group is closed, its diamonds side by side on the group's own row (the library's
- * split rows are not in the community build). Those diamonds drag to a new day unless locked; double-click opens the editor.
+ * Milestones as thin lines down every row (and a line for today), drawn into the chart's data area under the bars, and,
+ * while the milestones group is closed, its diamonds side by side on the group's own row (the library's split rows are
+ * not in the community build). Those diamonds drag to a new day unless locked; double-click opens the editor.
  */
-function drawMarkers(g, dues, viewMode, onOpen, onDates) {
+function drawMarkers(g, rows, dues, onOpen, onDates, onSelect) {
   const area = g.$task_data;
   if (!area) return;
   area.querySelectorAll(".gantt_marker, .key-strip").forEach((e) => e.remove());
   const bars = area.querySelector(".gantt_bars_area");
-  const group = g.isTaskExists(tid("0")) ? g.getTask(tid("0")) : null;
-  if (group && !group.$open) {
-    const top = g.getTaskTop(group.id) + (g.config.row_height - 14) / 2;
+  const at = rows.findIndex((r) => r.id === "0" && r.branch && !r.open);
+  if (at >= 0) {
+    const top = at * ROW_HEIGHT + (ROW_HEIGHT - 14) / 2;
     for (const m of dues) {
       const el = document.createElement("div");
       el.className = `key-strip ${keyState(m)}${m.locked ? " locked" : ""}`;
@@ -35,6 +64,7 @@ function drawMarkers(g, dues, viewMode, onOpen, onDates) {
       el.style.top = `${top}px`;
       el.title = `${m.id} ${m.name}, ${short(date(m.start))}${m.locked ? " (locked)" : ". Drag to move"}; double-click to edit.`;
       el.setAttribute("data-sid", m.id);
+      el.addEventListener("click", () => onSelect?.(m.id));
       el.addEventListener("dblclick", () => onOpen?.(m));
       if (!m.locked && !g.config.readonly && onDates) {
         el.addEventListener("pointerdown", (e) => {
@@ -46,9 +76,8 @@ function drawMarkers(g, dues, viewMode, onOpen, onDates) {
           const move = (ev) => { moved = true; el.style.left = `${left0 + ev.clientX - x0}px`; };
           const up = (ev) => {
             el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up);
-            if (!moved) return;
-            const at = g.dateFromPos(left0 + ev.clientX - x0 + 7);
-            const day = iso(new Date(at.getTime() + 12 * 3600 * 1000));  // the nearest day
+            if (!moved) { onSelect?.(m.id); return; }
+            const day = isoDay(new Date(g.dateFromPos(left0 + ev.clientX - x0 + 7).getTime() + 12 * 3600 * 1000));  // the nearest day
             el.style.left = `${g.posFromDate(date(day)) - 7}px`;
             if (day !== m.start) onDates(m, day, day);
           };
@@ -66,154 +95,178 @@ function drawMarkers(g, dues, viewMode, onOpen, onDates) {
     if (text) { const t = document.createElement("div"); t.className = "gantt_marker_content"; t.textContent = text; el.appendChild(t); }
     area.insertBefore(el, bars);
   };
-  for (const m of dues) add(date(m.start), `key-date ${keyState(m)} k-${m.start}`, "", `${m.name}, ${m.start}`);  // the diamonds carry the names; a label per line crowds the top row
+  for (const m of dues) add(date(m.start), `key-date ${keyState(m)} k-${m.start}`, "", `${m.name}, ${m.start}`);
   add(new Date(), "today", "Today", "Today");
 }
 
-// Time scales per view: the header rows and how wide a column may get.
-function applyScale(g, viewMode) {
-  const month = { unit: "month", step: 1, format: "%F %Y" };
-  const weekOf = g.date.date_to_str("%j %M");
-  const scales = {
-    Day: [month, { unit: "day", step: 1, format: "%j %D" }],
-    Week: [month, { unit: "week", step: 1, format: (d) => `${weekOf(d)} – ${weekOf(g.date.add(d, 6, "day"))}` }],
-    Month: [{ unit: "year", step: 1, format: "%Y" }, { unit: "month", step: 1, format: "%M" }],
-  };
-  g.config.scales = scales[viewMode] ?? scales.Week;
-  g.config.min_column_width = { Day: 36, Week: 120, Month: 110 }[viewMode] ?? 60;
-}
-
 /**
- * The schedule as a Gantt chart (DHTMLX Gantt, community edition): a tree of phases and steps on the left, bars on
- * the right; milestones are diamonds in their place in the tree and thin lines across every row.
- * Dragging a bar (or its ends) or a diamond calls onDates, unless the item is locked; double-click opens the editor.
- * With `fill` the chart takes whatever height its box gives it (the full-screen view) instead of sizing to its rows.
- * `groupBy` is "phase" (the plan's own tree) or "person" (a row per owner, with each of their steps under it; a shared
- * step appears under each owner). Dependency arrows show only with `showLinks`.
+ * The right-hand pane of the process page: the schedule as a timeline (DHTMLX Gantt, community edition) with one row per
+ * entry of `rows`, in the same order and at the same height as the table beside it. The library's own grid is switched
+ * off; the table is the grid. The parent drives vertical scroll through the ref (and hears it through onScrollY), so the
+ * two panes move together, and tells it what is hovered/selected through `highlight`.
+ *
+ * Dragging a bar (or its ends) or a diamond calls onDates unless the step is locked; double-click opens the editor.
  */
-export default function GanttChart({ steps, viewMode, canEdit, onDates, onOpen, fill = false, groupBy = "phase", showLinks = false }) {
+const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, viewMode, canEdit, showLinks, onSelect, onHover, onDates, onOpen, onScroll }, ref) {
   const target = useRef(null);
   const chart = useRef(null);
-  const shown = useRef({ dues: [], viewMode });  // what the marker lines are drawn from, for re-draws the library triggers
-  const handlers = useRef({});
-  const opened = useRef({});  // tree rows the user opened or closed, kept across re-parses (the milestones group starts closed)
-  // Tasks carry only the item's id: the library deep-copies a task when a drag starts, and a tree node would
-  // drag its parent and children (and their parents...) along with it.
-  const nodes = new Map(steps.map((s) => [s.id, s]));
-  handlers.current = { onDates, onOpen, node: (t) => nodes.get(t.sid) };
+  const live = useRef({});  // what the library's callbacks read: always the latest props
+  const marks = useRef({ hover: "", selected: "", needs: new Set(), blocks: new Set() });
+  const lastScale = useRef(null);
+  const now = todayIso();
 
-  const dated = steps.filter((s) => s.rolledStart && s.rolledEnd);
-  const ids = new Set(dated.map((s) => s.id));
-  const parentOf = (id) => { const p = id.split("."); p.pop(); const parent = p.join("."); return ids.has(parent) ? tid(parent) : 0; };
-  const taskOf = (s) => {
-    const kind = !s.leaf ? "phase" : s.kind === "milestone" ? "key" : "step";
-    return {
-      id: tid(s.id), text: s.name, owner: s.owner, aside: s.owner, parent: parentOf(s.id), open: opened.current[s.id] ?? s.id !== "0", kind, sid: s.id, label: s.id,  // aside: the words beside a step's bar
-      type: kind === "phase" ? "project" : kind === "key" ? "milestone" : "task",
-      start_date: date(s.rolledStart), ...(kind === "key" ? {} : { end_date: dayAfter(s.rolledEnd) }),
-      progress: kind === "step" ? PROGRESS[s.status] ?? 0 : kind === "phase" ? (s.stepsBelow ? s.doneBelow / s.stepsBelow : 0) : 0,
-      status: s.leaf ? s.status : s.rolledStatus, readonly: Boolean(s.locked), locked: Boolean(s.locked),
+  const dues = milestones;  // every dated milestone in view, even while the milestones group is closed (its rows are hidden)
+  const tasks = rows.map((row) => {
+    const s = row.node;
+    const dated = Boolean(row.start && row.end);
+    const late = Boolean(s && isLate(s, now));
+    const task = {
+      id: tid(row.key), text: row.name, sid: row.id, parent: 0, open: true, kind: row.kind === "milestone" ? "key" : row.kind === "step" ? "step" : "phase",
+      type: row.kind === "milestone" ? "milestone" : "task",  // phase and person bands are plain tasks (a "project" with no children collapses to one day)
+      owner: s?.owner ?? "", status: s ? (s.leaf ? s.status : s.rolledStatus) : "", readonly: Boolean(s?.locked), locked: Boolean(s?.locked), late,
+      lateDays: late ? daysBetween(row.kind === "milestone" ? s.start : s.end, now) : 0, count: row.count ?? 0,
+      conflict: s ? dependencyIssues(s, byId).length > 0 : false,
+      aside: row.kind === "step" && row.depth === 1 && row.key.includes(":") ? s.name : s?.owner ?? "",  // under a person, the bar says what the step is
+      progress: row.kind === "step" ? PROGRESS[s.status] ?? 0 : row.kind === "phase" ? (s.stepsBelow ? s.doneBelow / s.stepsBelow : 0) : row.kind === "group" ? (row.count ? row.done / row.count : 0) : 0,
     };
-  };
-  const dues = dated.filter((s) => s.leaf && s.kind === "milestone");
-  let data, links;
-  if (groupBy !== "person") {
-    data = dated.map(taskOf);
-    links = dated.filter((s) => s.leaf).flatMap((s) => s.dependsOn.filter((d) => ids.has(d)).map((d) => ({ id: `${d}>${s.id}`, source: tid(d), target: tid(s.id), type: "0" })));
-  } else {
-    // The milestones group as it is, then a row per person with their steps under it.
-    const work = dated.filter((s) => s.leaf && s.kind !== "milestone");
-    const names = [...new Set(work.flatMap((s) => people(s.owner)))].sort((a, b) => a.localeCompare(b));
-    const groups = [...names.map((n) => [n, work.filter((s) => people(s.owner).includes(n))]), ["No owner", work.filter((s) => !people(s.owner).length)]].filter(([, list]) => list.length);
-    const where = new Map();  // step id -> task ids it appears as
-    data = [...dated.filter((s) => s.id === "0" || (s.kind === "milestone" && parentOf(s.id) === tid("0"))).map(taskOf)];
-    groups.forEach(([name, list], n) => {
-      const gid = `g${n}`, sid = `@${name}`;
-      const start = list.map((s) => s.rolledStart).sort()[0], end = list.map((s) => s.rolledEnd).sort().at(-1);
-      data.push({ id: gid, text: name, owner: "", parent: 0, open: opened.current[sid] ?? true, kind: "phase", sid, label: "", type: "project",
-        start_date: date(start), end_date: dayAfter(end), progress: list.filter((s) => s.status === "Done").length / list.length, status: "", readonly: false, locked: false, count: list.length });
-      for (const s of list) { const id = `${gid}:${s.id}`; data.push({ ...taskOf(s), id, parent: gid, aside: s.name }); (where.get(s.id) ?? where.set(s.id, []).get(s.id)).push(id); }  // under a person, the bar says what the step is
-    });
-    links = work.flatMap((s) => s.dependsOn.filter((d) => where.has(d)).flatMap((d) => (where.get(d)).flatMap((from) => (where.get(s.id) ?? []).map((to) => ({ id: `${from}>${to}`, source: from, target: to, type: "0" })))));
+    if (!dated) return { ...task, start_date: date(now), end_date: date(now), unscheduled: true };
+    return { ...task, start_date: date(row.start), ...(row.kind === "milestone" ? {} : { end_date: dayAfter(row.end) }) };
+  });
+  const rowsByKey = new Map(rows.map((r) => [r.key, r]));
+  const links = [];
+  for (const row of rows) {
+    if (row.kind !== "step" || !row.node?.dependsOn.length) continue;
+    for (const dep of row.node.dependsOn) {
+      for (const from of rows.filter((r) => r.id === dep && r.kind !== "group")) {
+        const conflict = dependencyIssues(row.node, byId).some((i) => i.id === dep);
+        links.push({ id: `${from.key}>${row.key}`, source: tid(from.key), target: tid(row.key), type: "0", conflict, from: dep, to: row.id });
+      }
+    }
   }
-  const rows = data.length;
+  live.current = { rows, rowsByKey, onSelect, onHover, onDates, onOpen, onScroll, showLinks, dues };
   // Tree nodes point back at their parents, so the change key leaves them out.
-  const key = JSON.stringify([data, links, canEdit, viewMode, showLinks]);
+  const key = JSON.stringify([tasks.map((t) => [t.id, t.text, t.start_date, t.end_date, t.status, t.owner, t.locked, t.late, t.conflict, t.aside, t.progress, t.unscheduled]), links.map((l) => [l.id, l.conflict]), dues.map((m) => [m.id, m.start, m.status, m.locked]), canEdit, viewMode, now]);
+
+  useImperativeHandle(ref, () => ({
+    scrollY(top) { const g = chart.current; if (g && Math.abs(g.getScrollState().y - top) > 0.5) g.scrollTo(null, top); },
+    scrollToToday() { const g = chart.current; g?.scrollTo(Math.max(0, g.posFromDate(new Date()) - g.$task.offsetWidth / 3), null); },
+    scrollState: () => chart.current?.getScrollState() ?? { x: 0, y: 0 },
+    scrollX(x) { chart.current?.scrollTo(x, null); },
+    /** Brings a row's bar into the visible dates if it is off to the side. */
+    reveal(row) {
+      const g = chart.current;
+      if (!g || !row?.start) return;
+      const left = g.posFromDate(date(row.start)), right = g.posFromDate(dayAfter(row.end || row.start)), view = g.getScrollState().x, width = g.$task.offsetWidth;
+      if (left < view || right > view + width) g.scrollTo(Math.max(0, left - width / 4), null);
+    },
+    /** What the panes' shared state says to mark: hovered row, selected row, and its neighbours in the dependency graph. */
+    mark(next) {
+      const was = marks.current.selected;
+      marks.current = { ...marks.current, ...next };
+      const g = chart.current;
+      if (!g) return;
+      if (marks.current.selected !== was) g.render();  // the arrows of the selected step show even when arrows are off
+      else paintBands(g, live.current.rows, marks.current);
+    },
+  }), []);
 
   useEffect(() => {
     const g = Gantt.getGanttInstance();
     chart.current = g;
+    if (import.meta.env.DEV) window.__gantt = g;  // for the browser tests
     g.plugins({ tooltip: true });  // the community build has no marker plugin, so milestone lines are drawn by hand below
     Object.assign(g.config, {
-      row_height: 32, bar_height: 20, scale_height: 48, grid_width: 300, min_grid_column_width: 60,
+      show_grid: false, row_height: ROW_HEIGHT, bar_height: 20, scale_height: SCALE_HEIGHT,
       duration_unit: "day", open_tree_initially: true, show_errors: false, smart_rendering: false,  // a few dozen rows: render them all, so every bar is there to scroll to
-      drag_links: false, drag_progress: false, details_on_dblclick: false, details_on_create: false, show_tasks_outside_timescale: true,
+      drag_links: false, drag_progress: false, details_on_dblclick: false, details_on_create: false, show_tasks_outside_timescale: true, select_task: false, order_branch: false,
       round_dnd_dates: false, time_step: 24 * 60,  // a drag moves by whole days on every scale (the default rounds to the scale's column: a month, on the month scale)
-      columns: [
-        { name: "text", label: "Phase / step", tree: true, width: "*", template: (t) => `<span class="gid">${esc(t.label)}</span>${esc(t.text)}${t.locked ? '<span class="glock" title="Dates locked">🔒</span>' : ""}` },
-      ],
+      show_links: true, autofit: false, fit_tasks: false,
+      touch: "force",  // the chart scrolls with a swipe on a phone (without this the library decides it isn't a touch device and the chart can't be moved)
     });
-    g.templates.grid_file = () => "";
-    g.templates.grid_folder = () => "";
-    g.templates.task_class = (s, e, t) => `${t.kind === "phase" ? "phase" : t.kind === "key" ? `key ${keyState(t)}` : `status-${slug(t.status)}`}${t.locked ? " locked" : ""}`;
-    g.templates.grid_row_class = (s, e, t) => (t.kind === "phase" ? "phase-row" : "");
+    g.templates.task_class = (s, e, t) => `${t.kind === "phase" ? "phase" : t.kind === "key" ? `key ${keyState(t)}` : `status-${slug(t.status)}`}${t.locked ? " locked" : ""}${t.late ? " is-late" : ""}${t.conflict ? " has-conflict" : ""}`;
     g.templates.task_row_class = (s, e, t) => (t.kind === "phase" ? "phase-row" : "");
     g.templates.task_text = (s, e, t) => (t.kind === "phase" ? esc(t.text) : "");  // a step's owner sits beside its bar: on the month scale a bar is a few pixels wide
-    g.templates.rightside_text = (s, e, t) => (t.kind === "key" ? `${esc(t.text)} · ${short(s)}` : t.kind === "step" ? esc(t.aside || "") : "");
+    g.templates.rightside_text = (s, e, t) => (t.kind === "key" ? `${esc(t.text)} · ${short(s)}${t.late ? ` · ${t.lateDays}d late` : ""}` : t.kind === "step" ? `${esc(t.aside || "")}${t.late ? `<span class="late-note">${t.aside ? " · " : ""}${t.lateDays}d late</span>` : ""}` : "");
+    g.templates.link_class = (l) => {
+      const sel = marks.current.selected, related = sel && (l.from === sel || l.to === sel);
+      return `${live.current.showLinks || related ? "" : "link-hidden "}${l.conflict ? "link-conflict " : ""}${related ? "link-related" : ""}`;
+    };
     g.templates.tooltip_text = (s, e, t) => {
-      const st = handlers.current.node(t);
+      const row = live.current.rowsByKey.get(rowKey(t.id));
+      const st = row?.node;
       if (!st) return t.count ? `<div class="gtitle">${esc(t.text)}</div><div>${t.count} step${t.count === 1 ? "" : "s"}</div>` : esc(t.text);
       const when = t.kind === "key" ? short(date(st.start)) : `${short(date(st.rolledStart))} to ${short(date(st.rolledEnd))}`;
-      const line = t.kind === "key" ? ["Milestone", when, st.status, st.locked ? "locked" : ""]
-        : st.leaf ? [st.owner || "No owner yet", when, st.status, st.locked ? "locked" : ""]
+      const issues = dependencyIssues(st, byIdRef.current);
+      const line = t.kind === "key" ? ["Milestone", when, st.status, st.locked ? "locked" : "", t.late ? `${t.lateDays} days late` : ""]
+        : st.leaf ? [st.owner || "No owner yet", when, st.status, st.locked ? "locked" : "", t.late ? `${t.lateDays} days late` : ""]
         : [`${st.doneBelow} of ${st.stepsBelow} steps done`, when, st.rolledStatus];
-      return `<div class="gtitle">${esc(`${st.id} ${st.name}`)}</div><div>${esc(line.filter(Boolean).join(" · "))}</div>${st.notes ? `<div class="gnote">${esc(st.notes)}</div>` : ""}`;
+      const warn = issues.length ? `<div class="gwarn">Starts before ${esc(issues.map((i) => `${i.id} finishes (${short(date(i.end))})`).join(", "))}</div>` : "";
+      return `<div class="gtitle">${esc(`${st.id} ${st.name}`)}</div><div>${esc(line.filter(Boolean).join(" · "))}</div>${warn}${st.notes ? `<div class="gnote">${esc(st.notes)}</div>` : ""}`;
     };
     g.attachEvent("onBeforeTaskDrag", (id) => { const t = g.getTask(id); return !g.config.readonly && !t.locked && (t.kind === "step" || t.kind === "key"); });
     g.attachEvent("onAfterTaskDrag", (id) => {
-      const t = g.getTask(id);
-      const st = handlers.current.node(t);
+      const t = g.getTask(id), row = live.current.rowsByKey.get(rowKey(id)), st = row?.node;
       if (!st) return;
-      if (t.kind === "step") handlers.current.onDates?.(st, iso(t.start_date), iso(dayBefore(t.end_date)));
-      else if (t.kind === "key") handlers.current.onDates?.(st, iso(t.start_date), iso(t.start_date));
+      if (t.kind === "step") live.current.onDates?.(st, isoDay(t.start_date), isoDay(new Date(t.end_date.getTime() - 12 * 3600 * 1000)));
+      else if (t.kind === "key") live.current.onDates?.(st, isoDay(t.start_date), isoDay(t.start_date));
     });
+    g.attachEvent("onTaskClick", (id) => { const row = live.current.rowsByKey.get(rowKey(id)); if (row) live.current.onSelect?.(row.id); return true; });
+    g.attachEvent("onEmptyClick", () => { live.current.onSelect?.(""); });
     g.attachEvent("onTaskDblClick", (id) => {
-      const t = id && g.isTaskExists(id) ? g.getTask(id) : null;
-      const st = t && handlers.current.node(t);
-      if (st) handlers.current.onOpen?.(st);
+      const row = id && live.current.rowsByKey.get(rowKey(id));
+      if (row?.node) live.current.onOpen?.(row.node);
       return false;
     });
-    g.attachEvent("onGanttRender", () => drawMarkers(g, shown.current.dues, shown.current.viewMode, handlers.current.onOpen, handlers.current.onDates));
-    g.attachEvent("onTaskOpened", (id) => { opened.current[g.getTask(id).sid] = true; });
-    g.attachEvent("onTaskClosed", (id) => { opened.current[g.getTask(id).sid] = false; drawMarkers(g, shown.current.dues, shown.current.viewMode, handlers.current.onOpen, handlers.current.onDates); });
+    g.attachEvent("onGanttScroll", (oldLeft, oldTop, left, top) => live.current.onScroll?.(top, left));  // the library passes the old position first
+    g.attachEvent("onGanttRender", () => {
+      drawMarkers(g, live.current.rows, live.current.dues, live.current.onOpen, live.current.onDates, live.current.onSelect);
+      paintBands(g, live.current.rows, marks.current);
+    });
     g.attachEvent("onBeforeLightbox", () => false);
     g.attachEvent("onLinkDblClick", () => false);
     g.attachEvent("onBeforeLinkDelete", () => false);
+    g.attachEvent("onBeforeTaskMove", () => false);
     g.init(target.current);
-    const sizes = new ResizeObserver(() => g.setSizes());  // the box changes size going full screen
-    sizes.observe(target.current);
-    return () => { sizes.disconnect(); g.destructor(); chart.current = null; };
+    const node = target.current;
+    // The row under the pointer, from its height: the library only names a row while the pointer is on its bar.
+    const move = (e) => {
+      const y = e.clientY - node.getBoundingClientRect().top - SCALE_HEIGHT + g.getScrollState().y;
+      live.current.onHover?.(e.clientY - node.getBoundingClientRect().top < SCALE_HEIGHT ? "" : live.current.rows[Math.floor(y / ROW_HEIGHT)]?.id ?? "");
+    };
+    const leave = () => live.current.onHover?.("");
+    node.addEventListener("mousemove", move);
+    node.addEventListener("mouseleave", leave);
+    const sizes = new ResizeObserver(() => g.setSizes());  // the pane changes size when the divider moves
+    sizes.observe(node);
+    return () => { node.removeEventListener("mousemove", move); node.removeEventListener("mouseleave", leave); sizes.disconnect(); g.destructor(); chart.current = null; lastScale.current = null; };
   }, []);
 
-  const lastView = useRef(null);
+  const byIdRef = useRef(byId);
+  byIdRef.current = byId;
+
   useEffect(() => {
     const g = chart.current;
     if (!g) return;
     g.config.readonly = !canEdit;
-    g.config.show_links = showLinks;
     applyScale(g, viewMode);
-    shown.current = { dues, viewMode };
     const was = g.getScrollState();
     g.clearAll();
-    g.parse({ data, links });
+    g.parse({ data: tasks, links });
     g.render();
     g.setSizes();
-    drawMarkers(g, dues, viewMode, handlers.current.onOpen, handlers.current.onDates);
     // Open at today; after that, an edit redraws the chart where it was (a new scale starts at today again).
-    if (lastView.current === viewMode) g.scrollTo(was.x, was.y);
-    else g.scrollTo(Math.max(0, g.posFromDate(new Date()) - 200), null);
-    lastView.current = viewMode;
+    if (lastScale.current === viewMode) g.scrollTo(was.x, was.y);
+    else {
+      const toToday = () => g.scrollTo(Math.max(0, g.posFromDate(new Date()) - g.$task.offsetWidth / 3), null);
+      toToday();
+      requestAnimationFrame(() => requestAnimationFrame(() => chart.current === g && toToday()));  // once the pane has its real width
+    }
+    lastScale.current = viewMode;
   }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={target} className={`gantt-target scale-${viewMode.toLowerCase()}${fill ? " gantt-fill" : ""}`} role="region" aria-label="Schedule chart" style={fill ? undefined : { height: 48 + rows * 32 + 20 }} />;
-}
+  useEffect(() => { chart.current?.render(); }, [showLinks]);
+
+  return <div ref={target} className={`gantt-target scale-${viewMode.toLowerCase()}`} />;
+});
+
+export default GanttChart;

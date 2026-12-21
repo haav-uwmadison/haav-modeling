@@ -34,15 +34,14 @@
 }
 
 /* --- Gantt chart (DHTMLX Gantt), in the page's colors --- */
-/* The chart sits in a bounded box that scrolls inside, so the table is never two screens down. */
-.gantt-target { max-height: min(52vh, 560px); border-bottom: 1px solid var(--border);
+/* The chart fills its pane (the right half of the split); the table beside it supplies the rows' names. */
+.gantt-target { position: absolute; inset: 0;
   --dhx-gantt-font-family: inherit; --dhx-gantt-font-size: 13px;
   --dhx-gantt-base-colors-background: var(--background); --dhx-gantt-base-colors-text-base: var(--foreground);
   --dhx-gantt-base-colors-text-light: var(--muted-foreground); --dhx-gantt-base-colors-border: var(--border);
   --dhx-gantt-base-colors-primary: var(--link); --dhx-gantt-scale-color: var(--muted-foreground);
   --dhx-gantt-task-background: color-mix(in srgb, var(--muted-foreground) 55%, var(--background)); --dhx-gantt-task-color: var(--foreground);
   --dhx-gantt-link-background: var(--muted-foreground); --dhx-gantt-popup-background: var(--popover); }
-.gantt-target.gantt-fill { max-height: none; flex: 1; min-height: 0; }  /* the full-screen view: fill the box */
 .gantt-target.scale-month .gantt_task_drag { display: none !important; }  /* on the month scale a short bar is narrower than the resize handles (shown on hover), so a drag there only moves */
 .gantt-target .gantt_container { border: 0; }
 .gantt-target .gantt_grid_scale, .gantt-target .gantt_task_scale, .gantt-target .gantt_scale_cell, .gantt-target .gantt_grid_head_cell { font-size: 12px; color: var(--muted-foreground); }
@@ -62,7 +61,7 @@
 .gantt-target .gantt_task_line.phase { background: color-mix(in srgb, var(--muted-foreground) 30%, var(--background)); border-color: var(--muted-foreground); }
 .gantt-target .gantt_task_line.phase .gantt_task_content { font-weight: 600; }
 .gantt-target .gantt_task_line.group { display: none; }
-.gantt-target .gantt_task_line[data-task-id="p0"] { display: none; }  /* the milestones group has no band: its row holds the diamonds when closed */
+.gantt-target .gantt_task_line[data-task-id="r0"] { display: none; }  /* the milestones group has no band: its row holds the diamonds when closed */
 .gantt-target .key-strip { position: absolute; width: 14px; height: 14px; transform: rotate(45deg); border-radius: 2px; background: #d97706; border: 1px solid #b45309; cursor: pointer; z-index: 2; }
 .gantt-target .key-strip.done { background: #059669; border-color: #047857; } .gantt-target .key-strip.blocked { background: #dc2626; border-color: #b91c1c; }
 /* Key dates: amber diamonds, green once done, red when blocked; the same date as a thin line down every row. */
@@ -84,3 +83,44 @@
 html .gantt_tooltip { max-width: 340px; white-space: normal; padding: 7px 10px; border-radius: 6px; font-size: 12px; line-height: 1.45; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.14); }
 html .gantt_tooltip .gtitle { font-weight: 600; } html .gantt_tooltip .gnote { color: var(--muted-foreground); margin-top: 2px; }
 .gantt-target .key-strip:not(.locked) { cursor: grab; }
+
+/* --- The split view: rows in the table and the chart line up (both 34px), so bands and markers are shared --- */
+.gantt-target .row-band { position: absolute; left: 0; right: 0; height: 34px; pointer-events: none; }
+.gantt-target .row-band.hot { background: color-mix(in srgb, var(--link) 8%, transparent); }
+.gantt-target .row-band.needs { background: rgba(245, 158, 11, .14); }
+.gantt-target .row-band.blocks { background: rgba(14, 165, 233, .12); }
+.gantt-target .row-band.selected { background: color-mix(in srgb, var(--link) 14%, transparent); box-shadow: inset 0 1px 0 var(--link), inset 0 -1px 0 var(--link); }
+.gantt-target .gantt_task_line.is-late { box-shadow: 0 0 0 2px #dc2626; }
+.gantt-target .gantt_task_line.has-conflict { border-style: dashed; border-color: #d97706; }
+.gantt-target .late-note { color: #b91c1c; font-weight: 600; }
+.gantt-target .gantt_task_link.link-hidden, .gantt-target .gantt_task_link.link-hidden * { display: none !important; }
+.gantt-target .gantt_task_link.link-conflict .gantt_line_wrapper div { background-color: #d97706 !important; }
+.gantt-target .gantt_task_link.link-conflict .gantt_link_arrow { border-left-color: #d97706 !important; }
+.gantt-target .gantt_task_link.link-related .gantt_line_wrapper div { background-color: var(--link) !important; }
+.gantt-target .gantt_task_link.link-related .gantt_link_arrow { border-left-color: var(--link) !important; }
+html .gantt_tooltip .gwarn { color: #b45309; margin-top: 2px; }
+.gantt-target .gantt_task_row.unscheduled-row { opacity: .5; }
+
+.plan-scroll { scrollbar-gutter: stable; }
+.plan-row { cursor: default; }
+.plan-row > td { background-clip: padding-box; }
+.plan-name { box-shadow: 1px 0 0 var(--border); }
+.plan-more-fade { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--foreground) 12%, transparent)); }
+.plan-row[data-hot] > td { background: color-mix(in srgb, var(--link) 8%, var(--background)); }
+.plan-row[data-rel="needs"] > td { background: rgba(245, 158, 11, .14); }
+.plan-row[data-rel="blocks"] > td { background: rgba(14, 165, 233, .12); }
+.plan-row[data-selected] > td { background: color-mix(in srgb, var(--link) 14%, var(--background)); border-bottom-color: var(--link); }
+.plan-row[data-selected] > td:first-child { box-shadow: inset 3px 0 0 var(--link); }
+.plan-row[data-now]:not([data-selected]) > td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+.plan-row:focus-visible > td:first-child { box-shadow: inset 3px 0 0 var(--ring), inset 0 0 0 1px var(--ring); }
+.plan-row > td { scroll-margin-top: 48px; }
+.plan-row { scroll-margin-top: 48px; scroll-margin-bottom: 20px; }
+.plan-row .reveal { opacity: 0; transition: opacity .12s; }
+.plan-row .plan-name-actions { pointer-events: none; }
+.plan-row:hover .plan-name-actions, .plan-row:focus-within .plan-name-actions, .plan-row[data-selected] .plan-name-actions, .plan-row[data-hot] .plan-name-actions { pointer-events: auto; }
+.plan-row:hover .reveal, .plan-row:focus-within .reveal, .plan-row[data-selected] .reveal, .plan-row[data-hot] .reveal { opacity: 1; }
+@media (hover: none) {
+  /* No hovering on a touch screen: the pencil column is always there; the lock and + show on the row you tapped. Bigger targets. */
+  .plan-row .reveal:not(.plan-name-actions) { opacity: 1; }
+  .plan-row .plan-name-actions button, .plan-row td:last-child button { width: 32px; height: 32px; }
+}

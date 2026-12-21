@@ -15,8 +15,8 @@ from urllib.request import urlopen
 import openpyxl
 
 # The sheet is named by the BOM_SHEET_ID environment variable (the long ID in the sheet's address), never in the code.
-def export_url():
-    sheet_id = os.environ.get("BOM_SHEET_ID", "").strip()
+def export_url(env=os.environ):
+    sheet_id = env.get("BOM_SHEET_ID", "").strip()
     if not re.fullmatch(r"[A-Za-z0-9_-]{20,}", sheet_id):
         raise RuntimeError("Set BOM_SHEET_ID to the Google Sheet's ID")
     return f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=xlsx"
@@ -34,7 +34,16 @@ COLUMNS = {
 }
 NUMBERS = ("qtyPer", "qty", "unitWt", "ownWt", "rolledWt", "unitCost", "ownCost", "rolledCost")
 # Addresses for cells that say "LINK" but hold no link. A real link in the sheet wins.
-SAVED_LINKS = json.loads((Path(__file__).parent / "links.json").read_text())
+def load_links(env=os.environ):
+    """The BOM_LINKS_JSON variable (a JSON object) wins over links.json, so the real vendor links can be supplied at deploy time."""
+    given = env.get("BOM_LINKS_JSON", "").strip()
+    links = json.loads(given) if given else json.loads((Path(__file__).parent / "links.json").read_text())
+    if not isinstance(links, dict):
+        raise ValueError("BOM_LINKS_JSON must be a JSON object of part name -> address")
+    return {str(k).lower(): str(v) for k, v in links.items()}
+
+
+SAVED_LINKS = load_links()
 
 
 def text(value):

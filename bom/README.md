@@ -45,26 +45,69 @@ names, dates and notes): phase 1 has fixed dates; everything after it has placeh
 until someone sets them on the page.
 Milestones are items like any other with `kind = milestone` and one date (group 0 holds the plan's
 milestones; the Add step dialog's Kind field makes more anywhere in the tree). An item can be locked, which keeps a
-drag on the chart from moving it. The chart is DHTMLX Gantt (community edition, MIT): phases as bands, steps as
-bars, milestones as diamonds with a thin line down every row, today marked; drag a bar or diamond to change dates,
-double-click to open the editor. Owners and dependencies are picked from dropdowns (anyone already named in the plan, plus the optional `PLAN_PEOPLE` list); dates use the browser's date picker. The chart opens on the Month scale in a box about
-half the screen tall (Full screen makes the chart alone cover the window, Escape or the button brings it back;
-Hide chart puts it away, remembered per browser). The chart groups by phase or by person (a row per owner with
-their steps under it, named beside their bars; a step with several owners appears under each); dependency arrows are off unless the Arrows
-box is ticked; both are remembered per browser. A drag moves by whole days on every scale, and on the Month scale
-it only moves (resize on Week or Day, or edit the dates); the chart stays where it was after an edit. The diamonds on the closed Milestones row drag too, unless locked. Milestones start unlocked; the lock on a
-row stops drags from moving it. Row actions (+, lock, pencil) appear on hover
-or keyboard focus.
+drag on the chart from moving it. The page is a split view: the step table on the left and the schedule chart (DHTMLX Gantt, community edition, MIT)
+on the right, with the same rows at the same heights, vertical scroll in sync and one set of filters, grouping,
+collapsed phases and selection driving both. Hovering or selecting a step highlights it on both sides (and its
+dependencies: steps it waits on and steps waiting on it). An edit on either side shows on the other straight away;
+drag a bar or diamond to change dates (by whole days; locked steps stay put), double-click or press Enter to open the
+editor. The divider drags (or use the arrow keys when it has focus; Home/End collapse a side, Enter resets it) and
+either side collapses to full width with the buttons on it, or the Table / Split / Chart switch. Under 880px wide
+the two panes switch instead of sharing the width. The chart opens on the Week scale at today; Month, Week and Day
+are in the toolbar, along with Today, Arrows (dependency arrows; the selected step's are always drawn), Group by
+phase or person, Expand/Collapse all, the Phase / Owner / Status filters (Status also has Late and Happening now)
+and Full screen (Escape returns). Late steps are red in both panes ("13d late" on the bar), and a step that starts
+before something it waits on has finished is marked. Owners and dependencies are picked from dropdowns (anyone
+already named in the plan, plus the optional `PLAN_PEOPLE` list); dates use the browser's date picker. Milestones
+live on group 0 (closed by default; its diamonds are drawn along the top and drag unless locked). Choices (scale,
+grouping, collapsed phases, split position and mode, arrows) are remembered per browser. The page re-reads the plan
+every 30 seconds, but not while an edit is open, and it keeps the selection and scroll positions.
+
+The table is wider than its half of the screen: Owner, Start, End and Status come first, and Depends on and Notes are
+a sideways scroll away (the name column stays pinned). A "Depends on, Notes" button and a shaded edge at the right say
+there is more; the button scrolls it into view. A step's lock and + buttons sit over the end of its name only while
+you hover (or select) the row, so names get the full width otherwise; the full name is the hover title. On a touch
+screen tapping a row brings them up, the chart scrolls with a swipe, and the buttons are at least 32px.
+
+Keyboard: arrow keys move through the table, Left/Right collapse and expand a phase, Enter opens the editor,
+Escape clears the selection. Row actions (+, lock, pencil) show on hover or focus, and always on touch screens.
+
+### Real values, sample data, and previews
+
+The repository holds only made-up data. The real plan lives in the database and the BOM in the sheet.
+
+- **Live (`VERCEL_ENV=production`, or unset):** `public/bom.json` and `public/plan.json` are removed from the build
+  (`scripts/finish-build.mjs`; they carry `"sample": true`). If the sheet or database can't be read the page shows
+  "Can't read …" with a Try again button (or the browser's own last good copy), never the samples. An empty
+  database is not filled from the seed. A missing `BOM_SHEET_ID` is the same error.
+- **Local development and previews:** the samples are shown, labelled "Sample data".
+- **Real fallback copies:** to ship a real saved copy, put real `public/bom.json` / `public/plan.json` (without
+  `"sample": true`) in before a CLI deploy. Never commit them.
+- **Vendor links:** `links.json` is `{}` in git. Supply the real one as the `BOM_LINKS_JSON` environment variable (a
+  JSON object of lower-cased part name to address) or drop the real `links.json` in before a CLI deploy.
+- **Previews never use the live database:** a preview without `PLAN_PREVIEW_DATABASE_URL` has no database
+  (reads and writes are refused); with it, only that database is used. Production, development and local runs
+  are unchanged. Set `PLAN_PREVIEW_DATABASE_URL` to a separate Neon branch, never to the live URL.
 
 ## Code changes
 
 The page is React with [shadcn/ui](https://ui.shadcn.com) components, built by Vite: sources in `src/`,
-`npm install` once, then `npm run build` (output in `dist/`). `npm run dev` serves the page but not `/api`.
+`npm install` once, then `npm run build` (output in `dist/`).
 
-Run `node --test tests/*.test.mjs` for the script's tests. After changing code, from this folder:
+Run it locally against a throwaway in-memory database (never the live one; the script clears any real database
+variables first and fills the table with made-up data):
 
-    pip install -r requirements.txt
-    python import_bom.py        # refresh the saved copy
+    npm run dev:api        # API on :8791, PGlite database, ~47 made-up steps  (--fixture long for ~200 rows)
+    npm run dev            # the site on :5173, proxying /api to it
+
+Tests: `npm test` (unit and database tests, using the same throwaway database), `npm run test:py`, and
+`npm run test:e2e` (real browser; needs a Chromium: `npx playwright-core install chromium` or set `CHROMIUM_PATH`).
+The BOM page's browser tests run the real `api/bom.py` and `api/edit.py` over a made-up in-memory workbook
+(`dev/bom_stub.py`, which also imitates the Apps Script); they need a python with `pip install -r requirements.txt`
+(set `PYTHON` to it) and skip themselves otherwise.
+Do not run `python import_bom.py` and commit the result: it writes the real BOM into `public/bom.json`.
+
+Deploy (from this folder, only to the team's own project):
+
     vercel deploy --prod --yes --scope <your-vercel-team>
 
 The page is public but asks search engines not to index it. Anything added to the MBOM tab becomes public.

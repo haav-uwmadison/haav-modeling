@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react";
 import BomTable from "@/components/BomTable";
 import DeleteDialog from "@/components/DeleteDialog";
 import ItemDialog from "@/components/ItemDialog";
+import LoadError from "@/components/LoadError";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,42 +12,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildTree, filterTree, getJson, lineage, money, pounds, send, when } from "@/lib/bom";
+import useSheet from "@/lib/useSheet";
 
 const ALL = "__all";
-
-/** The live sheet first; if it can't be read, what is already on screen or the copy saved at the last deploy. */
-function useBom() {
-  const [data, setData] = useState(null);
-  const [stale, setStale] = useState("");
-  const current = useRef(null);
-
-  const keep = useCallback((next) => {
-    current.current = next;
-    setData(next);
-  }, []);
-
-  const load = useCallback(async (fresh) => {
-    try {
-      const next = await getJson("/api/bom" + (fresh ? `?t=${Date.now()}` : ""));
-      const have = current.current;
-      if (!have || have.saved || next.syncedAt >= have.syncedAt) {  // ignore an older cached answer
-        keep(next);
-        setStale("");
-      }
-      return current.current;
-    } catch {
-      try {
-        if (!current.current) keep({ ...(await getJson("/bom.json")), saved: true });
-        setStale(`Can't read the spreadsheet. Showing the copy from ${when(current.current.syncedAt)}.`);
-      } catch (e) {
-        setStale(`Could not load the BOM: ${e.message}`);
-      }
-      return null;
-    }
-  }, [keep]);
-
-  return { data, stale, setStale, load };
-}
 
 function Tile({ value, label, warning }) {
   return (
@@ -72,7 +40,7 @@ function Filter({ label, value, onChange, all, options, className }) {
 }
 
 export default function App() {
-  const { data, stale, setStale, load } = useBom();
+  const { data, stale, setStale, load, failed } = useSheet("/api/bom", "/bom.json", "the spreadsheet");
   const [filters, setFilters] = useState({ q: "", section: "", status: "", missing: false });
   const [closed, setClosed] = useState(() => new Set());
   const [editEnabled, setEditEnabled] = useState(false);
@@ -175,10 +143,12 @@ export default function App() {
   return (
     <main className="px-5 pt-7 pb-16">
       <PageHeader title="Haav bill of materials" current="BOM">
-        {stale
+        {stale && !failed
           ? <span className="rounded-md bg-amber-100 px-2 py-0.5 text-amber-900 dark:bg-amber-950 dark:text-amber-300">{stale}</span>
           : data && `MBOM tab, read from the team spreadsheet ${when(data.syncedAt)}`}
       </PageHeader>
+
+      {failed && <LoadError message={stale} onRetry={() => load(true)} />}
 
       {totals && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">

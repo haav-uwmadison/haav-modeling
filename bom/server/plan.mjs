@@ -13,10 +13,18 @@ const CHANGED = "This item changed since the page loaded it. Reload and try agai
 
 export class PlanError extends Error {}
 
+/**
+ * Which database to use. A Vercel preview deployment never falls back to DATABASE_URL (that is the live plan's); it uses
+ * PLAN_PREVIEW_DATABASE_URL or has no database at all. Production, local development and tests use DATABASE_URL as always.
+ */
+export const databaseUrl = (env = process.env) => (env.VERCEL_ENV === "preview" ? env.PLAN_PREVIEW_DATABASE_URL || "" : env.DATABASE_URL || env.POSTGRES_URL || "");
+/** Made-up starter data may be loaded only where it can't be mistaken for the real plan. */
+export const mayStartFromSample = (env = process.env) => ["development", "preview"].includes(env.VERCEL_ENV ?? "");
+
 let db;
 function sql() {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
-  if (!url) throw new Error("No database: set DATABASE_URL");
+  const url = databaseUrl();
+  if (!url) throw new Error("No database: set DATABASE_URL (previews: PLAN_PREVIEW_DATABASE_URL)");
   return (db ??= neon(url));
 }
 const run = (text, params = []) => sql().query(text, params);
@@ -31,7 +39,7 @@ export async function ensure() {
     await run(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'step'`);
     await run(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS locked boolean NOT NULL DEFAULT false`);
     const [{ n }] = await run(`SELECT count(*)::int AS n FROM ${TABLE}`);
-    if (n === 0) {
+    if (n === 0 && mayStartFromSample()) {
       for (const i of seedItems()) await insert(i);
     }
     await foldKeyDates();
@@ -153,7 +161,7 @@ const same = (field, a, b) => (field === "dependsOn" ? [...(Array.isArray(a) ? a
 export async function readPlan() {
   await ensure();
   const items = rollUp((await run(`SELECT * FROM ${TABLE}`)).map(fromRow));
-  return { syncedAt: new Date().toISOString(), steps: items, totals: summarize(items), options: { status: STATUSES, kind: KINDS, people: peopleIn(items) } };
+  return { syncedAt: new Date().toISOString(), environment: process.env.VERCEL_ENV ?? "", steps: items, totals: summarize(items), options: { status: STATUSES, kind: KINDS, people: peopleIn(items) } };
 }
 
 /** The roster plus anyone already named as an owner, for the people dropdowns. */
