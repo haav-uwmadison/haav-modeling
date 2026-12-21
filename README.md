@@ -13,6 +13,7 @@ the PEP race. Split out of hav's `optimization/` folder with its full git histor
 | [`prop_motor_battery/willmarley.ipynb`](prop_motor_battery/willmarley.ipynb) — the design search: inputs with bounds, the fastest design inside them, the SSS catalog run through the same search, a shopping list; its section 8.8 is the boat we're building at 180 lb on the v6 table | **Active** |
 | [`prop_motor_battery/hump.ipynb`](prop_motor_battery/hump.ipynb) — can the boat get on plane: prop thrust vs boat speed, the 1.5C burst, run-up time through the hump, with the `haav.motor` functions | **Active** |
 | [`hull/`](hull/README.md) — hull geometry (STEP by revision, v3–v6), hydrostatics, Savitsky resistance and sensitivity studies, and the v6 CFD case with its first ramp run. Current hull is v6 (2026-11-11), 72 in | Analysis |
+| [`bom/`](bom/README.md) — the team's bill of materials and fabrication-process site at [bom.haav.build](https://bom.haav.build) (React, Vercel). `/` is the BOM, read from the team's Google Sheet; `/process` is the build plan as a split view, step table beside the Gantt chart, kept in a database. Not part of the model; it has its own `VERSION`, `CHANGELOG.md` and tests | **Active** |
 | Everything in [`archive/`](archive/) — an earlier SciPy joint optimizer, the `explore.ipynb` model and its LaTeX write-up, planning notes, diagrams, a Savitsky calculator | Archived: kept for reference, frozen |
 
 ## Run the model
