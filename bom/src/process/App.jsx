@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildTree, lineage, people, send, when } from "@/lib/bom";
 import { environmentNote } from "@/lib/fallback";
-import { STATUS_LATE, STATUS_NOW, buildRows, layoutFor, matchSteps, overlayPending, relatives, today as todayIso } from "@/lib/plan";
+import { STATUS_LATE, STATUS_NOW, STATUS_SHORT, buildRows, lateItems, layoutFor, matchSteps, overlayPending, relatives, today as todayIso } from "@/lib/plan";
+import { stepReadiness } from "@/lib/parts";
+import useBom from "@/lib/useBom";
 import useSheet from "@/lib/useSheet";
 import DeleteStepDialog from "./DeleteStepDialog";
 import PlanTable from "./PlanTable";
@@ -24,9 +26,14 @@ const stored = (key, fallback) => { try { return localStorage.getItem(key) ?? fa
 const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode: the choice just isn't remembered */ } };
 const NARROW = 880;
 
-function Tile({ value, label, warning }) {
+const lateBreakdown = (late) => {
+  const milestones = late.filter((s) => s.kind === "milestone").length, steps = late.length - milestones;
+  return `${steps} step${steps === 1 ? "" : "s"} and ${milestones} milestone${milestones === 1 ? "" : "s"} past their last day and not Done`;
+};
+
+function Tile({ value, label, warning, title }) {
   return (
-    <div className="min-w-0 rounded-lg bg-muted px-3 py-1">
+    <div className="min-w-0 rounded-lg bg-muted px-3 py-1" title={title || undefined}>
       <b className="block truncate text-sm tabular-nums" title={String(value)}>{value}</b>
       <span className="block truncate text-xs leading-tight text-muted-foreground" title={label}>{label}{warning && <span className="text-amber-700"> · {warning}</span>}</span>
     </div>
@@ -62,6 +69,7 @@ function Segments({ label, value, onChange, items }) {
 
 export default function App() {
   const { data, stale, setStale, load, failed } = useSheet("/api/plan", "/plan.json", "the plan");
+  const { bom, load: loadBom } = useBom();
   const [filters, setFilters] = useState({ q: "", section: "", owner: "", status: "" });
   const [viewMode, setViewMode] = useState(() => (["Day", "Week", "Month"].includes(stored("haav-process-scale", "")) ? stored("haav-process-scale", "") : "Week"));
   const [mode, setMode] = useState(() => (["split", "table", "chart"].includes(stored("haav-process-mode", "")) ? stored("haav-process-mode", "") : "split"));
@@ -92,20 +100,24 @@ export default function App() {
   // One tree for both panes. Changes still being saved show at once, on both sides.
   const steps = useMemo(() => (data?.steps ?? []).map((s) => overlayPending(s, pending[s.id])), [data?.steps, pending]);
   const tree = useMemo(() => buildTree(steps), [steps]);
-  const filtered = useMemo(() => matchSteps(tree.nodes, filters, now), [tree, filters, now]);
+  // Each step's parts readiness (only steps with linked parts have one); the "Parts short" filter is the ones needing attention.
+  const readiness = useMemo(() => new Map(tree.nodes.map((n) => [n.id, stepReadiness(n, bom, now)]).filter(([, r]) => r)), [tree, bom, now]);
+  const short = useMemo(() => new Set([...readiness].filter(([, r]) => r.alert).map(([id]) => id)), [readiness]);
+  const filtered = useMemo(() => matchSteps(tree.nodes, filters, now, short), [tree, filters, now, short]);
   const rows = useMemo(() => buildRows(tree, filtered, closed, groupBy), [tree, filtered, closed, groupBy]);
   const canEdit = Boolean(data && !data.saved);
   const setFilter = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }));
 
   useEffect(() => {
     load(false);
+    loadBom(false);
     // The refresh must not disturb an edit in progress: a cell being typed in, or a picker or dialog open.
     const editing = () => busy.current || document.querySelector(".plan-scroll input, [data-radix-popper-content-wrapper], [role=dialog]");
-    const refresh = () => { if (document.visibilityState === "visible" && !editing()) load(false); };
+    const refresh = () => { if (document.visibilityState === "visible" && !editing()) { load(false); loadBom(false); } };
     const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, [load]);
+  }, [load, loadBom]);
 
   const reload = useCallback(async () => {
     if (!(await load(true))) setStale("Saved, but the plan couldn't be read back yet.");
@@ -218,6 +230,16 @@ export default function App() {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = before; };
   }, [full]);
 
+  // A link from the BOM page (/process?step=1.3) opens that step: its phases open, it is selected and scrolled into view.
+  const wanted = useRef(new URLSearchParams(window.location.search).get("step") ?? "");
+  useEffect(() => {
+    const id = wanted.current;
+    if (!id || !tree.byId.has(id)) return;
+    wanted.current = "";
+    setClosed((c) => { const next = new Set(c); for (const n of lineage(tree.byId.get(id))) next.delete(n.id); return next; });
+    setAdded(id);
+  }, [tree]);
+
   useEffect(() => {
     if (!added || !tree.byId.has(added)) return;
     setSelectedId(added);
@@ -240,7 +262,11 @@ export default function App() {
     people: [...new Set([...(data?.options?.people ?? []), ...owners])].sort().map((p) => ({ value: p, label: p })),
     steps: leaves.filter((n) => n.kind !== "milestone").map((n) => ({ value: n.id, label: `${n.id} ${n.name}`, group: `${lineage(n)[0].id} ${lineage(n)[0].name}` })),
   };
-  const lateCount = leaves.filter((s) => filtered.matched.has(s) && s.status !== "Done" && ((s.kind === "milestone" ? s.start : s.end) || "9999") < now).length;
+  // One definition of late for the tile, the footer and the Late filter (isLate): steps and milestones whose last day has passed.
+  const lateAll = lateItems(leaves, now);
+  const lateCount = lateAll.filter((s) => filtered.matched.has(s)).length;
+  const shortCount = [...short].filter((id) => filtered.matched.has(tree.byId.get(id))).length;
+  const filtering = Boolean(filters.q || filters.section || filters.owner || filters.status);
   const showing = rows.filter((r) => r.kind === "step" || r.kind === "milestone").length;
   const dated = tree.nodes.some((s) => s.rolledStart && s.rolledEnd);
   const environment = environmentNote(data?.environment);
@@ -249,12 +275,12 @@ export default function App() {
   const chartPane = !dated
     ? <p className="px-4 py-6 text-muted-foreground">No step has dates yet. Add start and end dates to see the schedule.</p>
     : (
-      <GanttChart ref={chart} rows={rows} milestones={milestones} byId={tree.byId} viewMode={viewMode} canEdit={canEdit} showLinks={showLinks}
+      <GanttChart ref={chart} rows={rows} milestones={milestones} byId={tree.byId} readiness={readiness} viewMode={viewMode} canEdit={canEdit} showLinks={showLinks}
         onSelect={(id) => select(id, "chart")} onHover={hover} onScroll={(top) => syncY(top, "chart")}
         onDates={(s, start, end) => saveChanges(s, { start, end }, { start: s.start, end: s.end })} onOpen={(s) => open("update", tree.byId.get(s.id) ?? s)} />
     );
   const tablePane = (
-    <PlanTable rows={rows} byId={tree.byId} nodes={tree.nodes} now={now} compact={width ? (layout.split ? width * 0.5 : width) < 760 : false} canEdit={canEdit} pending={pending} field={field}
+    <PlanTable rows={rows} byId={tree.byId} nodes={tree.nodes} now={now} readiness={readiness} onEditParts={(n) => open("update", n)} compact={width ? (layout.split ? width * 0.5 : width) < 760 : false} canEdit={canEdit} pending={pending} field={field}
       selectedId={selectedId} rel={rel} added={added} options={options} scrollRef={tableEl}
       onScroll={(e) => syncY(e.currentTarget.scrollTop, "table")} onKeyNav={keys} onHover={hover}
       onSelect={(id) => select(id, "table")} onToggle={toggle} onSave={saveChanges} onOpen={(n) => open("update", n)} onAddUnder={(n) => open("create", n)} />
@@ -265,7 +291,7 @@ export default function App() {
       <Filter label="Phase" all="All phases" value={filters.section} onChange={setFilter("section")} options={phases} className="w-48" />
       <Filter label="Owner" all="All owners" value={filters.owner} onChange={setFilter("owner")} options={owners.map((o) => [o, o])} className="w-36" />
       <Filter label="Status" all="All statuses" value={filters.status} onChange={setFilter("status")} className="w-40"
-        options={[[STATUS_LATE, `Late (${lateCount})`], [STATUS_NOW, "Happening now"], ...statuses]} />
+        options={[[STATUS_LATE, `Late (${lateCount})`], [STATUS_NOW, "Happening now"], ...(readiness.size || filters.status === STATUS_SHORT ? [[STATUS_SHORT, `Parts short (${shortCount})`]] : []), ...statuses]} />
     </>
   );
   const chartControls = (
@@ -287,6 +313,7 @@ export default function App() {
         {stale && !failed
           ? <span className="rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">{stale}</span>
           : data && <>Read {when(data.syncedAt)}{environment && <span className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">{environment}</span>}</>}
+        {readiness.size > 0 && bom.loaded && !bom.ok && <span role="status" className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 text-amber-900">The BOM can't be read: part statuses are unknown</span>}
       </PageHeader>
 
       {failed && <LoadError message={stale} onRetry={() => load(true)} />}
@@ -296,7 +323,7 @@ export default function App() {
           <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} done` : "Every phase is done"} />
           <Tile value={`${totals.done} of ${totals.steps}`} label="Steps done" warning={totals.blocked ? `${totals.blocked} blocked` : ""} />
           <Tile value={nextUp ? nextUp.name : "—"} label={nextUp ? `Next up, ${day(nextUp.start)}${nextUp.owner ? `, ${nextUp.owner}` : ""}` : "Nothing scheduled"} />
-          <Tile value={totals.finish ? day(totals.finish) : "—"} label="Last step ends" warning={totals.overdue ? `${totals.overdue} past due` : ""} />
+          <Tile value={totals.finish ? day(totals.finish) : "—"} label="Last step ends" warning={lateAll.length ? `${lateAll.length} late` : ""} title={lateAll.length ? lateBreakdown(lateAll) : ""} />
           <Tile value={String(totals.unassigned)} label="Steps with no owner" warning={totals.unscheduled ? `${totals.unscheduled} with no dates` : ""} />
         </div>
       )}
@@ -336,15 +363,16 @@ export default function App() {
             <SplitPane layout={layout} left={tablePane} right={chartPane} onCollapse={setMode2} />
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-xs text-muted-foreground">
-            <span>{showing} of {leaves.length} rows{filters.q || filters.section || filters.owner || filters.status ? " match the filters" : ""}</span>
-            {lateCount > 0 && <span className="font-medium text-red-700">{lateCount} late</span>}
+            <span>{showing} of {leaves.length} rows{filtering ? " match the filters" : ""}</span>
+            {lateCount > 0 && <span className="font-medium text-red-700" title={lateBreakdown(lateAll)}>{filtering && lateCount !== lateAll.length ? `${lateCount} of ${lateAll.length} late` : `${lateCount} late`}</span>}
+            {shortCount > 0 && <span className="font-medium text-red-700" title="Steps starting within two weeks, or late, with a part that isn't ordered">{shortCount} {shortCount === 1 ? "step needs" : "steps need"} parts ordered</span>}
             {unscheduled.length > 0 && <span title={unscheduled.map((s) => `${s.id} ${s.name}`).join(", ")}>{unscheduled.length} with no dates (listed in the table, not drawn on the chart)</span>}
             {canEdit && layout.show !== "table" && <span className="hidden lg:inline">Drag a bar or a diamond to move it (locked ones stay put); double-click to edit. Arrow keys move through the table.</span>}
           </div>
         </Card>
       )}
 
-      {form && <StepDialog key={form.key} mode={form.mode} node={form.node} roots={tree.roots} byId={tree.byId} options={data.options} onClose={() => setForm(null)}
+      {form && <StepDialog key={form.key} mode={form.mode} node={form.node} roots={tree.roots} byId={tree.byId} options={data.options} bom={bom} onClose={() => setForm(null)}
         onSaved={async ({ createdId, parentId }) => {
           if (createdId) { setClosed((c) => { const next = new Set(c); for (const n of lineage(tree.byId.get(parentId))) next.delete(n.id); return persistClosed(next); }); setAdded(createdId); }
           await reload();

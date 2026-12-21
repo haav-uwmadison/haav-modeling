@@ -12,6 +12,11 @@ const date = (s) => new Date(s + "T00:00:00");
 const dayAfter = (s) => date(addDays(s, 1));  // the library's end is the morning after the last day
 const short = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** The chart's note about a step's parts, beside its bar: { text, level, alert }, or null for a step with none. */
+function partsNote(r) {
+  if (!r) return null;
+  return { text: r.level === "unknown" && !r.here ? "parts status unknown" : `${r.alert ? "⚠ " : ""}${r.here} of ${r.total} parts here`, level: r.done ? "unknown" : r.level, alert: r.alert, detail: r.detail };
+}
 const keyState = (s) => (s.status === "Done" ? "done" : s.status === "Blocked" ? "blocked" : "");
 
 // Time scales: the header rows and how wide a column may get.
@@ -107,7 +112,7 @@ function drawMarkers(g, rows, dues, onOpen, onDates, onSelect) {
  *
  * Dragging a bar (or its ends) or a diamond calls onDates unless the step is locked; double-click opens the editor.
  */
-const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, viewMode, canEdit, showLinks, onSelect, onHover, onDates, onOpen, onScroll }, ref) {
+const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, readiness, viewMode, canEdit, showLinks, onSelect, onHover, onDates, onOpen, onScroll }, ref) {
   const target = useRef(null);
   const chart = useRef(null);
   const live = useRef({});  // what the library's callbacks read: always the latest props
@@ -126,6 +131,7 @@ const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, view
       owner: s?.owner ?? "", status: s ? (s.leaf ? s.status : s.rolledStatus) : "", readonly: Boolean(s?.locked), locked: Boolean(s?.locked), late,
       lateDays: late ? daysBetween(row.kind === "milestone" ? s.start : s.end, now) : 0, count: row.count ?? 0,
       conflict: s ? dependencyIssues(s, byId).length > 0 : false,
+      parts: row.kind === "step" && s ? partsNote(readiness.get(s.id)) : null,
       aside: row.kind === "step" && row.depth === 1 && row.key.includes(":") ? s.name : s?.owner ?? "",  // under a person, the bar says what the step is
       progress: row.kind === "step" ? PROGRESS[s.status] ?? 0 : row.kind === "phase" ? (s.stepsBelow ? s.doneBelow / s.stepsBelow : 0) : row.kind === "group" ? (row.count ? row.done / row.count : 0) : 0,
     };
@@ -145,7 +151,7 @@ const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, view
   }
   live.current = { rows, rowsByKey, onSelect, onHover, onDates, onOpen, onScroll, showLinks, dues };
   // Tree nodes point back at their parents, so the change key leaves them out.
-  const key = JSON.stringify([tasks.map((t) => [t.id, t.text, t.start_date, t.end_date, t.status, t.owner, t.locked, t.late, t.conflict, t.aside, t.progress, t.unscheduled]), links.map((l) => [l.id, l.conflict]), dues.map((m) => [m.id, m.start, m.status, m.locked]), canEdit, viewMode, now]);
+  const key = JSON.stringify([tasks.map((t) => [t.id, t.text, t.start_date, t.end_date, t.status, t.owner, t.locked, t.late, t.conflict, t.aside, t.progress, t.unscheduled, t.parts && [t.parts.text, t.parts.level, t.parts.alert]]), links.map((l) => [l.id, l.conflict]), dues.map((m) => [m.id, m.start, m.status, m.locked]), canEdit, viewMode, now]);
 
   useImperativeHandle(ref, () => ({
     scrollY(top) { const g = chart.current; if (g && Math.abs(g.getScrollState().y - top) > 0.5) g.scrollTo(null, top); },
@@ -186,7 +192,7 @@ const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, view
     g.templates.task_class = (s, e, t) => `${t.kind === "phase" ? "phase" : t.kind === "key" ? `key ${keyState(t)}` : `status-${slug(t.status)}`}${t.locked ? " locked" : ""}${t.late ? " is-late" : ""}${t.conflict ? " has-conflict" : ""}`;
     g.templates.task_row_class = (s, e, t) => (t.kind === "phase" ? "phase-row" : "");
     g.templates.task_text = (s, e, t) => (t.kind === "phase" ? esc(t.text) : "");  // a step's owner sits beside its bar: on the month scale a bar is a few pixels wide
-    g.templates.rightside_text = (s, e, t) => (t.kind === "key" ? `${esc(t.text)} · ${short(s)}${t.late ? ` · ${t.lateDays}d late` : ""}` : t.kind === "step" ? `${esc(t.aside || "")}${t.late ? `<span class="late-note">${t.aside ? " · " : ""}${t.lateDays}d late</span>` : ""}` : "");
+    g.templates.rightside_text = (s, e, t) => (t.kind === "key" ? `${esc(t.text)} · ${short(s)}${t.late ? ` · ${t.lateDays}d late` : ""}` : t.kind === "step" ? `${esc(t.aside || "")}${t.late ? `<span class="late-note">${t.aside ? "&nbsp;·&nbsp;" : ""}${t.lateDays}d late</span>` : ""}${t.parts ? `<span class="parts-note parts-${t.parts.level}${t.parts.alert ? " parts-alert" : ""}">${t.aside || t.late ? "&nbsp;·&nbsp;" : ""}${esc(t.parts.text)}</span>` : ""}` : "");
     g.templates.link_class = (l) => {
       const sel = marks.current.selected, related = sel && (l.from === sel || l.to === sel);
       return `${live.current.showLinks || related ? "" : "link-hidden "}${l.conflict ? "link-conflict " : ""}${related ? "link-related" : ""}`;
@@ -200,8 +206,9 @@ const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, view
       const line = t.kind === "key" ? ["Milestone", when, st.status, st.locked ? "locked" : "", t.late ? `${t.lateDays} days late` : ""]
         : st.leaf ? [st.owner || "No owner yet", when, st.status, st.locked ? "locked" : "", t.late ? `${t.lateDays} days late` : ""]
         : [`${st.doneBelow} of ${st.stepsBelow} steps done`, when, st.rolledStatus];
+      const partsLine = t.parts ? `<div class="${t.parts.alert ? "gwarn" : ""}">Parts: ${esc(t.parts.text.replace("⚠ ", ""))}${t.parts.detail ? ` (${esc(t.parts.detail)})` : ""}</div>` : "";
       const warn = issues.length ? `<div class="gwarn">Starts before ${esc(issues.map((i) => `${i.id} finishes (${short(date(i.end))})`).join(", "))}</div>` : "";
-      return `<div class="gtitle">${esc(`${st.id} ${st.name}`)}</div><div>${esc(line.filter(Boolean).join(" · "))}</div>${warn}${st.notes ? `<div class="gnote">${esc(st.notes)}</div>` : ""}`;
+      return `<div class="gtitle">${esc(`${st.id} ${st.name}`)}</div><div>${esc(line.filter(Boolean).join(" · "))}</div>${warn}${partsLine}${st.notes ? `<div class="gnote">${esc(st.notes)}</div>` : ""}`;
     };
     g.attachEvent("onBeforeTaskDrag", (id) => { const t = g.getTask(id); return !g.config.readonly && !t.locked && (t.kind === "step" || t.kind === "key"); });
     g.attachEvent("onAfterTaskDrag", (id) => {

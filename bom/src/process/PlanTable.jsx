@@ -5,6 +5,7 @@ import EditableCell from "@/components/EditableCell";
 import MultiPick from "@/components/MultiPick";
 import { StatusBadge, StatusSelect } from "@/components/StatusSelect";
 import { Button } from "@/components/ui/button";
+import PartsChip from "./PartsChip";
 import { daysBetween, dependencyIssues, isActive, isLate, ROW_HEIGHT } from "@/lib/plan";
 import { people } from "@/lib/bom";
 
@@ -19,7 +20,7 @@ const reveal = "reveal";
  * chart beside it). It owns the vertical scroll; the parent keeps the chart's scroll in step through `scrollRef`/`onScroll`.
  * Nothing about hover lives here: the parent marks the hovered row on the DOM directly, so moving the mouse never re-renders.
  */
-export default function PlanTable({ rows, byId, nodes, now, compact, canEdit, pending, field, selectedId, rel, added, options, scrollRef, onScroll, onHover, onSelect, onKeyNav, onToggle, onSave, onOpen, onAddUnder }) {
+export default function PlanTable({ rows, byId, nodes, now, readiness, onEditParts, compact, canEdit, pending, field, selectedId, rel, added, options, scrollRef, onScroll, onHover, onSelect, onKeyNav, onToggle, onSave, onOpen, onAddUnder }) {
   const owners = options.people, steps = options.steps;
   const columns = canEdit ? 8 : 7;
   const [paneW, setPaneW] = useState(0);
@@ -65,6 +66,8 @@ export default function PlanTable({ rows, byId, nodes, now, compact, canEdit, pe
             {branch
               ? <Button variant="ghost" size="icon-xs" aria-expanded={row.open} aria-label={`${row.open ? "Close" : "Open"} ${row.name}`} onClick={(e) => { e.stopPropagation(); onToggle(row); }}><Chevron /></Button>
               : <span className="w-6 shrink-0" />}
+            {/* Before the number, not after the name: on a phone the row's lock and + buttons cover the end of the name cell. */}
+            {n && readiness.get(n.id) && <PartsChip step={n} r={readiness.get(n.id)} now={now} canEdit={canEdit} onEdit={() => onEditParts(n)} />}
             {!group && <span className="shrink-0 text-[11px] font-normal text-muted-foreground tabular-nums">{row.id}</span>}
             {milestone && <DiamondIcon className="size-3 shrink-0 fill-amber-500 text-amber-600" aria-label="Milestone" />}
             {group

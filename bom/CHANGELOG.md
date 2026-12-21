@@ -2,6 +2,30 @@
 
 `VERSION` holds the current version; each change adds an entry here, newest first.
 
+## 0.3.0 — 2026-12-21
+
+Steps can be linked to the BOM parts they need, and the process page shows whether those parts are here.
+
+- **Linking.** The step editor has a "BOM parts this step needs" search (name, item number, supplier, part number) that adds parts
+  or whole assemblies, and an x to remove them. A link keeps the part's Item ID and its name; a renumbered part is followed by its
+  name, a renamed or replaced one is flagged until accepted in the editor, a deleted one is "Not found".
+- **Readiness.** A step with linked parts gets a sign ("2/3", coloured by how ready they are) in the table and a note beside its bar
+  on the chart; click or tap it for each part, its status from the sheet's Status column, and a link to it in the BOM. A step starting
+  within 14 days (or started, or late) with a part that isn't ordered gets a red sign, a Status filter "Parts short" and a footer
+  count. If the BOM can't be read every sign says unknown: no saved copy is used, nothing shows as ready, nothing alerts. Steps with
+  no parts show nothing. The BOM records Not ordered / Ordered / Received (Fabricated for made parts) but no lead time or expected date.
+- **BOM page.** An item that open steps need says "Needed by 1.3, 2.4"; `/?part=1.2.3` opens the BOM at that item and
+  `/process?step=1.3` opens the process page at that step.
+- **Database.** One additive column, `process_items.parts` (jsonb, default `[]`), added by hand with `npm run migrate -- --apply`;
+  see the README. The site works before it is added and the previous version works after it, so either order of release is safe.
+  The live site never runs it; development, previews and tests do.
+- **Fixed: "4 past due" against "8 late".** The summary tile counted only steps with both dates whose end had passed, while the
+  footer counted milestones too (and steps with only an end date). Both now use one rule, `isLate`: a step or milestone whose last day has
+  passed and that isn't Done. The tile says "N late" (hover for the steps and milestones), the footer says "N late", or "n of N late"
+  when filters are on. The server's own `overdue` total uses the same rule. The day is the viewer's, not the server's UTC day.
+- Tests: readiness and link resolution (renamed, renumbered, deleted, unreadable, assemblies), the parts column before and after
+  the migration and an old version's statements against it, the edit guard on parts, the 30-second refresh, touch, and the BOM page.
+
 ## 0.2.0 — 2026-12-21
 
 The process page is a split view.

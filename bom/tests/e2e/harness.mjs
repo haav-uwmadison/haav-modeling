@@ -28,6 +28,8 @@ export async function stop(browser) {
   for (const c of children) c.kill();
 }
 export const reset = (fixture = "plan") => fetch(`${API}/__reset?fixture=${fixture}`, { method: "POST" });
+/** Change the made-up BOM the dev API serves at /api/bom (see dev/fake-bom.mjs): { op: "set" | "delete" | "renumber" | "unreadable" | "reset", ... }. */
+export const bom = (change) => fetch(`${API}/__bom`, { method: "POST", body: JSON.stringify(change) });
 export const plan = async () => (await fetch(`${API}/api/plan`)).json();
 export const post = async (body) => (await fetch(`${API}/api/plan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
 

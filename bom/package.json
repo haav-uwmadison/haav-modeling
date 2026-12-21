@@ -8,7 +8,8 @@
     "build": "vite build && node scripts/finish-build.mjs",
     "test": "node --import ./dev/register.mjs --test tests/*.test.mjs",
     "test:py": "python3 -m unittest discover -s tests -p 'test_*.py'",
-    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs"
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs",
+    "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

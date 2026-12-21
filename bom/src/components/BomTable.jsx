@@ -12,6 +12,21 @@ function Note({ children, warn }) {
   return <span className={cn("block text-xs font-normal", warn ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>{children}</span>;
 }
 
+/** "Needed by 1.3, 2.4": the process steps (not yet done) that link to this item. Nothing at all when there are none. */
+function NeededBy({ steps }) {
+  if (!steps?.length) return null;
+  const shown = steps.slice(0, 3);
+  return (
+    <span className="block text-xs font-normal text-muted-foreground" data-testid="needed-by">
+      Needed by{" "}
+      {shown.map((s, i) => (
+        <span key={s.id}>{i > 0 && ", "}<a className="text-link underline" href={`/process?step=${encodeURIComponent(s.id)}`} title={`${s.id} ${s.name}`}>{s.id}</a></span>
+      ))}
+      {steps.length > shown.length && <span title={steps.slice(3).map((s) => `${s.id} ${s.name}`).join("\n")}> and {steps.length - shown.length} more</span>}
+    </span>
+  );
+}
+
 /** Returns null when there is nothing to show, so an editable cell can offer a placeholder. */
 function weight(n, parts, counted) {
   if (parts) {
@@ -30,7 +45,7 @@ function Cost({ n, parts, counted }) {
   return <>{money(sum(counted, "ownCost"))}{unpriced > 0 && <Note>{unpriced} unpriced</Note>}</>;
 }
 
-export default function BomTable({ roots, filtered, closed, onToggle, canEdit, added, options, pending, onSave, onOpen }) {
+export default function BomTable({ roots, needs, filtered, closed, onToggle, canEdit, added, options, pending, onSave, onOpen }) {
   const { matched, visible, forcedOpen } = filtered;
 
   const rows = (n, depth) => {
@@ -65,6 +80,7 @@ export default function BomTable({ roots, filtered, closed, onToggle, canEdit, a
             <span className="mt-1 text-[11px] font-normal text-muted-foreground tabular-nums">{n.id}</span>
             <span className="min-w-0">
               <EditableCell {...field("name", "Description")}>{shown.name}</EditableCell>
+              <NeededBy steps={needs.get(n.id)} />
             </span>
             {branch && canEdit && (
               <Button variant="outline" size="icon-xs" className="shrink-0 text-muted-foreground" title={`Add an item under ${n.id} ${n.name}`} aria-label={`New item under ${n.id} ${n.name}`} onClick={() => onOpen("create", n)}>

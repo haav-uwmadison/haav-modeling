@@ -71,6 +71,60 @@ screen tapping a row brings them up, the chart scrolls with a swipe, and the but
 Keyboard: arrow keys move through the table, Left/Right collapse and expand a phase, Enter opens the editor,
 Escape clears the selection. Row actions (+, lock, pencil) show on hover or focus, and always on touch screens.
 
+### Linking steps to BOM parts
+
+A step can name the BOM parts (or whole assemblies) it needs, and the page shows whether they are here. In the step editor
+("All fields"), **BOM parts this step needs** searches the BOM by name, item number, supplier or part number; pick as many as
+you like and remove them with the x. A step with linked parts gets a small sign before its number, "2/3" with a package icon
+(green when all are here, amber when the rest are ordered, light red when something isn't ordered, grey when it can't be
+told, and always grey on a Done step). Click or tap it for each part with its status, a link to it in the BOM (**BOM**, opens
+in a new tab) and, if you can edit, **Edit parts**. The chart says the same beside the bar ("1 of 2 parts here"). A step with no
+linked parts shows nothing.
+
+*What "here" means.* It is read from the sheet's **Status** column and nothing else: Received and Fabricated are here;
+Ordered (and In progress, for a made part) is on the way; Not ordered, Not started and Purchase from Makerspace are not
+ordered; a blank or any other word is unknown. The BOM has no lead time, expected date or order date, so the page can say a
+part is ordered but not when it arrives. An assembly is here when its own status says so or every part under it is; otherwise
+its worst part decides. The readiness is only as good as the sheet is kept up to date.
+
+*The red sign.* A step that is not Done, starts within 14 days (or has started, or is late) and has a part that is not
+ordered (or has vanished from the BOM) gets a solid red sign with a warning mark, a red note on the chart, and appears under
+**Status → Parts short** and in the footer ("1 step needs parts ordered"). Parts that are ordered but not here are amber, never red.
+
+*How a link survives changes in the sheet.* A link stores the part's Item ID and its name as they were when linked. The Item
+ID is a typed outline number (`1.4.2`); the site never renumbers, but a person can move or retype rows. Each read matches
+the link to the BOM again: the same number and name is the part; a name found under another number is the same part, moved
+(it is followed, and the list says "Now item 1.5.2"); the number under a different name is **renamed or replaced**, which is
+not trusted (shown as "Check", counted as not here) until someone opens the step editor and presses *Use “new name”*; a part that
+is gone, or whose name now belongs to several items, is "Not found" and can only be removed. Part numbers are not used: only
+a minority of rows have one.
+
+*When the sheet can't be read.* The page never uses a saved or sample copy for part statuses: every sign reads "?" (status
+unknown) and the chart says "parts status unknown", nothing is green and nothing alerts, until a read succeeds again. Parts
+already linked stay as they are; searching for new ones is off.
+
+*On the BOM page,* an item that open steps need says "Needed by 1.3, 2.4" (links to `/process?step=1.3`, which selects that
+step). A link to `/?part=1.2.3` opens the BOM and marks that item for a few seconds. Nothing is shown for an item no step needs.
+
+**Database change.** Links live in one new column, `process_items.parts`, a JSON list of `{ id, name }`. The site is deployed
+and works *before* the column exists (reads show no parts, every other edit is unaffected, the editor's parts field is hidden,
+and only a change to parts is refused with an explanation), and an older version of the site keeps working *after* it exists
+(it ignores the column). So deploying and migrating can happen in either order. The live site never changes its own tables for
+this; the change is made by hand, once:
+
+    ALTER TABLE process_items ADD COLUMN IF NOT EXISTS parts jsonb NOT NULL DEFAULT '[]'::jsonb;
+
+The default is a constant, so Postgres adds it without rewriting the table: it takes a moment, holds a brief lock, and every
+existing step simply reads as having no parts. It is safe to run twice. To run it:
+
+    DATABASE_URL='<the live connection string>' npm run migrate            # prints the database host and the statement; changes nothing
+    DATABASE_URL='<the live connection string>' npm run migrate -- --apply  # runs it
+
+(or paste the statement into the Neon SQL editor). A running site notices the column on its next request, with no redeploy. Local
+development, previews and tests add the column themselves, because their databases are throwaway.
+*Rollback:* redeploy the previous version; nothing else is needed, because it ignores the column. `ALTER TABLE process_items DROP
+COLUMN parts` removes the column, and with it every link, if you want it gone.
+
 ### Real values, sample data, and previews
 
 The repository holds only made-up data. The real plan lives in the database and the BOM in the sheet.
@@ -98,6 +152,9 @@ variables first and fills the table with made-up data):
 
     npm run dev:api        # API on :8791, PGlite database, ~47 made-up steps  (--fixture long for ~200 rows)
     npm run dev            # the site on :5173, proxying /api to it
+
+`npm run dev:api` also serves a made-up BOM at `/api/bom` (`dev/fake-bom.mjs`, with a few parts linked to steps), so the signs have something
+to show; a test changes it through `POST /__bom`.
 
 Tests: `npm test` (unit and database tests, using the same throwaway database), `npm run test:py`, and
 `npm run test:e2e` (real browser; needs a Chromium: `npx playwright-core install chromium` or set `CHROMIUM_PATH`).
