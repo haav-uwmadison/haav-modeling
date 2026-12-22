@@ -18,6 +18,8 @@ const finish = (s) => (isMilestone(s) ? s.start : s.end);
 
 /** A step whose last day has passed and that isn't Done. Milestones count by their one date. */
 export const isLate = (s, now) => Boolean(s.leaf && finish(s) && finish(s) < now && s.status !== "Done");
+/** Every late step and milestone in `nodes`: the one definition behind the summary tile, the footer and the Late filter. */
+export const lateItems = (nodes, now) => nodes.filter((n) => isLate(n, now));
 /** A step under way today: marked In progress, or not finished and scheduled across today. */
 export const isActive = (s, now) => Boolean(s.leaf && !isMilestone(s) && s.status !== "Done" && (s.status === "In progress" || (s.start && s.end && s.start <= now && now <= s.end)));
 
@@ -40,9 +42,10 @@ export function relatives(id, nodes) {
 
 export const STATUS_LATE = "__late";
 export const STATUS_NOW = "__now";
+export const STATUS_SHORT = "__short";  // starting soon (or late) with parts that aren't ordered
 
 /** Like the BOM's filterTree, plus "Late" and "Happening now" in the status filter; a match also shows everything above it. */
-export function matchSteps(nodes, { q = "", section = "", owner = "", status = "" }, now = today()) {
+export function matchSteps(nodes, { q = "", section = "", owner = "", status = "" }, now = today(), short = new Set()) {
   const needle = q.trim().toLowerCase();
   const text = (x) => [x.id, x.name, x.owner, x.notes, x.status].join(" ").toLowerCase();
   const okStatus = (n) => {
@@ -50,6 +53,7 @@ export function matchSteps(nodes, { q = "", section = "", owner = "", status = "
     if (!n.leaf) return false;
     if (status === STATUS_LATE) return isLate(n, now);
     if (status === STATUS_NOW) return isActive(n, now);
+    if (status === STATUS_SHORT) return short.has(n.id);
     return (n.status || "-") === status;
   };
   const matched = new Set(nodes.filter((n) => {
@@ -114,7 +118,7 @@ export const clampLeft = (left, total, min = 320) => Math.max(min, Math.min(left
 export function overlayPending(step, waiting) {
   if (!waiting || !Object.keys(waiting).length) return step;
   const next = { ...step };
-  for (const [field, { value }] of Object.entries(waiting)) next[field] = field === "dependsOn" ? [...value] : value;
+  for (const [field, { value }] of Object.entries(waiting)) next[field] = field === "dependsOn" || field === "parts" ? [...value] : value;
   if (step.kind === "milestone" && "start" in waiting) next.end = next.start;
   if (step.leaf) {
     if ("start" in waiting || "end" in waiting) { next.rolledStart = next.start; next.rolledEnd = step.kind === "milestone" ? next.start : next.end; }

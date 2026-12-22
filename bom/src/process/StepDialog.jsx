@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MultiPick from "@/components/MultiPick";
+import PartPicker from "./PartPicker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { lineage, people, send, subtree } from "@/lib/bom";
 
@@ -16,13 +17,14 @@ function Field({ label, id, wide, children }) {
 }
 
 /** The add and edit form for a phase or step. Mount it with a new key for each item opened. */
-export default function StepDialog({ mode, node, roots, byId, options, onClose, onSaved, onDelete }) {
+export default function StepDialog({ mode, node, roots, byId, options, bom, onClose, onSaved, onDelete }) {
   const creating = mode === "create";
   const [parentId, setParentId] = useState(creating && node ? node.id : "");
   const [values, setValues] = useState(() => {
     const start = creating ? { status: "Not started", kind: "step", locked: false } : node;
     return Object.fromEntries(FIELDS.map((f) => [f, f === "dependsOn" ? (start[f] ?? []).join(", ") : String(start[f] ?? "")]));
   });
+  const [parts, setParts] = useState(() => (creating ? [] : node.parts ?? []));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const set = (field) => (value) => setValues((v) => ({ ...v, [field]: value }));
@@ -36,13 +38,17 @@ export default function StepDialog({ mode, node, roots, byId, options, onClose, 
     setError("");
     try {
       if (creating) {
-        const { id } = await send({ action: "create", parentId, values: Object.fromEntries(FIELDS.map((f) => [f, typed(f)])) }, "/api/plan");
+        const given = Object.fromEntries(FIELDS.map((f) => [f, typed(f)]));
+        if (parts.length && values.kind !== "milestone") given.parts = parts;
+        const { id } = await send({ action: "create", parentId, values: given }, "/api/plan");
         await onSaved({ createdId: id, parentId });
       } else {
         const changed = FIELDS.filter((f) => typed(f) !== before(f));
-        if (changed.length) {
+        const partsChanged = JSON.stringify(parts) !== JSON.stringify(node.parts ?? []);
+        if (changed.length || partsChanged) {
           await send({ action: "update", id: node.id, expectName: node.name,
-            changes: Object.fromEntries(changed.map((f) => [f, typed(f)])), expect: Object.fromEntries(changed.map((f) => [f, before(f)])) }, "/api/plan");
+            changes: { ...Object.fromEntries(changed.map((f) => [f, typed(f)])), ...(partsChanged ? { parts } : {}) },
+            expect: { ...Object.fromEntries(changed.map((f) => [f, before(f)])), ...(partsChanged ? { parts: node.parts ?? [] } : {}) } }, "/api/plan");
           await onSaved({});
         }
       }
@@ -114,6 +120,9 @@ export default function StepDialog({ mode, node, roots, byId, options, onClose, 
               </Field>
             )}
             {leafy && pick("dependsOn", "Depends on", stepOptions, "", values.dependsOn)}
+            {leafy && !milestone && options?.partLinks !== false && (
+              <Field label="BOM parts this step needs" id="parts-search" wide><PartPicker value={parts} onChange={setParts} bom={bom} /></Field>
+            )}
             {text("notes", "Notes", { maxLength: 2000 }, true)}
             {leafy && (
               <label className="col-span-2 flex items-center gap-2 text-sm">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clean, compareIds, nextChildId, peopleIn, rollUp, summarize } from "../server/plan.mjs";
+import { clean, cleanParts, compareIds, nextChildId, peopleIn, rollUp, summarize } from "../server/plan.mjs";
 import { seedItems } from "../server/seed.mjs";
 
 test("the seed is five phases with steps numbered like the MBOM", () => {
@@ -72,4 +72,25 @@ test("kind and locked are checked, and a milestone rolls up as one date", () => 
   assert.deepEqual([items[0].rolledStart, items[0].rolledEnd], ["2027-05-03", "2027-05-17"]);
   const totals = summarize(items, "2027-05-09");
   assert.deepEqual([totals.steps, totals.milestones, totals.done], [1, 1, 1]);  // milestones are counted apart from steps
+});
+
+test("parts are a list of { id, name }: trimmed, de-duplicated, limited, and a stored value that isn't valid reads as none", () => {
+  const all = [{ id: "1" }];
+  assert.deepEqual(clean("parts", [{ id: " 1.2.3 ", name: " Motor " }, { id: "1.2.3", name: "again" }], all, "1.1"), [{ id: "1.2.3", name: "Motor" }]);
+  assert.deepEqual(clean("parts", "", all, "1.1"), []);
+  assert.deepEqual(clean("parts", JSON.stringify([{ id: "4", name: "Hull" }]), all, "1.1"), [{ id: "4", name: "Hull" }], "a JSON string is accepted too");
+  assert.throws(() => clean("parts", "nonsense", all, "1.1"), /Parts must be a list/);
+  assert.throws(() => clean("parts", [{ id: "1.x", name: "Motor" }], all, "1.1"), /BOM item number/);
+  assert.throws(() => clean("parts", [{ id: "1", name: "x".repeat(501) }], all, "1.1"), /BOM item number/);
+  assert.equal(clean("parts", Array.from({ length: 30 }, (_, i) => ({ id: `${i + 1}`, name: "P" })), all, "1.1").length, 30);
+  assert.throws(() => clean("parts", Array.from({ length: 31 }, (_, i) => ({ id: `${i + 1}`, name: "P" })), all, "1.1"), /at most 30/);
+  assert.deepEqual(cleanParts("garbage"), []);
+  assert.deepEqual(cleanParts([{ id: "1", name: "Ok" }, { id: "bad", name: "Dropped" }]), [{ id: "1", name: "Ok" }]);
+  assert.deepEqual(cleanParts(null), []);
+});
+
+test("the migration is one additive statement for a plain table name, and refuses anything else", async () => {
+  const { migrationStatements } = await import("../server/migrations.mjs");
+  assert.deepEqual(migrationStatements("process_items"), ["ALTER TABLE process_items ADD COLUMN IF NOT EXISTS parts jsonb NOT NULL DEFAULT '[]'::jsonb"]);
+  assert.throws(() => migrationStatements("x; DROP TABLE y"), /plain name/);
 });

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildTree, filterTree, getJson, lineage, money, pounds, send, when } from "@/lib/bom";
+import { indexBom, stepsNeeding } from "@/lib/parts";
 import useSheet from "@/lib/useSheet";
 
 const ALL = "__all";
@@ -54,7 +55,12 @@ export default function App() {
   const busy = useRef(false);
   busy.current = Boolean(form || doomed);
 
+  const [plan, setPlan] = useState([]);  // the process page's steps, for "needed by" (empty if the plan can't be read)
+  const loadPlan = useCallback(() => getJson("/api/plan").then((r) => setPlan(Array.isArray(r.steps) ? r.steps : []), () => setPlan([])), []);
+
   const tree = useMemo(() => buildTree(data?.items ?? []), [data?.items]);
+  // Only a BOM read just now counts: a saved copy's names may be out of date.
+  const needs = useMemo(() => stepsNeeding(plan, indexBom(data?.items, Boolean(data && !data.saved && !stale))), [plan, data, stale]);
   const filtered = useMemo(() => filterTree(tree.nodes, filters), [tree, filters]);
   const setFilter = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }));
   const canEdit = Boolean(editEnabled && data && !data.saved);
@@ -62,12 +68,22 @@ export default function App() {
   useEffect(() => {
     load(false);
     getJson("/api/edit").then((r) => setEditEnabled(r.enabled)).catch(() => {});
+    loadPlan();
     // Keep up with edits made in the sheet or by someone else.
-    const refresh = () => { if (document.visibilityState === "visible" && !busy.current) load(false); };
+    const refresh = () => { if (document.visibilityState === "visible" && !busy.current) { load(false); loadPlan(); } };
     const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, [load]);
+  }, [load, loadPlan]);
+
+  // A link from the process page (/?part=1.2.3) opens at that part and marks it for a few seconds.
+  const wanted = useRef(new URLSearchParams(window.location.search).get("part") ?? "");
+  useEffect(() => {
+    const id = wanted.current;
+    if (!id || !tree.byId.has(id)) return;
+    wanted.current = "";
+    setAdded(id);
+  }, [tree]);
 
   useEffect(() => {
     if (!added || !tree.byId.has(added)) return;
@@ -180,7 +196,7 @@ export default function App() {
       )}
 
       {data && (
-        <BomTable roots={tree.roots} filtered={filtered} closed={closed} onToggle={toggle} canEdit={canEdit} added={added}
+        <BomTable roots={tree.roots} needs={needs} filtered={filtered} closed={closed} onToggle={toggle} canEdit={canEdit} added={added}
           options={data.options ?? {}} pending={pending} onSave={saveField} onOpen={open} />
       )}
 

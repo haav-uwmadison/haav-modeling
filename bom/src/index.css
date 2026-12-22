@@ -93,6 +93,9 @@ html .gantt_tooltip .gtitle { font-weight: 600; } html .gantt_tooltip .gnote { c
 .gantt-target .gantt_task_line.is-late { box-shadow: 0 0 0 2px #dc2626; }
 .gantt-target .gantt_task_line.has-conflict { border-style: dashed; border-color: #d97706; }
 .gantt-target .late-note { color: #b91c1c; font-weight: 600; }
+.gantt-target .parts-note { color: var(--muted-foreground); }
+.gantt-target .parts-note.parts-ready { color: #047857; } .gantt-target .parts-note.parts-waiting { color: #b45309; } .gantt-target .parts-note.parts-short { color: #b91c1c; }
+.gantt-target .parts-note.parts-alert { color: #b91c1c; font-weight: 600; }
 .gantt-target .gantt_task_link.link-hidden, .gantt-target .gantt_task_link.link-hidden * { display: none !important; }
 .gantt-target .gantt_task_link.link-conflict .gantt_line_wrapper div { background-color: #d97706 !important; }
 .gantt-target .gantt_task_link.link-conflict .gantt_link_arrow { border-left-color: #d97706 !important; }
