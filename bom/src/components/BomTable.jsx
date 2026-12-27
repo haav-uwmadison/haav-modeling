@@ -71,8 +71,9 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
     const row = (
       <TableRow key={n.id} data-id={n.id}
         className={cn("group/row", branch && "font-semibold", depth === 0 && "border-t-2 bg-muted font-bold", n.id === added && "bg-emerald-100 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-950")}>
-        <TableCell className={cn("min-w-72 align-top whitespace-normal sm:sticky sm:left-0 sm:z-[1] sm:shadow-[1px_0_0_var(--color-border)]",
-          n.id === added ? "bg-emerald-100 dark:bg-emerald-950" : depth === 0 ? "bg-muted" : "bg-background group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]")} style={{ paddingLeft: 8 + depth * 22 }}>
+        <TableCell className={cn("min-w-72 align-top whitespace-normal sm:sticky sm:left-0 sm:z-[1] sm:shadow-[1px_0_0_var(--color-border)] xl:shadow-none",
+          // The pinned cell needs a solid background of its own that matches the row's: assemblies are tinted (has-aria-expanded), the rest show only on hover.
+          n.id === added ? "bg-emerald-100 dark:bg-emerald-950" : branch ? "bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]" : "bg-background group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]")} style={{ paddingLeft: 8 + depth * 22 }}>
           <div className="flex items-start gap-1.5">
             {branch ? (
               <Button variant="ghost" size="icon-xs" disabled={forcedOpen} aria-expanded={open} aria-label={`${open ? "Close" : "Open"} ${n.name}`} onClick={() => onToggle(n.id)}>
