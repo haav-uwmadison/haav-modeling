@@ -24,6 +24,8 @@ Design review fixes: what each page shows first, on small screens, and in the ta
   Table / Split / Chart, Full screen, Add step) at the right. The permanent hint under the chart is shorter ("Drag a bar to reschedule
   it; double-click a step to edit.").
 - **Smallest type is 12px.** Item numbers, the chart's date and today labels, bar text and the parts sign used 11px; they are 12px now.
+- **BOM page: the Link column says where it goes.** The bare "open" link now has an external-link mark and a tooltip naming the site
+  ("Opens example.com in a new tab").
 
 ## 0.3.0 — 2026-12-21
 

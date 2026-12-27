@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { ChevronDownIcon, ChevronRightIcon, PencilIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "lucide-react";
 import EditableCell from "@/components/EditableCell";
 import { StatusBadge, StatusSelect } from "@/components/StatusSelect";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { money, pounds, statusesFor, subtree, sum } from "@/lib/bom";
 
 const NUM = "text-right tabular-nums align-top";
+const host = (link) => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "the link"; } };
 
 function Note({ children, warn }) {
   return <span className={cn("block text-xs font-normal", warn ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>{children}</span>;
@@ -114,7 +115,9 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
         </TableCell>
         <TableCell className="min-w-20 align-top">
           <div className="flex items-start gap-2">
-            {n.link && !("link" in waiting) && <a className="text-link underline" href={n.link} target="_blank" rel="noopener noreferrer">open</a>}
+            {n.link && !("link" in waiting) && (
+              <a className="inline-flex items-center gap-1 text-link underline" href={n.link} target="_blank" rel="noopener noreferrer" title={`Opens ${host(n.link)} in a new tab`}>open<ExternalLinkIcon className="size-3" aria-hidden="true" /></a>
+            )}
             <EditableCell {...field("link", "Link")} kind="url" className={cn(n.link && "text-xs text-muted-foreground")}>
               {n.link ? <span className="opacity-0 group-hover/row:opacity-100 [button:focus-visible>&]:opacity-100 [@media(hover:none)]:opacity-100">change</span> : null}
             </EditableCell>
