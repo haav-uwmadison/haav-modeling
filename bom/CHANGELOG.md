@@ -9,6 +9,8 @@ Design review fixes: what each page shows first, on small screens, and in the ta
 - **The chart opens where the work is.** It still opens at today, but when the next step that isn't Done starts more than about half a
   pane away, that step leads instead. A plan that begins three weeks out used to open on an empty grid with the first bars cut off
   at the right edge. Today and the Today button are unchanged.
+- **Phones: summary tiles take less room.** The process page's five tiles are one swipeable row under 640px wide (stacked they took
+  about 250px of a phone's first screen), and the BOM page's four tiles sit two across. Wider screens are unchanged.
 
 ## 0.3.0 — 2026-12-21
 

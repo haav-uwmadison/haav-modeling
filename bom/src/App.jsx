@@ -167,7 +167,7 @@ export default function App() {
       {failed && <LoadError message={stale} onRetry={() => load(true)} />}
 
       {totals && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
           <Tile value={`${pounds(totals.boatWeight)} lb`} label="Boat weight listed"
             warning={totals.missingWeight ? `Incomplete: ${totals.missingWeight} on-boat parts have no weight` : ""} />
           <Tile value={money(totals.boatCost)} label="Cost of on-boat items" />

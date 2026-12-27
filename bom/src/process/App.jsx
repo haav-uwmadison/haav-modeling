@@ -33,7 +33,7 @@ const lateBreakdown = (late) => {
 
 function Tile({ value, label, warning, title }) {
   return (
-    <div className="min-w-0 rounded-lg bg-muted px-3 py-1" title={title || undefined}>
+    <div className="w-48 min-w-0 shrink-0 snap-start rounded-lg bg-muted px-3 py-1 sm:w-auto" title={title || undefined}>
       <b className="block truncate text-sm tabular-nums" title={String(value)}>{value}</b>
       <span className="block truncate text-xs leading-tight text-muted-foreground" title={label}>{label}{warning && <span className="text-amber-700"> · {warning}</span>}</span>
     </div>
@@ -318,8 +318,9 @@ export default function App() {
 
       {failed && <LoadError message={stale} onRetry={() => load(true)} />}
 
+      {/* On a phone the five tiles are one swipeable row: stacked, they pushed the table below the first screen. */}
       {data && totals && !full && (
-        <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2">
+        <div className="-mx-5 mb-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:overflow-visible sm:px-0 sm:pb-0">
           <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} done` : "Every phase is done"} />
           <Tile value={`${totals.done} of ${totals.steps}`} label="Steps done" warning={totals.blocked ? `${totals.blocked} blocked` : ""} />
           <Tile value={nextUp ? nextUp.name : "—"} label={nextUp ? `Next up, ${day(nextUp.start)}${nextUp.owner ? `, ${nextUp.owner}` : ""}` : "Nothing scheduled"} />
