@@ -26,6 +26,9 @@ Design review fixes: what each page shows first, on small screens, and in the ta
 - **Smallest type is 12px.** Item numbers, the chart's date and today labels, bar text and the parts sign used 11px; they are 12px now.
 - **BOM page: the Link column says where it goes.** The bare "open" link now has an external-link mark and a tooltip naming the site
   ("Opens example.com in a new tab").
+- **A tab icon.** Both pages had none (the browser asked for `/favicon.ico` and got a 404 on every first visit), so the tab showed a blank
+  globe among the team's other tabs. They now have a small dark "H" mark (`public/favicon.svg`). This also clears the 404 that made the
+  first browser test of each file fail on a console error.
 
 ## 0.3.0 — 2026-12-21
 
