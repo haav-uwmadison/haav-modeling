@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildTree } from "../src/lib/bom.js";
-import { addDays, buildRows, overlayPending, clampLeft, daysBetween, dependencyIssues, isActive, isLate, isoDay, layoutFor, matchSteps, relatives, STATUS_LATE, STATUS_NOW } from "../src/lib/plan.js";
+import { addDays, buildRows, overlayPending, clampLeft, daysBetween, openingLeft, dependencyIssues, isActive, isLate, isoDay, layoutFor, matchSteps, relatives, STATUS_LATE, STATUS_NOW } from "../src/lib/plan.js";
 import { rollUp } from "../server/plan.mjs";
 
 const NOW = "2027-05-19";
@@ -119,4 +119,15 @@ test("a change still being saved shows at once: dates, status and dependencies o
   assert.deepEqual([m.start, m.end, m.rolledEnd], ["2027-06-28", "2027-06-28", "2027-06-28"]);  // a milestone is one date
   assert.equal(overlayPending(s, undefined), s);
   assert.equal(overlayPending(s, {}), s);
+});
+
+test("the chart opens at today, or at the next work when that is weeks away", () => {
+  // 600px pane: today sits a third in (200px) when work is near
+  assert.equal(openingLeft({ todayX: 1000, nextX: 1100, width: 600 }), 800);
+  assert.equal(openingLeft({ todayX: 1000, nextX: null, width: 600 }), 800);  // nothing scheduled: today
+  assert.equal(openingLeft({ todayX: 1000, nextX: 700, width: 600 }), 800);  // late work started before today: today
+  assert.equal(openingLeft({ todayX: 1000, nextX: 1130, width: 600 }), 800);  // just inside the middle: still today
+  assert.equal(openingLeft({ todayX: 1000, nextX: 1500, width: 600 }), 1410);  // starts weeks away: the work leads, 15% in
+  assert.equal(openingLeft({ todayX: 100, nextX: 1500, width: 600 }), 1410);
+  assert.equal(openingLeft({ todayX: 100, nextX: 200, width: 600 }), 0);  // never scrolls before the start of the chart
 });

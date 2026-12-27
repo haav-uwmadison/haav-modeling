@@ -2,6 +2,14 @@
 
 `VERSION` holds the current version; each change adds an entry here, newest first.
 
+## 0.3.1 — 2026-12-27
+
+Design review fixes: what each page shows first, on small screens, and in the table.
+
+- **The chart opens where the work is.** It still opens at today, but when the next step that isn't Done starts more than about half a
+  pane away, that step leads instead. A plan that begins three weeks out used to open on an empty grid with the first bars cut off
+  at the right edge. Today and the Today button are unchanged.
+
 ## 0.3.0 — 2026-12-21
 
 Steps can be linked to the BOM parts they need, and the process page shows whether those parts are here.

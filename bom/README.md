@@ -52,7 +52,7 @@ dependencies: steps it waits on and steps waiting on it). An edit on either side
 drag a bar or diamond to change dates (by whole days; locked steps stay put), double-click or press Enter to open the
 editor. The divider drags (or use the arrow keys when it has focus; Home/End collapse a side, Enter resets it) and
 either side collapses to full width with the buttons on it, or the Table / Split / Chart switch. Under 880px wide
-the two panes switch instead of sharing the width. The chart opens on the Week scale at today; Month, Week and Day
+the two panes switch instead of sharing the width. The chart opens on the Week scale at today (or, when the next work starts weeks away, at that work, so it never opens on an empty grid); Month, Week and Day
 are in the toolbar, along with Today, Arrows (dependency arrows; the selected step's are always drawn), Group by
 phase or person, Expand/Collapse all, the Phase / Owner / Status filters (Status also has Late and Happening now)
 and Full screen (Escape returns). Late steps are red in both panes ("13d late" on the bar), and a step that starts
