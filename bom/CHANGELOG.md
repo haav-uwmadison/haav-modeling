@@ -9,8 +9,8 @@ Design review fixes: what each page shows first, on small screens, and in the ta
 - **The chart opens where the work is.** It still opens at today, but when the next step that isn't Done starts more than about half a
   pane away, that step leads instead. A plan that begins three weeks out used to open on an empty grid with the first bars cut off
   at the right edge. Today and the Today button are unchanged.
-- **Phones: summary tiles take less room.** The process page's five tiles are one swipeable row under 640px wide (stacked they took
-  about 250px of a phone's first screen), and the BOM page's four tiles sit two across. Wider screens are unchanged.
+- **Phones: summary tiles take less room.** The process page's five tiles are one swipeable row under 1024px wide (stacked they took
+  about 250px of a phone's first screen, and at tablet width the fifth wrapped on its own and its text was cut off), and the BOM page's four tiles sit two across. Wider screens are unchanged.
 - **The warning triangle explains itself.** The triangle before a start date that comes before a step it waits on has finished now says
   which step and when it finishes when you hover the date (the chart's tooltip already did).
 - **Quieter status pickers.** A status picker with no colour (Not started, Not ordered, blank) is now plain text and a chevron instead

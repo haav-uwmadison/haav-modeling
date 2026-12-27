@@ -33,7 +33,7 @@ const lateBreakdown = (late) => {
 
 function Tile({ value, label, warning, title }) {
   return (
-    <div className="w-48 min-w-0 shrink-0 snap-start rounded-lg bg-muted px-3 py-1 sm:w-auto" title={title || undefined}>
+    <div className="w-48 min-w-0 shrink-0 snap-start rounded-lg bg-muted px-3 py-1 lg:w-auto" title={title || undefined}>
       <b className="block truncate text-sm tabular-nums" title={String(value)}>{value}</b>
       <span className="block truncate text-xs leading-tight text-muted-foreground" title={label}>{label}{warning && <span className="text-amber-700"> · {warning}</span>}</span>
     </div>
@@ -318,9 +318,9 @@ export default function App() {
 
       {failed && <LoadError message={stale} onRetry={() => load(true)} />}
 
-      {/* On a phone the five tiles are one swipeable row: stacked, they pushed the table below the first screen. */}
+      {/* On a phone the five tiles are one swipeable row below 1024px: stacked or wrapped, they pushed the table below the first screen. */}
       {data && totals && !full && (
-        <div className="-mx-5 mb-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:overflow-visible sm:px-0 sm:pb-0">
+        <div className="-mx-5 mb-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] lg:overflow-visible lg:px-0 lg:pb-0">
           <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} done` : "Every phase is done"} />
           <Tile value={`${totals.done} of ${totals.steps}`} label="Steps done" warning={totals.blocked ? `${totals.blocked} blocked` : ""} />
           <Tile value={nextUp ? nextUp.name : "—"} label={nextUp ? `Next up, ${day(nextUp.start)}${nextUp.owner ? `, ${nextUp.owner}` : ""}` : "Nothing scheduled"} />
