@@ -12,6 +12,9 @@ const TONES = {
   Blocked: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900",
 };
 const tone = (status) => TONES[status] ?? "bg-muted text-muted-foreground dark:bg-muted dark:hover:bg-accent";
+// A status picker with no colour of its own (Not started, Not ordered, blank) is just text and a chevron, so the rows that have
+// moved on are the ones that stand out; a grey pill on every row of a plan that hasn't started is noise.
+const quiet = (status) => TONES[status] ?? "bg-transparent text-muted-foreground hover:bg-accent dark:bg-transparent dark:hover:bg-accent";
 
 export function StatusBadge({ status }) {
   return status ? <Badge className={cn("border-transparent font-medium", tone(status))}>{status}</Badge> : null;
@@ -23,7 +26,7 @@ export function StatusSelect({ item, value, options, saving, onChange, placehold
   return (
     <Select value={value || ""} onValueChange={onChange} disabled={saving}>
       <SelectTrigger size="sm" aria-label={`Status of ${item.id} ${item.name}`}
-        className={cn("w-32 justify-between rounded-full border-transparent px-2.5 text-xs font-medium shadow-none data-[size=sm]:h-7", tone(value), className)}>
+        className={cn("w-32 justify-between rounded-full border-transparent px-2.5 text-xs font-medium shadow-none data-[size=sm]:h-7", quiet(value), className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent position="popper">

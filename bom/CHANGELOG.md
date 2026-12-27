@@ -13,6 +13,9 @@ Design review fixes: what each page shows first, on small screens, and in the ta
   about 250px of a phone's first screen), and the BOM page's four tiles sit two across. Wider screens are unchanged.
 - **The warning triangle explains itself.** The triangle before a start date that comes before a step it waits on has finished now says
   which step and when it finishes when you hover the date (the chart's tooltip already did).
+- **Quieter status pickers.** A status picker with no colour (Not started, Not ordered, blank) is now plain text and a chevron instead
+  of a grey pill, so on a plan that hasn't started, or a BOM that is mostly not ordered, the rows that have moved on stand out.
+  It still opens on click and shows its background on hover or focus; coloured statuses are unchanged.
 
 ## 0.3.0 — 2026-12-21
 
