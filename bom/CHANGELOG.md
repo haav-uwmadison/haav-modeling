@@ -2,6 +2,34 @@
 
 `VERSION` holds the current version; each change adds an entry here, newest first.
 
+## 0.3.1 — 2026-12-27
+
+Design review fixes: what each page shows first, on small screens, and in the table.
+
+- **The chart opens where the work is.** It still opens at today, but when the next step that isn't Done starts more than about half a
+  pane away, that step leads instead. A plan that begins three weeks out used to open on an empty grid with the first bars cut off
+  at the right edge. Today and the Today button are unchanged.
+- **Phones: summary tiles take less room.** The process page's five tiles are one swipeable row under 1024px wide (stacked they took
+  about 250px of a phone's first screen, and at tablet width the fifth wrapped on its own and its text was cut off), and the BOM page's four tiles sit two across. Wider screens are unchanged.
+- **The warning triangle explains itself.** The triangle before a start date that comes before a step it waits on has finished now says
+  which step and when it finishes when you hover the date (the chart's tooltip already did).
+- **Quieter status pickers.** A status picker with no colour (Not started, Not ordered, blank) is now plain text and a chevron instead
+  of a grey pill, so on a plan that hasn't started, or a BOM that is mostly not ordered, the rows that have moved on stand out.
+  It still opens on click and shows its background on hover or focus; coloured statuses are unchanged.
+- **BOM page: the item name stays put when the table scrolls sideways.** On a tablet (640px and up) the table is wider than the screen
+  and the page scrolls sideways; the Item column now stays pinned at the left, as the process table's name column does, so you always
+  know which row you are reading (assembly rows keep their tint under it). Phones and desktop are unchanged.
+- **Process toolbar: two clear groups.** The second row of the toolbar had everything crowded to the right with an empty left side; it is now
+  what the rows show (Expand all, Collapse all, By phase) at the left and the schedule and layout controls (scale, Today, Arrows,
+  Table / Split / Chart, Full screen, Add step) at the right. The permanent hint under the chart is shorter ("Drag a bar to reschedule
+  it; double-click a step to edit.").
+- **Smallest type is 12px.** Item numbers, the chart's date and today labels, bar text and the parts sign used 11px; they are 12px now.
+- **BOM page: the Link column says where it goes.** The bare "open" link now has an external-link mark and a tooltip naming the site
+  ("Opens example.com in a new tab").
+- **A tab icon.** Both pages had none (the browser asked for `/favicon.ico` and got a 404 on every first visit), so the tab showed a blank
+  globe among the team's other tabs. They now have a small dark "H" mark (`public/favicon.svg`). This also clears the 404 that made the
+  first browser test of each file fail on a console error.
+
 ## 0.3.0 — 2026-12-21
 
 Steps can be linked to the BOM parts they need, and the process page shows whether those parts are here.

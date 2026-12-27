@@ -68,7 +68,7 @@ export default function PlanTable({ rows, byId, nodes, now, readiness, onEditPar
               : <span className="w-6 shrink-0" />}
             {/* Before the number, not after the name: on a phone the row's lock and + buttons cover the end of the name cell. */}
             {n && readiness.get(n.id) && <PartsChip step={n} r={readiness.get(n.id)} now={now} canEdit={canEdit} onEdit={() => onEditParts(n)} />}
-            {!group && <span className="shrink-0 text-[11px] font-normal text-muted-foreground tabular-nums">{row.id}</span>}
+            {!group && <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{row.id}</span>}
             {milestone && <DiamondIcon className="size-3 shrink-0 fill-amber-500 text-amber-600" aria-label="Milestone" />}
             {group
               ? <span className="min-w-0 flex-1 truncate" title={row.name}>{row.name}<span className="ml-2 text-xs font-normal text-muted-foreground">{row.count} step{row.count === 1 ? "" : "s"}, {row.done} done</span></span>
@@ -94,7 +94,7 @@ export default function PlanTable({ rows, byId, nodes, now, readiness, onEditPar
               onDone={(next) => onSave(n, { owner: next.join(", ") }, { owner: n.owner })} className="truncate">{"owner" in waiting ? waiting.owner.value : n.owner}</MultiPick>
           )}
         </td>
-        <td className={cn(cell, "tabular-nums")} title={dayLong(row.start)}>
+        <td className={cn(cell, "tabular-nums")} title={issues.length ? `Starts before ${issues.map((i) => `${i.id} ${byId.get(i.id)?.name ?? ""} finishes (${day(i.end)})`).join(", ")}` : dayLong(row.start)}>
           <span className="flex items-center gap-1">
             {issues.length > 0 && <TriangleAlertIcon className="size-3.5 shrink-0 text-amber-600" aria-label="Starts before a step it waits on has finished" />}
             {branch || group ? day(row.start) : <EditableCell {...field(n, "start", milestone ? "Date" : "Start", "date")} className={issues.length ? "text-amber-800" : ""}>{day(n.start)}</EditableCell>}

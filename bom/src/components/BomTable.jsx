@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { ChevronDownIcon, ChevronRightIcon, PencilIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, PencilIcon, PlusIcon } from "lucide-react";
 import EditableCell from "@/components/EditableCell";
 import { StatusBadge, StatusSelect } from "@/components/StatusSelect";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { money, pounds, statusesFor, subtree, sum } from "@/lib/bom";
 
 const NUM = "text-right tabular-nums align-top";
+const host = (link) => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "the link"; } };
 
 function Note({ children, warn }) {
   return <span className={cn("block text-xs font-normal", warn ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>{children}</span>;
@@ -70,14 +71,16 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
     const row = (
       <TableRow key={n.id} data-id={n.id}
         className={cn("group/row", branch && "font-semibold", depth === 0 && "border-t-2 bg-muted font-bold", n.id === added && "bg-emerald-100 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-950")}>
-        <TableCell className="min-w-72 align-top whitespace-normal" style={{ paddingLeft: 8 + depth * 22 }}>
+        <TableCell className={cn("min-w-72 align-top whitespace-normal sm:sticky sm:left-0 sm:z-[1] sm:shadow-[1px_0_0_var(--color-border)] xl:shadow-none",
+          // The pinned cell needs a solid background of its own that matches the row's: assemblies are tinted (has-aria-expanded), the rest show only on hover.
+          n.id === added ? "bg-emerald-100 dark:bg-emerald-950" : branch ? "bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]" : "bg-background group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]")} style={{ paddingLeft: 8 + depth * 22 }}>
           <div className="flex items-start gap-1.5">
             {branch ? (
               <Button variant="ghost" size="icon-xs" disabled={forcedOpen} aria-expanded={open} aria-label={`${open ? "Close" : "Open"} ${n.name}`} onClick={() => onToggle(n.id)}>
                 <Chevron />
               </Button>
             ) : <span className="w-6 shrink-0" />}
-            <span className="mt-1 text-[11px] font-normal text-muted-foreground tabular-nums">{n.id}</span>
+            <span className="mt-1 text-xs font-normal text-muted-foreground tabular-nums">{n.id}</span>
             <span className="min-w-0">
               <EditableCell {...field("name", "Description")}>{shown.name}</EditableCell>
               <NeededBy steps={needs.get(n.id)} />
@@ -113,7 +116,9 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
         </TableCell>
         <TableCell className="min-w-20 align-top">
           <div className="flex items-start gap-2">
-            {n.link && !("link" in waiting) && <a className="text-link underline" href={n.link} target="_blank" rel="noopener noreferrer">open</a>}
+            {n.link && !("link" in waiting) && (
+              <a className="inline-flex items-center gap-1 text-link underline" href={n.link} target="_blank" rel="noopener noreferrer" title={`Opens ${host(n.link)} in a new tab`}>open<ExternalLinkIcon className="size-3" aria-hidden="true" /></a>
+            )}
             <EditableCell {...field("link", "Link")} kind="url" className={cn(n.link && "text-xs text-muted-foreground")}>
               {n.link ? <span className="opacity-0 group-hover/row:opacity-100 [button:focus-visible>&]:opacity-100 [@media(hover:none)]:opacity-100">change</span> : null}
             </EditableCell>
@@ -144,7 +149,7 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
           collapsed table border does not travel with a sticky header in every browser. */}
       <TableHeader className="sticky top-0 z-20 bg-background [&_th]:shadow-[inset_0_-1px_0_0_var(--color-border)] [&_tr]:border-0">
         <TableRow className="hover:bg-background">
-          <TableHead>Item</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Qty per boat</TableHead>
+          <TableHead className="bg-background sm:sticky sm:left-0 sm:z-[1]">Item</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Qty per boat</TableHead>
           <TableHead className="text-right">Weight (lb)</TableHead><TableHead className="text-right">Unit cost</TableHead><TableHead className="text-right">Cost</TableHead>
           <TableHead>Supplier / part no.</TableHead><TableHead>Link</TableHead><TableHead>Status</TableHead>
           {canEdit && <TableHead className="sticky right-0 w-10 bg-background px-1"><span className="sr-only">All fields</span></TableHead>}

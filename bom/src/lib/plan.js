@@ -98,6 +98,17 @@ export function buildRows(tree, { visible, forcedOpen }, closed, groupBy = "phas
   return rows;
 }
 
+/**
+ * Where the chart's left edge sits when it opens: today a third of the way in, so the recent past and the weeks ahead are both
+ * there. If the next work starts beyond the pane's middle (a plan that begins weeks from now), that work leads instead, so the
+ * chart doesn't open on an empty grid with the first bars cut off at the edge. Positions are pixels along the time axis.
+ */
+export function openingLeft({ todayX, nextX = null, width }) {
+  const atToday = Math.max(0, todayX - width / 3);
+  if (nextX == null || nextX - atToday <= width * 0.55) return atToday;
+  return Math.max(0, nextX - width * 0.15);
+}
+
 /** The row's top edge in a pane that starts at its first row. */
 export const rowTop = (index) => index * ROW_HEIGHT;
 

@@ -37,7 +37,7 @@ export default function PartPicker({ value, onChange, bom }) {
           {results.length ? results.map((i) => (
             <li key={i.id} role="option" aria-selected="false">
               <button type="button" onClick={() => add(i)} className="flex min-h-9 w-full items-baseline gap-2 px-2 py-1 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">
-                <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{i.id}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{i.id}</span>
                 <span className="min-w-0 flex-1 break-words">{i.name}{!i.leaf && <span className="ml-1 text-xs text-muted-foreground">(assembly)</span>}</span>
                 {i.leaf && <span className={`shrink-0 text-xs ${TONE[statusClass(i.status)]}`}>{i.status || "no status"}</span>}
               </button>

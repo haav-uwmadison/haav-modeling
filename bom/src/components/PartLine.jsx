@@ -43,7 +43,7 @@ export default function PartLine({ r, onRemove, onAccept }) {
       <PartStatus r={r} className="mt-0.5" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-baseline gap-1.5">
-          <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{id}</span>
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{id}</span>
           <span className="min-w-0 break-words" title={name}>{name}</span>
         </div>
         {note && <div className="flex items-start gap-1 text-xs text-amber-800"><TriangleAlertIcon className="mt-px size-3 shrink-0" />{note}</div>}

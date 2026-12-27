@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { Gantt } from "dhtmlx-gantt";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
-import { ROW_HEIGHT, addDays, daysBetween, dependencyIssues, isLate, isoDay, today as todayIso } from "@/lib/plan";
+import { ROW_HEIGHT, addDays, daysBetween, dependencyIssues, isLate, isoDay, openingLeft, today as todayIso } from "@/lib/plan";
 
 export const SCALE_HEIGHT = 48;
 const PROGRESS = { Done: 1, "In progress": 0.5 };
@@ -261,10 +261,11 @@ const GanttChart = forwardRef(function GanttChart({ rows, milestones, byId, read
     g.parse({ data: tasks, links });
     g.render();
     g.setSizes();
-    // Open at today; after that, an edit redraws the chart where it was (a new scale starts at today again).
+    // Open at today, or at the next work when that is weeks away; after that, an edit redraws the chart where it was (a new scale starts at the opening again).
     if (lastScale.current === viewMode) g.scrollTo(was.x, was.y);
     else {
-      const toToday = () => g.scrollTo(Math.max(0, g.posFromDate(new Date()) - g.$task.offsetWidth / 3), null);
+      const starts = tasks.filter((t) => t.kind === "step" && !t.unscheduled && t.status !== "Done").map((t) => t.start_date.getTime());
+      const toToday = () => g.scrollTo(openingLeft({ todayX: g.posFromDate(new Date()), nextX: starts.length ? g.posFromDate(new Date(Math.min(...starts))) : null, width: g.$task.offsetWidth }), null);
       toToday();
       requestAnimationFrame(() => requestAnimationFrame(() => chart.current === g && toToday()));  // once the pane has its real width
     }

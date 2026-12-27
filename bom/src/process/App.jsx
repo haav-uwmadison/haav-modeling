@@ -33,7 +33,7 @@ const lateBreakdown = (late) => {
 
 function Tile({ value, label, warning, title }) {
   return (
-    <div className="min-w-0 rounded-lg bg-muted px-3 py-1" title={title || undefined}>
+    <div className="w-48 min-w-0 shrink-0 snap-start rounded-lg bg-muted px-3 py-1 lg:w-auto" title={title || undefined}>
       <b className="block truncate text-sm tabular-nums" title={String(value)}>{value}</b>
       <span className="block truncate text-xs leading-tight text-muted-foreground" title={label}>{label}{warning && <span className="text-amber-700"> · {warning}</span>}</span>
     </div>
@@ -318,8 +318,9 @@ export default function App() {
 
       {failed && <LoadError message={stale} onRetry={() => load(true)} />}
 
+      {/* On a phone the five tiles are one swipeable row below 1024px: stacked or wrapped, they pushed the table below the first screen. */}
       {data && totals && !full && (
-        <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2">
+        <div className="-mx-5 mb-3 flex snap-x gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] lg:overflow-visible lg:px-0 lg:pb-0">
           <Tile value={current ? `${current.id} ${current.name}` : "All done"} label={current ? `Current phase, ${current.doneBelow} of ${current.stepsBelow} done` : "Every phase is done"} />
           <Tile value={`${totals.done} of ${totals.steps}`} label="Steps done" warning={totals.blocked ? `${totals.blocked} blocked` : ""} />
           <Tile value={nextUp ? nextUp.name : "—"} label={nextUp ? `Next up, ${day(nextUp.start)}${nextUp.owner ? `, ${nextUp.owner}` : ""}` : "Nothing scheduled"} />
@@ -335,18 +336,23 @@ export default function App() {
             {layout.narrow ? (
               <Button variant="outline" size="sm" aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}><FilterIcon />Filters</Button>
             ) : filterControls}
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            {/* Second row: what the rows show (left) and how the schedule and the page are laid out (right). */}
+            <div className="flex basis-full flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {!layout.narrow && <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set()))}>Expand all</Button>}
               {!layout.narrow && <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set([...tree.nodes.filter((n) => !n.leaf).map((n) => n.id), ...rows.filter((r) => r.kind === "group").map((r) => r.id)])))}>Collapse all</Button>}
               <Select value={groupBy} onValueChange={(v) => { setGroupBy(v); keep("haav-process-group", v); }}>
                 <SelectTrigger size="sm" aria-label="Group by" className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent position="popper"><SelectItem value="phase">By phase</SelectItem><SelectItem value="person">By person</SelectItem></SelectContent>
               </Select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               {layout.show !== "table" && chartControls}
               <Segments label="Layout" value={layout.narrow ? layout.show : mode} onChange={setMode2}
                 items={layout.narrow ? [["table", "Table", TableIcon], ["chart", "Chart", GanttChartIcon]] : [["table", "Table", TableIcon], ["split", "Split", ColumnsIcon], ["chart", "Chart", GanttChartIcon]]} />
               <Button variant="outline" size="sm" aria-pressed={full} onClick={() => setFull((f) => !f)}>{full ? <><MinimizeIcon />Exit full screen</> : <><MaximizeIcon />Full screen</>}</Button>
               {canEdit && <Button size="sm" onClick={() => open("create", null)}><PlusIcon />Add step</Button>}
+            </div>
             </div>
             {layout.narrow && showFilters && <div className="flex basis-full flex-wrap items-center gap-2">{filterControls}
               <Button variant="outline" size="sm" onClick={() => setClosed(persistClosed(new Set()))}>Expand all</Button>
@@ -367,7 +373,7 @@ export default function App() {
             {lateCount > 0 && <span className="font-medium text-red-700" title={lateBreakdown(lateAll)}>{filtering && lateCount !== lateAll.length ? `${lateCount} of ${lateAll.length} late` : `${lateCount} late`}</span>}
             {shortCount > 0 && <span className="font-medium text-red-700" title="Steps starting within two weeks, or late, with a part that isn't ordered">{shortCount} {shortCount === 1 ? "step needs" : "steps need"} parts ordered</span>}
             {unscheduled.length > 0 && <span title={unscheduled.map((s) => `${s.id} ${s.name}`).join(", ")}>{unscheduled.length} with no dates (listed in the table, not drawn on the chart)</span>}
-            {canEdit && layout.show !== "table" && <span className="hidden lg:inline">Drag a bar or a diamond to move it (locked ones stay put); double-click to edit. Arrow keys move through the table.</span>}
+            {canEdit && layout.show !== "table" && <span className="hidden lg:inline">Drag a bar to reschedule it; double-click a step to edit.</span>}
           </div>
         </Card>
       )}
