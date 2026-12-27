@@ -302,5 +302,26 @@ test("a step waiting on one that hasn't finished is flagged in both panes", asyn
   await wait(page, 900);
   assert.equal(await page.locator(`${rowEl("1.6")} svg[aria-label^="Starts before"]`).count(), 1, "flagged in the table");
   assert.equal(await page.locator('.gantt_task_line.has-conflict[task_id="r1.6"]').count(), 1, "and on the bar");
+  assert.match(await page.locator(`${rowEl("1.6")} td:nth-child(3)`).getAttribute("title"), /^Starts before 1\.5 .* finishes \(/, "and hovering the date says which step and when it finishes");
+  assert.deepEqual(page.errors, []);
+});
+
+test("the chart opens at the next work when the plan starts weeks away, instead of on an empty grid", async () => {
+  const page = await open(browser);
+  const plus = (iso, days) => new Date(Date.parse(iso + "T00:00:00Z") + days * 86400000).toISOString().slice(0, 10);
+  for (const s of (await plan()).steps.filter((x) => x.leaf && x.start && x.end && !x.id.startsWith("0"))) {
+    await post({ action: "update", id: s.id, expectName: s.name, changes: { start: plus(s.start, 60), end: plus(s.end, 60), status: "Not started", locked: false }, expect: { start: s.start, end: s.end, status: s.status, locked: s.locked } });
+  }
+  await page.reload();
+  await page.waitForSelector("tbody tr[data-key]");
+  await wait(page, 900);
+  const where = await page.evaluate(() => {
+    const g = window.__gantt, starts = g.getTaskByTime().filter((t) => t.kind === "step" && !t.unscheduled && t.status !== "Done").map((t) => t.start_date.getTime());
+    return { first: g.posFromDate(new Date(Math.min(...starts))), view: g.getScrollState().x, width: g.$task.offsetWidth };
+  });
+  assert.ok(where.first >= where.view && where.first < where.view + where.width / 2, `the first bar starts in the left half of the pane (${JSON.stringify(where)})`);
+  await page.getByRole("button", { name: "Today" }).click();  // the Today button still goes to today
+  await wait(page, 300);
+  assert.ok(await page.evaluate(() => { const g = window.__gantt, t = g.posFromDate(new Date()), v = g.getScrollState().x; return t >= v && t <= v + g.$task.offsetWidth; }), "Today scrolls today into view");
   assert.deepEqual(page.errors, []);
 });
