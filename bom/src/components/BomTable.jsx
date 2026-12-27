@@ -78,7 +78,7 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
                 <Chevron />
               </Button>
             ) : <span className="w-6 shrink-0" />}
-            <span className="mt-1 text-[11px] font-normal text-muted-foreground tabular-nums">{n.id}</span>
+            <span className="mt-1 text-xs font-normal text-muted-foreground tabular-nums">{n.id}</span>
             <span className="min-w-0">
               <EditableCell {...field("name", "Description")}>{shown.name}</EditableCell>
               <NeededBy steps={needs.get(n.id)} />

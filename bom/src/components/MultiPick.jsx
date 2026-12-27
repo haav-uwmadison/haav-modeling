@@ -44,7 +44,7 @@ export default function MultiPick({ label, values, options, onDone, otherLabel, 
           <div className="max-h-72 overflow-y-auto">
             {groups.map((g) => (
               <div key={g || "_"}>
-                {g && <div className="px-2 pt-2 pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{g}</div>}
+                {g && <div className="px-2 pt-2 pb-0.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g}</div>}
                 {options.filter((o) => (o.group ?? "") === g).map((o) => (
                   <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent">
                     <Checkbox checked={picked.includes(o.value)} onCheckedChange={toggle(o.value)} aria-label={o.label} />

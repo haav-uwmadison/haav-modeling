@@ -73,7 +73,7 @@ export default function EditableCell({ label, value, kind = "text", options, hin
             }
           }}
           onBlur={(e) => end(read(e.target), false)} />
-        {note && <span className={cn("absolute top-full mt-0.5 rounded-sm bg-popover px-1 text-[11px] font-normal whitespace-nowrap text-muted-foreground shadow-sm", kind === "number" ? "right-0" : "left-0")}>{note}</span>}
+        {note && <span className={cn("absolute top-full mt-0.5 rounded-sm bg-popover px-1 text-xs font-normal whitespace-nowrap text-muted-foreground shadow-sm", kind === "number" ? "right-0" : "left-0")}>{note}</span>}
       </span>
     );
   }

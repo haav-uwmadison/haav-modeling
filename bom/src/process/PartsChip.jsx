@@ -41,7 +41,7 @@ export default function PartsChip({ step, r, now, canEdit, onEdit }) {
       <Popover.Trigger asChild>
         <button type="button" data-testid="parts-chip" data-level={r.level} data-alert={r.alert ? "1" : undefined} title={sentence} aria-label={`${sentence}. Show the parts of ${step.id} ${step.name}`}
           onClick={(e) => e.stopPropagation()}
-          className={cn("inline-flex h-5 shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-1.5 text-[11px] font-medium tabular-nums [@media(hover:none)]:h-7",
+          className={cn("inline-flex h-5 shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-1.5 text-xs font-medium tabular-nums [@media(hover:none)]:h-7",
             quiet ? TONE.unknown : TONE[r.level], r.alert && "bg-red-600 text-white ring-0")}>
           {r.alert ? <TriangleAlertIcon className="size-3" /> : <PackageIcon className="size-3" />}
           {r.level === "unknown" && !r.here ? "?" : `${r.here}/${r.total}`}

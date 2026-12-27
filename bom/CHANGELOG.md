@@ -19,6 +19,7 @@ Design review fixes: what each page shows first, on small screens, and in the ta
 - **BOM page: the item name stays put when the table scrolls sideways.** On a tablet (640px and up) the table is wider than the screen
   and the page scrolls sideways; the Item column now stays pinned at the left, as the process table's name column does, so you always
   know which row you are reading. Phones and desktop are unchanged.
+- **Smallest type is 12px.** Item numbers, the chart's date and today labels, bar text and the parts sign used 11px; they are 12px now.
 
 ## 0.3.0 — 2026-12-21
 
