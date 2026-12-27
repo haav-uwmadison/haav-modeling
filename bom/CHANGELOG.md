@@ -11,6 +11,8 @@ Design review fixes: what each page shows first, on small screens, and in the ta
   at the right edge. Today and the Today button are unchanged.
 - **Phones: summary tiles take less room.** The process page's five tiles are one swipeable row under 640px wide (stacked they took
   about 250px of a phone's first screen), and the BOM page's four tiles sit two across. Wider screens are unchanged.
+- **The warning triangle explains itself.** The triangle before a start date that comes before a step it waits on has finished now says
+  which step and when it finishes when you hover the date (the chart's tooltip already did).
 
 ## 0.3.0 — 2026-12-21
 

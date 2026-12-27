@@ -94,7 +94,7 @@ export default function PlanTable({ rows, byId, nodes, now, readiness, onEditPar
               onDone={(next) => onSave(n, { owner: next.join(", ") }, { owner: n.owner })} className="truncate">{"owner" in waiting ? waiting.owner.value : n.owner}</MultiPick>
           )}
         </td>
-        <td className={cn(cell, "tabular-nums")} title={dayLong(row.start)}>
+        <td className={cn(cell, "tabular-nums")} title={issues.length ? `Starts before ${issues.map((i) => `${i.id} ${byId.get(i.id)?.name ?? ""} finishes (${day(i.end)})`).join(", ")}` : dayLong(row.start)}>
           <span className="flex items-center gap-1">
             {issues.length > 0 && <TriangleAlertIcon className="size-3.5 shrink-0 text-amber-600" aria-label="Starts before a step it waits on has finished" />}
             {branch || group ? day(row.start) : <EditableCell {...field(n, "start", milestone ? "Date" : "Start", "date")} className={issues.length ? "text-amber-800" : ""}>{day(n.start)}</EditableCell>}
