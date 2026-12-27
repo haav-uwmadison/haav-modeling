@@ -70,7 +70,8 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
     const row = (
       <TableRow key={n.id} data-id={n.id}
         className={cn("group/row", branch && "font-semibold", depth === 0 && "border-t-2 bg-muted font-bold", n.id === added && "bg-emerald-100 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-950")}>
-        <TableCell className="min-w-72 align-top whitespace-normal" style={{ paddingLeft: 8 + depth * 22 }}>
+        <TableCell className={cn("min-w-72 align-top whitespace-normal sm:sticky sm:left-0 sm:z-[1] sm:shadow-[1px_0_0_var(--color-border)]",
+          n.id === added ? "bg-emerald-100 dark:bg-emerald-950" : depth === 0 ? "bg-muted" : "bg-background group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))]")} style={{ paddingLeft: 8 + depth * 22 }}>
           <div className="flex items-start gap-1.5">
             {branch ? (
               <Button variant="ghost" size="icon-xs" disabled={forcedOpen} aria-expanded={open} aria-label={`${open ? "Close" : "Open"} ${n.name}`} onClick={() => onToggle(n.id)}>
@@ -144,7 +145,7 @@ export default function BomTable({ roots, needs, filtered, closed, onToggle, can
           collapsed table border does not travel with a sticky header in every browser. */}
       <TableHeader className="sticky top-0 z-20 bg-background [&_th]:shadow-[inset_0_-1px_0_0_var(--color-border)] [&_tr]:border-0">
         <TableRow className="hover:bg-background">
-          <TableHead>Item</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Qty per boat</TableHead>
+          <TableHead className="bg-background sm:sticky sm:left-0 sm:z-[1]">Item</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Qty per boat</TableHead>
           <TableHead className="text-right">Weight (lb)</TableHead><TableHead className="text-right">Unit cost</TableHead><TableHead className="text-right">Cost</TableHead>
           <TableHead>Supplier / part no.</TableHead><TableHead>Link</TableHead><TableHead>Status</TableHead>
           {canEdit && <TableHead className="sticky right-0 w-10 bg-background px-1"><span className="sr-only">All fields</span></TableHead>}
